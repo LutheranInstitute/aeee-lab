@@ -1,0 +1,77 @@
+{
+ "schema": "ae.walk/0.1",
+ "page": {
+  "url": "https://lutheraninstitute.github.io/aeee-lab/lab/llm-store/",
+  "title": "llm.store · LAB — models you can read, run and receipt"
+ },
+ "dom_digest_sha256": "846392d6c477ef4d99836c4217c2fefcc15f78929e0d97f1ed28512b262043ff",
+ "steps": [
+  {
+   "verb": "say",
+   "text": {
+    "es": "Hola, soy Asimov. Propongo 6 paradas en llm.store. Tú decides cada toque.",
+    "en": "Hi, I'm Asimov. I propose 6 stops on llm.store. You decide every tap.",
+    "pt": "Olá, sou o Asimov. Proponho 6 paradas na llm.store. Você decide cada toque."
+   }
+  },
+  {
+   "verb": "walkTo",
+   "target": "#cliform",
+   "text": {
+    "es": "La línea de comandos. Escribe help o toca un chip. Los agentes llaman window.LLMSTORE.run().",
+    "en": "The command line. Type help, or tap a chip. Agents call window.LLMSTORE.run()."
+   }
+  },
+  {
+   "verb": "walkTo",
+   "target": "#filters",
+   "text": {
+    "es": "Filtros del catálogo: gratis, pesos abiertos, contexto de 1M+, más baratos. LIVE desde OpenRouter.",
+    "en": "Catalog filters: free, open weights, 1M+ context, cheapest. LIVE from OpenRouter."
+   }
+  },
+  {
+   "verb": "walkTo",
+   "target": "#h-s2",
+   "text": {
+    "es": "Corre un modelo abierto pequeño en este navegador con WebGPU. Tus prompts se quedan aquí.",
+    "en": "Run a small open model in this browser with WebGPU. Your prompts stay here."
+   }
+  },
+  {
+   "verb": "walkTo",
+   "target": "#h-s3",
+   "text": {
+    "es": "O conecta tu propio nodo Ollama. Cero renta de nube.",
+    "en": "Or connect your own Ollama node. Zero cloud rent."
+   }
+  },
+  {
+   "verb": "walkTo",
+   "target": "#h-s5",
+   "text": {
+    "es": "Cada ejecución, aprobación y paso deja un recibo SHA-256 encadenado.",
+    "en": "Every run, approval and step leaves a chained SHA-256 receipt."
+   }
+  },
+  {
+   "verb": "walkTo",
+   "target": "#h-s6",
+   "text": {
+    "es": "Para agentes: llms.txt, ae.json y el hub L://ASIMOV. Tú haces cada toque.",
+    "en": "For agents: llms.txt, ae.json and the L://ASIMOV hub. You make every tap."
+   }
+  },
+  {
+   "verb": "nod"
+  }
+ ],
+ "created": "2026-11-28T05:15:10Z",
+ "goal": "Recorrer llm.store: línea de comandos, filtros del catálogo, correr en el navegador, tu nodo, recibos y para agentes",
+ "receipt": {
+  "sha256": "360e629d99f583342bed61cbab5643d2ce58f8f8fbdd94e7e49d4141ca830d19",
+  "prev": "62a35d5beaf17a863d1e8bb022794e8cefe77b3b24bb5dd88458d6851f8ff224",
+  "authority": "HUMAN://ROOT",
+  "state": "AWAITING_APPROVAL"
+ }
+}

@@ -4,79 +4,79 @@
   "url": "https://lutheraninstitute.github.io/aeee-lab/lab/asimov/hub/",
   "title": "Asimov · L:// Robotics · DEMO"
  },
- "dom_digest_sha256": "503f8e71ee2138ac848013159107729852717d843cf5dccc6927200210e2833c",
+ "dom_digest_sha256": "24c236d2d9d6af2a743d28887c11423eb09194d8877d5f63938b101f45191158",
  "steps": [
   {
    "verb": "say",
    "text": {
-    "es": "Hola, soy Asimov. Propongo 6 paradas en «Asimov · L:// Robotics · DEMO» para: Recorrer el hub: ciclo, pila, verbos robot://, trayectoria y pruebas. Tú decides cada toque.",
-    "en": "Hi, I'm Asimov. I propose 6 stops on “Asimov · L:// Robotics · DEMO” for: Recorrer el hub: ciclo, pila, verbos robot://, trayectoria y pruebas. You decide every tap.",
-    "pt": "Olá, sou o Asimov. Proponho 6 paradas em «Asimov · L:// Robotics · DEMO» para: Recorrer el hub: ciclo, pila, verbos robot://, trayectoria y pruebas. Você decide cada toque."
-   }
-  },
-  {
-   "verb": "walkTo",
-   "target": "a[href=\"#ciclo\"]",
-   "text": {
-    "es": "Aquí: «▶ Ver el ciclo».",
-    "en": "Here: “▶ Ver el ciclo”.",
-    "pt": "Aqui: «▶ Ver el ciclo»."
+    "es": "Hola, soy Asimov. Propongo 6 paradas en este hub. Tú decides cada toque.",
+    "en": "Hi, I'm Asimov. I propose 6 stops on this hub. You decide every tap.",
+    "pt": "Olá, sou o Asimov. Proponho 6 paradas neste hub. Você decide cada toque."
    }
   },
   {
    "verb": "walkTo",
    "target": "#h-ciclo",
    "text": {
-    "es": "Aquí: «El ciclo: percibe, propone, tú sostienes».",
-    "en": "Here: “El ciclo: percibe, propone, tú sostienes”.",
-    "pt": "Aqui: «El ciclo: percibe, propone, tú sostienes»."
+    "es": "El ciclo: percibe, propone, tú sostienes.",
+    "en": "The loop: perceive, propose, you hold.",
+    "pt": "O ciclo: percebe, propõe, você segura."
+   }
+  },
+  {
+   "verb": "walkTo",
+   "target": "#h-tienda",
+   "text": {
+    "es": "La tienda llm.store: lo que el agente puede correr, con los mismos recibos.",
+    "en": "The llm.store: what the agent can run, with the same receipts.",
+    "pt": "A loja llm.store: o que o agente pode rodar, com os mesmos recibos."
    }
   },
   {
    "verb": "walkTo",
    "target": "#h-pila",
    "text": {
-    "es": "Aquí: «La pila: chasis, arnés, lógica».",
-    "en": "Here: “La pila: chasis, arnés, lógica”.",
-    "pt": "Aqui: «La pila: chasis, arnés, lógica»."
+    "es": "La pila: chasis Menlo, arnés Hermes, lógica æ.",
+    "en": "The stack: Menlo chassis, Hermes harness, æ logic.",
+    "pt": "A pilha: chassi Menlo, arnês Hermes, lógica æ."
    }
   },
   {
    "verb": "walkTo",
    "target": "#h-verbos",
    "text": {
-    "es": "Aquí: «Verbos robot://, de la pantalla al SDK».",
-    "en": "Here: “Verbos robot://, de la pantalla al SDK”.",
-    "pt": "Aqui: «Verbos robot://, de la pantalla al SDK»."
+    "es": "Verbos robot://, de la pantalla al SDK.",
+    "en": "robot:// verbs, from screen to SDK.",
+    "pt": "Verbos robot://, da tela ao SDK."
    }
   },
   {
    "verb": "walkTo",
    "target": "#h-trayectoria",
    "text": {
-    "es": "Aquí: «Trayectoria: pantalla, simulación, robot».",
-    "en": "Here: “Trayectoria: pantalla, simulación, robot”.",
-    "pt": "Aqui: «Trayectoria: pantalla, simulación, robot»."
+    "es": "Trayectoria: pantalla, simulación y, solo con tu OK, robot.",
+    "en": "Trajectory: screen, simulation and, only with your OK, robot.",
+    "pt": "Trajetória: tela, simulação e, só com seu OK, robô."
    }
   },
   {
    "verb": "walkTo",
    "target": "#h-pruebas",
    "text": {
-    "es": "Aquí: «Pruebas: cada fuente».",
-    "en": "Here: “Pruebas: cada fuente”.",
-    "pt": "Aqui: «Pruebas: cada fuente»."
+    "es": "Pruebas: cada fuente, abierta.",
+    "en": "Proofs: every source, open.",
+    "pt": "Provas: cada fonte, aberta."
    }
   },
   {
    "verb": "nod"
   }
  ],
- "created": "2026-11-28T04:01:12Z",
- "goal": "Recorrer el hub: ciclo, pila, verbos robot://, trayectoria y pruebas",
+ "created": "2026-11-28T05:15:24Z",
+ "goal": "Recorrer el hub: ciclo, la tienda llm.store, pila, verbos robot://, trayectoria y pruebas",
  "receipt": {
-  "sha256": "a9ce11258ac855a1e3ca6a06c27e1e788d334ad9b779b15eff068efad04f49f9",
-  "prev": "GENESIS",
+  "sha256": "197eb3359c0641764e33e8d4348d69fa8c6efae51e51610aa2c488963855c784",
+  "prev": "b62d0cb58eb7a36c5b8a91b87c229cdaa1df4bc262b1473d693694db0c8918c1",
   "authority": "HUMAN://ROOT",
   "state": "AWAITING_APPROVAL"
  }
