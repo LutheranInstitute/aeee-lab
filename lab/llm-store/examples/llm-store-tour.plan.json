@@ -4,7 +4,7 @@
   "url": "https://lutheraninstitute.github.io/aeee-lab/lab/llm-store/",
   "title": "llm.store · LAB — models you can read, run and receipt"
  },
- "dom_digest_sha256": "846392d6c477ef4d99836c4217c2fefcc15f78929e0d97f1ed28512b262043ff",
+ "dom_digest_sha256": "df8dc51aaa4a74988ebd139ea7a9e57794859fd2c8c6ba1550e4cf9abe79be39",
  "steps": [
   {
    "verb": "say",
@@ -66,11 +66,11 @@
    "verb": "nod"
   }
  ],
- "created": "2026-11-28T05:15:10Z",
+ "created": "2026-11-28T05:46:03Z",
  "goal": "Recorrer llm.store: línea de comandos, filtros del catálogo, correr en el navegador, tu nodo, recibos y para agentes",
  "receipt": {
-  "sha256": "360e629d99f583342bed61cbab5643d2ce58f8f8fbdd94e7e49d4141ca830d19",
-  "prev": "62a35d5beaf17a863d1e8bb022794e8cefe77b3b24bb5dd88458d6851f8ff224",
+  "sha256": "9eef79df39a40ed6a5d6ece30f9ba71369c7c8e9c8532b66e54760f0e1ef6353",
+  "prev": "d32d168d6186443b33dac120455105f1cca92cb5530565504193200d040dbcf5",
   "authority": "HUMAN://ROOT",
   "state": "AWAITING_APPROVAL"
  }

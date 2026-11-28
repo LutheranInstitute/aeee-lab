@@ -72,11 +72,11 @@
    "verb": "nod"
   }
  ],
- "created": "2026-11-28T05:15:24Z",
+ "created": "2026-11-28T05:46:02Z",
  "goal": "Recorrer el hub: ciclo, la tienda llm.store, pila, verbos robot://, trayectoria y pruebas",
  "receipt": {
-  "sha256": "197eb3359c0641764e33e8d4348d69fa8c6efae51e51610aa2c488963855c784",
-  "prev": "b62d0cb58eb7a36c5b8a91b87c229cdaa1df4bc262b1473d693694db0c8918c1",
+  "sha256": "32a6c9f6f302f165a89ffc90b74b77b35890684d8b914abc7d3b5172ff41ca53",
+  "prev": "1ee7b045251dbb24a60c8c85db3fe192cd2c2030d6e54a84f782b0e80a902804",
   "authority": "HUMAN://ROOT",
   "state": "AWAITING_APPROVAL"
  }
