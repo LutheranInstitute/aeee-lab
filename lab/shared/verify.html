@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>ae.receipt/0.1 · verificar recibos · LAB</title>
+<style>
+:root{--bg:#050505;--ink:#ece6d2;--dim:#8d8672;--gold:#D4AF37;--ok:#7fd08a;--bad:#e06a5a;--line:rgba(212,175,55,.25)}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.5 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+.lab{background:var(--gold);color:#000;font:700 11px/1 ui-monospace,Menlo,monospace;letter-spacing:.08em;text-align:center;padding:6px 8px;text-transform:uppercase}
+main{max-width:760px;margin:0 auto;padding:16px 12px 40px}h1{font-size:20px;margin:6px 0}a{color:var(--gold)}
+p{color:var(--dim)}textarea{width:100%;min-height:200px;background:#000;color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:10px;font:13px ui-monospace,Menlo,monospace}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}button,label.b{background:var(--gold);color:#000;border:0;border-radius:6px;padding:10px 14px;font:700 14px ui-monospace,Menlo,monospace;min-height:44px;cursor:pointer}
+label.b{background:none;color:var(--gold);border:1px solid var(--gold);display:inline-flex;align-items:center}input[type=file]{display:none}
+#out{white-space:pre-wrap;word-break:break-all;border:1px solid var(--line);border-radius:8px;padding:10px;min-height:44px}.ok{color:var(--ok)}.bad{color:var(--bad)}
+</style>
+</head>
+<body>
+<div class="lab" role="note">LAB · DEMO — ae.receipt/0.1 · todo ocurre en tu navegador</div>
+<main>
+<h1>&gt;_ verificar recibos · verify receipts</h1>
+<p>Pega o abre un export <code>ae.receipts/0.1</code> de <a href="../llm-store/">llm.store</a> o de <a href="../asimov/hub/">L://ASIMOV</a>. Paste or open an export from either page: the same check runs for both. Nada sale de esta página.</p>
+<textarea id="in" spellcheck="false" placeholder='{"schema":"ae.receipts/0.1","receipts":[…]}'></textarea>
+<div class="row"><button id="go">verificar · verify</button><label class="b">abrir archivo · open file<input type="file" id="f" accept="application/json,.json"></label></div>
+<div id="out" aria-live="polite">—</div>
+<p>Regla: <code>sha256 = SHA-256(canon(todo menos sha256))</code> · <code>prev</code> = sha256 anterior, génesis <code>"GENESIS"</code> · canon = JSON con claves ordenadas, sin espacios, UTF-8 (igual a Python <code>json.dumps(sort_keys=True, ensure_ascii=False, separators=(",",":"))</code>). Evidencia de manipulación, no firma digital. CLI: <a href="ae_receipts_verify.py">ae_receipts_verify.py</a> · módulo: <a href="ae-receipts.js">ae-receipts.js</a></p>
+</main>
+<script src="ae-receipts.js"></script>
+<script>
+const $ = s => document.querySelector(s);
+async function run(){ const o = $("#out"); const v = await AE_RECEIPTS.verify($("#in").value.trim());
+  o.className = v.ok ? "ok" : "bad";
+  o.textContent = v.ok ? `✓ cadena intacta · chain intact · ${v.n} recibo(s) · ${v.chain || "—"}\nhead ${v.head}` : `✗ rota en #${v.at} · broken at #${v.at}\n${v.reason}`; }
+$("#go").onclick = run;
+$("#f").onchange = async e => { const f = e.target.files[0]; if (!f) return; $("#in").value = await f.text(); run(); };
+</script>
+</body>
+</html>
