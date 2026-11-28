@@ -184,8 +184,19 @@ footer a{display:inline-block;min-height:44px;line-height:44px;margin-right:10px
    <b data-en="Plan and receipts" data-pt="Plano e recibos">Plan y recibos</b>
    <div class="kv" id="plan-kv">—</div>
    <ol id="rc" aria-live="polite"></ol>
-   <p class="small" data-en="Tamper evidence, not a digital signature. window.ASIMOV_HUB.receipts()" data-pt="Evidência de adulteração, não assinatura digital. window.ASIMOV_HUB.receipts()">Evidencia de manipulación, no firma digital. window.ASIMOV_HUB.receipts()</p>
+   <div class="row" style="margin-top:8px"><button class="btn ghost" id="rc-verify" data-en="✓ Verify chain" data-pt="✓ Verificar cadeia">✓ Verificar cadena</button><button class="btn ghost" id="rc-export" data-en="Export JSON" data-pt="Exportar JSON">Exportar JSON</button><button class="btn ghost" id="rc-clear" data-en="Clear" data-pt="Apagar">Borrar</button></div>
+   <div class="kv" id="rc-v" aria-live="polite"></div>
+   <p class="small"><span data-en="Tamper evidence, not a digital signature. Shared engine with llm.store: ae.receipt/0.1 ·" data-pt="Evidência de adulteração, não assinatura digital. Motor compartilhado com llm.store: ae.receipt/0.1 ·">Evidencia de manipulación, no firma digital. Motor compartido con llm.store: ae.receipt/0.1 ·</span> <a href="../../shared/ae-receipts.js">ae-receipts.js</a> · <a href="../../shared/verify.html" data-en="verify any export" data-pt="verificar qualquer export">verificar cualquier export</a> · <code>window.ASIMOV_HUB.receipts()</code></p>
   </div>
+ </div>
+</section>
+
+<section id="tienda">
+ <h2 id="h-tienda" data-en="The store: what the agent can run" data-pt="A loja: o que o agente pode rodar">La tienda: lo que el agente puede correr</h2>
+ <div class="card">
+  <b><a href="../../llm-store/">llm.store · LAB</a></b>
+  <p class="small" data-en="Live model catalog (OpenRouter, snapshot fallback), small open models running in your browser with WebGPU, your own Ollama node, and the same ae.receipt/0.1 chain as this hub. Asimov walks you through it: type tour, or tour plan to approve a Hermes plan with your hold." data-pt="Catálogo de modelos ao vivo (OpenRouter, snapshot de reserva), modelos abertos pequenos rodando no seu navegador com WebGPU, seu próprio nó Ollama e a mesma cadeia ae.receipt/0.1 deste hub. O Asimov guia você: digite tour, ou tour plan para aprovar um plano do Hermes segurando.">Catálogo de modelos en vivo (OpenRouter, snapshot de respaldo), modelos abiertos pequeños corriendo en tu navegador con WebGPU, tu propio nodo Ollama y la misma cadena ae.receipt/0.1 de este hub. Asimov te la recorre: escribe tour, o tour plan para aprobar un plan de Hermes manteniendo presionado.</p>
+  <div class="row" style="margin-top:8px"><a class="btn" href="../../llm-store/?cmd=tour" style="display:inline-flex;align-items:center;text-decoration:none" data-en="▶ Tour llm.store" data-pt="▶ Percorrer llm.store">▶ Recorrer llm.store</a><a class="badge" href="../../llm-store/llms.txt">llms.txt</a><a class="badge" href="../../llm-store/ae.json">ae.json</a><a class="badge" href="../../llm-store/examples/llm-store-tour.plan.json">llm-store-tour.plan.json</a></div>
  </div>
 </section>
 
@@ -273,6 +284,7 @@ footer a{display:inline-block;min-height:44px;line-height:44px;margin-right:10px
   <a class="pc" href="https://myaelmendez.github.io/asimov-policy-walk-916.mp4"><span class="t">▶ asimov-policy-walk-916.mp4</span><span class="d" data-en="Video · ONNX policy walk, 9:16." data-pt="Vídeo · caminhada da política ONNX, 9:16.">Video · caminata de la política ONNX, 9:16.</span><span class="m">2026-11-17 · 12.0 s</span></a>
   <a class="pc" href="https://myaelmendez.github.io/asimov-agent-build-916.mp4"><span class="t">▶ asimov-agent-build-916.mp4</span><span class="d" data-en="Video · Asimov as the hermes-agent build body." data-pt="Vídeo · Asimov como corpo do hermes-agent.">Video · Asimov como cuerpo de hermes-agent.</span><span class="m">2026-11-17 · 12.0 s</span></a>
   <a class="pc" href="https://myaelmendez.github.io/aipodcast_me/neon-asimov-916.mp4"><span class="t">▶ neon-asimov-916.mp4</span><span class="d" data-en="Video · neon governed mobility." data-pt="Vídeo · mobilidade governada neon.">Video · movilidad gobernada neón.</span><span class="m">2026-11-24 · 4.67 s</span></a>
+  <a class="pc" href="../../llm-store/"><span class="t">LAB · lab/llm-store/</span><span class="d" data-en="The store: what the agent can run. Same receipts." data-pt="A loja: o que o agente pode rodar. Mesmos recibos.">La tienda: lo que el agente puede correr. Mismos recibos.</span><span class="m">aeee-lab · 2026-11-27</span></a>
   <a class="pc" href="../"><span class="t">LAB · lab/asimov/</span><span class="d" data-en="3D URDF assistant HANS." data-pt="Assistente 3D URDF HANS.">Asistente 3D URDF HANS.</span><span class="m">aeee-lab · 2026-11-27</span></a>
   <a class="pc" href="../walk/"><span class="t">LAB · lab/asimov/walk/</span><span class="d" data-en="Walking guide over any page." data-pt="Guia que caminha sobre qualquer página.">Guía que camina sobre cualquier página.</span><span class="m">aeee-lab · 2026-11-27</span></a>
   <a class="pc" href="../../face/v1/"><span class="t">LAB · lab/face/v1/</span><span class="d" data-en="æsymov face, read-only." data-pt="Rosto æsymov, só leitura.">Cara æsymov, solo lectura.</span><span class="m">aeee-lab</span></a>
@@ -289,7 +301,8 @@ footer a{display:inline-block;min-height:44px;line-height:44px;margin-right:10px
  <div class="p" data-en="Human stays root · Evidence ≠ Authority · Humans decide, agents relay." data-pt="O humano é a raiz · Evidência ≠ Autoridade · Humanos decidem, agentes transmitem.">El humano es la raíz · Evidencia ≠ Autoridad · Los humanos deciden, los agentes transmiten.</div>
  <div>Asimov 1 © Menlo Research · CERN-OHL-S-2.0 · <span data-en="atlas by Yael from asimov-pet, unmodified (see ATLAS-NOTICE.md)" data-pt="atlas de Yael, de asimov-pet, sem modificar (ver ATLAS-NOTICE.md)">atlas de Yael, de asimov-pet, sin modificar (ver ATLAS-NOTICE.md)</span> · Hermes Agent © Nous Research · MIT · <span data-en="not affiliated." data-pt="sem afiliação.">sin afiliación.</span></div>
  <div><a href="ATLAS-NOTICE.md">ATLAS-NOTICE.md</a><a href="LICENSE-atlas.txt">LICENSE-atlas.txt</a><a href="plan.json">plan.json</a></div>
- <div><a href="../">← lab/asimov/</a><a href="../walk/">lab/asimov/walk/</a><a href="../../face/v1/">lab/face/v1/</a></div>
+ <div>Modelo: Asimov 1 © Menlo Research · CERN-OHL-S-2.0 · <a href="https://github.com/menloresearch/asimov-1">github.com/menloresearch/asimov-1</a> (sprites renderizados del modelo sin modificar)</div>
+ <div><a href="../">← lab/asimov/</a><a href="../walk/">lab/asimov/walk/</a><a href="../../face/v1/">lab/face/v1/</a><a href="../../llm-store/">lab/llm-store/</a><a href="../../shared/verify.html">verify</a><a href="llms.txt">llms.txt</a><a href="ae.json">ae.json</a></div>
  <div>LAB · Instituto Luterano Latinoamericano · #OSW · DEMO</div>
 </footer>
 </div>
@@ -316,6 +329,7 @@ footer a{display:inline-block;min-height:44px;line-height:44px;margin-right:10px
  </div>
 </div>
 
+<script src="../../shared/ae-receipts.js"></script>
 <script>
 (() => {
 "use strict";
@@ -446,16 +460,28 @@ function planErrors(p){
   return e;
 }
 
-/* ---------- receipts ---------- */
-const RC = [];
-async function receipt(rec){
-  const last = RC[RC.length - 1]; rec.prev = last ? last.sha256 : rec.prev || "GENESIS"; rec.authority = AUTH; rec.time = new Date().toISOString();
-  rec.sha256 = await sha(canon(rec)); RC.push(rec);
-  const li = document.createElement("li"); li.className = rec.decision === "REFUSED" ? "ko" : rec.decision === "APPROVED" ? "ok" : "";
-  li.innerHTML = "<b></b> <span></span>"; li.firstChild.textContent = rec.kind === "decision" ? rec.decision : `#${rec.i} ${rec.verb}${rec.state === "SKIPPED" ? " · " + UI[lang].skip : ""}`;
-  li.lastChild.textContent = `${rec.target || ""} ⛓ ${rec.sha256.slice(0, 16)}…`; $("#rc").prepend(li);
-  dispatchEvent(new CustomEvent("asimov-receipt", {detail: rec})); return rec;
+/* ---------- receipts: shared engine ../../shared/ae-receipts.js · ae.receipt/0.1 (same as llm.store) ---------- */
+const AER = window.AE_RECEIPTS, CH = AER ? AER.open("asimov-hub") : null;
+function rcItem(r){
+  const d = r.data || {}, li = document.createElement("li");
+  li.className = d.decision === "REFUSED" ? "ko" : d.decision === "APPROVED" ? "ok" : "";
+  li.innerHTML = "<b></b> <span></span>";
+  li.firstChild.textContent = r.kind === "plan.decision" ? d.decision : r.kind === "plan.step" ? `#${d.i} ${d.verb}${d.state === "SKIPPED" ? " · " + UI[lang].skip : ""}` : r.kind;
+  li.lastChild.textContent = `${d.target || ""} ⛓ ${r.sha256.slice(0, 16)}…`; return li;
 }
+function rcRender(){ const ol = $("#rc"); ol.textContent = ""; (CH ? CH.list() : []).slice(-40).forEach(r => ol.prepend(rcItem(r))); }
+async function receipt(rec){
+  if (!CH) return {sha256: ""};
+  const {kind, ...data} = rec; delete data.prev;
+  const r = await CH.add(kind === "decision" ? "plan.decision" : kind === "step" ? "plan.step" : kind, data);
+  $("#rc").prepend(rcItem(r));
+  dispatchEvent(new CustomEvent("asimov-receipt", {detail: r})); return r;
+}
+rcRender();
+$("#rc-verify").onclick = async () => { if (!CH) return; const v = await CH.verify();
+  $("#rc-v").textContent = v.ok ? `✓ ae.receipt/0.1 · ${v.n} · head ${v.head.slice(0, 16)}…` : `✗ #${v.at} · ${v.reason}`; };
+$("#rc-export").onclick = () => CH && CH.download("ae-receipts-asimov-hub.json");
+$("#rc-clear").onclick = () => { if (CH && confirm(lang === "en" ? "Delete all receipts in this browser?" : lang === "pt" ? "Apagar todos os recibos deste navegador?" : "¿Borrar todos los recibos de este navegador?")) { CH.clear(); rcRender(); $("#rc-v").textContent = ""; } };
 
 /* ---------- loop stage lights ---------- */
 function stage(k){ $$("#loop li").forEach(li => { const n = +li.dataset.k; li.classList.toggle("on", n === k); li.classList.toggle("done", k >= 0 && n < k); }); }
@@ -498,7 +524,7 @@ async function localPlan(){
   const steps = [{verb:"say", text:{es:`Hola, soy Asimov. Propongo ${heads.length} paradas. Tú decides cada toque.`, en:`Hi, I'm Asimov. I propose ${heads.length} stops. You decide every tap.`, pt:`Olá, sou o Asimov. Proponho ${heads.length} paradas. Você decide cada toque.`}}]
     .concat(heads.map(h => ({verb:"walkTo", target:"#" + h.id, text:{es:`Aquí: «${h.text}».`, en:`Here: “${h.text}”.`, pt:`Aqui: «${h.text}».`}}))).concat([{verb:"nod"}]);
   const p = {schema:SCHEMA, page:{url:dom.url, title:document.title}, dom_digest_sha256: await sha(canon(dom)), steps, created:new Date().toISOString().replace(/\.\d+Z$/, "Z")};
-  p.receipt = {sha256:"", prev: RC.length ? RC[RC.length-1].sha256 : "GENESIS", authority:AUTH, state:"AWAITING_APPROVAL"};
+  p.receipt = {sha256:"", prev: CH ? CH.head() : "GENESIS", authority:AUTH, state:"AWAITING_APPROVAL"};
   p.receipt.sha256 = await sha(canon(planBody(p))); return p;
 }
 const samePage = u => { try{ const a = new URL(u, location.href); return a.origin === location.origin && a.pathname.replace(/index\.html$/, "") === location.pathname.replace(/index\.html$/, ""); }catch(e){ return false; } };
@@ -550,7 +576,7 @@ $("#btn-plan").onclick = async () => {
 $("#btn-stop").onclick = stop;
 $("#lane-x").onclick = () => { stop(); showLane(false); };
 
-window.ASIMOV_HUB = Object.freeze({ play: p => play(p, "api"), receipts: () => RC.map(r => ({...r})), stop, say: t => { showLane(true); say(t); },
+window.ASIMOV_HUB = Object.freeze({ play: p => play(p, "api"), receipts: () => CH ? CH.list() : [], verify: () => CH ? CH.verify() : null, exportReceipts: () => CH ? CH.export() : null, stop, say: t => { showLane(true); say(t); },
   walkTo: sel => { const el = document.querySelector(sel); if (!el) return Promise.resolve(false); showLane(true); return walkTo(el, ++token).then(ok => (ok && point(el), ok)); },
   state: s => gpet.set(s), describe: sel => { const el = document.querySelector(sel); return el ? (el.getAttribute("aria-label") || el.textContent.trim().slice(0, 180)) : ""; },
   demo: "screen only · never moves a real robot", authority: AUTH });
