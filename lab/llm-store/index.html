@@ -33,6 +33,7 @@ header{position:relative;top:0;z-index:20;background:rgba(5,5,5,.96);backdrop-fi
 .cli button{background:var(--gold);color:#000;border:0;border-radius:6px;padding:10px 12px;font-weight:700;cursor:pointer;min-height:44px}
 .chips{display:flex;gap:6px;overflow-x:auto;padding:0 12px 10px;scrollbar-width:none}
 .chips::-webkit-scrollbar{display:none}
+#voicebar{color:var(--gold);padding:0 12px 10px}
 .chip{flex:none;background:var(--panel2);border:1px solid var(--line);color:var(--ink);border-radius:999px;padding:6px 11px;font-size:12px;cursor:pointer;min-height:32px}
 .chip:hover,.chip.on{border-color:var(--gold);color:var(--gold)}
 #term{max-height:32vh;overflow:auto;margin:0 12px 10px;background:#000;border:1px solid var(--line);border-radius:6px;padding:8px 10px;font-size:12.5px;white-space:pre-wrap;word-break:break-word;display:none}
@@ -115,9 +116,11 @@ asimov-walker{--aw-ring:#ffb020;--aw-ring-soft:rgba(255,176,32,.22);--aw-bub-bd:
     <button class="chip" data-cmd="search qwen">search qwen</button>
     <button class="chip" data-cmd="local">local</button>
     <button class="chip" data-cmd="run qwen3-0.6b">run qwen3-0.6b</button>
+    <button class="chip" data-cmd="voice on">🔊 voice on</button>
     <button class="chip" data-cmd="receipts">receipts</button>
     <button class="chip" data-cmd="agents">agents</button>
   </div>
+  <div id="voicebar"></div>
   <div id="term" aria-live="polite"></div>
 </header>
 
@@ -236,7 +239,8 @@ asimov-walker{--aw-ring:#ffb020;--aw-ring-soft:rgba(255,176,32,.22);--aw-bub-bd:
     <a href="https://privateclient.ai" target="_blank" rel="noopener">privateclient.ai</a>•
     <a href="https://mobility.foundation" target="_blank" rel="noopener">mobility.foundation</a>
   </nav>
-  <div><a href="../asimov/hub/">L://ASIMOV hub</a> · <a href="../shared/verify.html">verify receipts</a> · <a href="../shared/ae-receipts.js">ae-receipts.js</a></div>
+  <div><a href="../asimov/hub/">L://ASIMOV hub</a> · <a href="../shared/verify.html">verify receipts</a> · <a href="../shared/ae-receipts.js">ae-receipts.js</a> · <a href="../shared/voice.html">tiny voice</a></div>
+  <div class="credit">Voice: <a href="https://huggingface.co/n4ze3m/tiny-voca" target="_blank" rel="noopener">tiny-voca</a> by n4ze3m (Apache-2.0) · <a href="https://github.com/n4ze3m/dizione" target="_blank" rel="noopener">dizione</a> · packaged by <a href="https://github.com/MYaelMendez/tiny-voca" target="_blank" rel="noopener">MYaelMendez/tiny-voca</a> · <span data-i18n="voiceonly">English only; in Spanish the browser's own voice speaks, labelled</span></div>
   <div>LALM · 501(c)3 · Est. 1936 · L:// R&amp;D LAB</div>
   <div style="margin-top:4px" data-i18n="foot">Make something agents want. · Evidence ≠ Authority — supervision informs, the human decides.</div>
   <div class="credit">Modelo: Asimov 1 © Menlo Research · CERN-OHL-S-2.0 · <a href="https://github.com/menloresearch/asimov-1" target="_blank" rel="noopener">github.com/menloresearch/asimov-1</a> (sprites renderizados del modelo sin modificar) · <span data-i18n="guideonly">guide only: Asimov points, you make every tap</span></div>
@@ -244,6 +248,7 @@ asimov-walker{--aw-ring:#ffb020;--aw-ring-soft:rgba(255,176,32,.22);--aw-bub-bd:
 
 <asimov-walker start="right" lang="en"></asimov-walker>
 <script src="../shared/ae-receipts.js"></script>
+<script src="../shared/ae-voice.js"></script>
 <script src="../asimov/walk/asimov-walker.js"></script>
 <script type="module">
 // ---------- i18n ----------
@@ -273,9 +278,12 @@ help:`comandos:
   node [url]               conectar Ollama (por defecto localhost:11434)
   receipts [verify|export|clear]
   tour [plan|stop]         Asimov te recorre la página (plan = Hermes, tú apruebas)
+  voice [on|off|F2|M2|lite|read on|off]   voz tiny-voca (inglés, en tu dispositivo)
+  say <texto>              decir una línea (EN: tiny-voca · ES: voz del navegador)
   agents                   mostrar llms.txt
   hf                       tendencias de Hugging Face (LIVE)
   lang en|es · clear`,
+voiceonly:"solo inglés; en español habla la voz de tu navegador, con etiqueta",voicees:"En español suena la voz de tu navegador (Web Speech), no tiny-voca: tiny-voca solo habla inglés.",voiceload:"descargando tiny-voca una vez (verificado con SHA-256, en caché)…",voicefirst:"Primero: `voice on` o toca 🔊 activar voz.",
 nocloud:"inferencia en la nube no conectada en este LAB (sin llaves, cero renta). Prueba `run qwen3-0.6b` para correr local.",
 nogpu:"Este navegador no expone WebGPU. En iPhone: Safari 26 / iOS 26 incluye WebGPU; si falta, revisa Ajustes › Apps › Safari › Avanzado › Feature Flags › WebGPU. En computadora: Chrome o Edge recientes.",
 },en:{}};
@@ -290,9 +298,12 @@ help:`commands:
   node [url]               connect Ollama (default localhost:11434)
   receipts [verify|export|clear]
   tour [plan|stop]         Asimov walks you through the page (plan = Hermes, you approve)
+  voice [on|off|F2|M2|lite|read on|off]   tiny-voca voice (English, on your device)
+  say <text>               speak a line (EN: tiny-voca · ES: browser voice)
   agents                   show llms.txt
   hf                       Hugging Face trending (LIVE)
   lang en|es · clear`,
+voicees:"tiny-voca reads English only.",voiceload:"downloading tiny-voca once (SHA-256 checked, cached)…",voicefirst:"First: `voice on` or tap 🔊 enable voice.",
 nocloud:"cloud inference is not wired in this LAB (no keys, zero cloud rent). Try `run qwen3-0.6b` to run locally.",
 nogpu:"This browser doesn't expose WebGPU. On iPhone: Safari 26 / iOS 26 includes WebGPU; if it's missing, check Settings › Apps › Safari › Advanced › Feature Flags › WebGPU. On a computer: a recent Chrome or Edge."};
 const ORIG={};
@@ -306,6 +317,7 @@ function applyLang(){
   $('#lang-en').classList.toggle('on',LANG==='en');$('#lang-es').classList.toggle('on',LANG==='es');
   localStorage.setItem('llmstore.lang',LANG);
   const aw=document.querySelector('asimov-walker');if(aw)aw.lang=LANG;
+  if(window.AE_VOICE)AE_VOICE.setLang(LANG);
   if(CAT.models.length){renderStats();renderList()}
 }
 // ---------- utils ----------
@@ -473,6 +485,7 @@ async function ask(text){
   addLog('s',`⟂ ${RT.kind} · ${RT.model} · ${nTok} tok · ${tps?tps.toFixed(1)+' tok/s MEASURED':'tok/s n/a'}`);
   if(raw)await addReceipt({model:RT.model,runtime:RT.kind,prompt:text,output:answer,prompt_tokens:pTok,completion_tokens:nTok,tok_s:tps?+tps.toFixed(2):null,engine_tok_s:engTps?+engTps.toFixed(2):null,ttft_s:ttft!=null?+ttft.toFixed(3):null});
   if(tps)out(`⟂ ${nTok} tok · ${tps.toFixed(1)} tok/s (measured) · receipt #${RC.length}`,'ok');
+  const V=window.AE_VOICE;if(V&&answer&&V.readReplies()&&V.isOn())V.speak(answer,{lang:LANG,source:'model.reply',model:RT.model,max:2000});
 }
 $('#send').addEventListener('click',()=>{const v=$('#prompt').value;$('#prompt').value='';ask(v)});
 $('#prompt').addEventListener('keydown',e=>{if(e.key==='Enter'&&(e.metaKey||e.ctrlKey)){e.preventDefault();$('#send').click()}});
@@ -487,6 +500,7 @@ async function addReceipt(x){
 }
 function rcLine(r){const d=r.data||{};
   if(r.kind==='model.run')return `${esc(d.runtime)} · ${esc(d.model)}<br>${d.completion_tokens??'—'} tok · ${d.tok_s??'—'} tok/s <span class="badge b-meas">MEASURED</span><br>prompt ${esc((d.prompt_sha256||'unhashed').slice(0,16))}…`;
+  if(r.kind==='tts.speak')return `🔊 ${esc(d.engine)} · ${esc(d.voice)} · ${d.duration_s??'—'}s · ${esc(d.lang||'')}${d.engine==='tiny-voca'?' <span class="badge b-meas">ON-DEVICE</span>':''}<br>text ${esc((d.text_sha256||'').slice(0,16))}… · ${esc(d.runtime||'')}`;
   if(r.kind==='plan.decision')return `plan ${esc((d.plan||'').slice(0,12))}… · <b>${esc(d.decision)}</b> <span class="badge b-off">HUMAN</span>`;
   return `🚶 ${esc(d.target||'page')} · ${esc(String(d.text||'').slice(0,90))}`}
 function renderReceipts(){
@@ -503,6 +517,8 @@ $('#rclear').addEventListener('click',()=>{if(confirm(LANG==='es'?'¿Borrar todo
 // ---------- Asimov guide (../asimov/walk/asimov-walker.js · screen only, never clicks) ----------
 const W=document.querySelector('asimov-walker');
 if(W&&CH&&AER)AER.bindWalker(W,CH,{page:'llm.store'});
+// ---------- voice (../shared/ae-voice.js · tiny-voca, English, on-device; loads only after a tap) ----------
+const V=window.AE_VOICE;if(V){if(CH)V.useChain(CH,{page:'llm.store'});V.mount('#voicebar',{lang:LANG,readToggle:true,credit:false});if(W)V.bindWalker(W)}
 const TOUR=[
  {target:'#cliform',en:'The command line. Type help, or tap a chip. Agents call window.LLMSTORE.run().',es:'La línea de comandos. Escribe help o toca un chip. Los agentes llaman window.LLMSTORE.run().'},
  {target:'#filters',en:'Catalog filters: free, open weights, 1M+ context, cheapest. LIVE from OpenRouter, SNAPSHOT if offline.',es:'Filtros del catálogo: gratis, pesos abiertos, contexto de 1M+, más baratos. LIVE desde OpenRouter, SNAPSHOT sin conexión.'},
@@ -567,6 +583,18 @@ async function run(line){
       go('receipts');break}
     case 'tour':case 'guide':case 'asimov':{if(arg==='stop'){const w=window.ASIMOV_WALKER;if(w){w.stop();w.hush();w.unring()}break}
       if(arg.startsWith('plan')){playPlan(arg.split(/\s+/)[1]);break}tour();break}
+    case 'voice':case 'tts':{if(!V){out('voice module unavailable','err');break}const a=arg.toLowerCase().trim();
+      if(!a||a==='status'){const s=V.status();out(`voice ${s.state} · ${s.on?'on':'off'} · ${s.voice} · ${s.runtimeLabel||s.runtime}${s.model?' · sha-256 '+s.model.sha256.slice(0,12)+'… ✓':''}${V.readReplies()?' · read replies':''}`,'dim');if(LANG!=='en')out(t('voicees'),'dim');break}
+      if(a==='on'){if(!V.isReady())out(t('voiceload'),'dim');try{await V.turnOn();const s=V.status();out(`✓ voice on · ${s.voice} · ${s.runtimeLabel||'browser voice'}`,'ok');if(LANG!=='en')out(t('voicees'),'dim')}catch(e){out('voice: '+(e.message||e),'err')}go('cliform');break}
+      if(a==='off'){V.turnOff();out('voice off','ok');break}
+      if(a==='f2'||a==='m2'){out('voice '+V.setVoice(a)+' · '+V.IDENT[a.toUpperCase()].name,'ok');break}
+      if(a==='lite'||a==='js'||a==='onnx'){out(V.isReady()?'runtime is fixed once loaded (reload to switch)':'runtime '+V.setRuntime(a),'dim');break}
+      if(a.startsWith('read')){const on=!/off$/.test(a);V.setRead(on);out('read replies aloud: '+(on?'on':'off'),'ok');if(on&&!V.isOn())out(t('voicefirst'),'dim');break}
+      if(a.startsWith('fallback')){out('es fallback: '+V.setFallback(/text/.test(a)?'text':'web'),'ok');break}
+      out('voice [on|off|F2|M2|lite|onnx|read on|read off|fallback web|text]','dim');break}
+    case 'say':case 'speak':{if(!arg){out('say <text>','dim');break}if(!V||!V.isOn()){out(t('voicefirst'),'err');break}
+      const r=await V.speak(arg,{lang:LANG,source:'cli.say'});
+      out(r.ok?`🔊 ${r.engine==='tiny-voca'?'tiny-voca':'browser voice (not tiny-voca)'} · ${r.voice} · ${r.duration_s}s · receipt #${r.receipt?r.receipt.i:'—'}`:`voice: ${r.reason}`,r.ok?'ok':'err');break}
     case 'agents':case 'llms.txt':if(!LLMSTXT)await loadLlms();out(LLMSTXT||'llms.txt unavailable');go('agents');break;
     case 'hf':case 'trending':{const j=await loadHF();if(j)j.slice(0,10).forEach(m=>out(`  ${m.id}  ♥${m.likes}`));go('hf');break}
     default:out(`unknown: ${cmd} — try help`,'err');
@@ -576,7 +604,7 @@ $('#cliform').addEventListener('submit',e=>{e.preventDefault();const v=$('#cmd')
 $('#quick').addEventListener('click',e=>{const c=e.target.closest('.chip');if(c)run(c.dataset.cmd)});
 $('#lang-en').addEventListener('click',()=>{LANG='en';applyLang()});
 $('#lang-es').addEventListener('click',()=>{LANG='es';applyLang()});
-window.LLMSTORE={run,ask,tour,playPlan,catalog:()=>({source:CAT.source,at:CAT.at,count:CAT.models.length}),receipts:()=>CH?CH.list():[],verify:verifyReceipts,exportReceipts:()=>CH?CH.export():null,version:'lab-0.2'};
+window.LLMSTORE={run,ask,tour,playPlan,catalog:()=>({source:CAT.source,at:CAT.at,count:CAT.models.length}),receipts:()=>CH?CH.list():[],verify:verifyReceipts,exportReceipts:()=>CH?CH.export():null,voice:window.AE_VOICE||null,version:'lab-0.3'};
 // ---------- boot ----------
 applyLang();renderReceipts();detectGPU();loadLlms();loadCatalog();
 const hq=new URLSearchParams(location.search).get('cmd');if(hq)run(hq);

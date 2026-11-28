@@ -31,7 +31,8 @@
     "infer.ollama",
     "receipts.sha256",
     "guide.asimov-walker",
-    "plan.ae.walk/0.1"
+    "plan.ae.walk/0.1",
+    "voice.tiny-voca"
   ],
   "commands": [
     "help",
@@ -45,9 +46,11 @@
     "tour [plan|stop]",
     "agents",
     "hf",
+    "voice [on|off|F2|M2|lite|onnx|read on|read off|fallback web|text]",
+    "say <text>",
     "lang en|es"
   ],
-  "js_api": "window.LLMSTORE.run(line) · .ask(text) · .tour() · .playPlan(url|plan) · .catalog() · .receipts() · .verify() · .exportReceipts()",
+  "js_api": "window.LLMSTORE.run(line) · .ask(text) · .tour() · .playPlan(url|plan) · .catalog() · .receipts() · .verify() · .exportReceipts() · .voice (= window.AE_VOICE: enable, speak, stop, setVoice, status)",
   "data": {
     "live": "https://openrouter.ai/api/v1/models",
     "snapshot": "https://lutheraninstitute.github.io/aeee-lab/lab/llm-store/models.snapshot.json",
@@ -85,7 +88,8 @@
     "kinds": [
       "model.run",
       "plan.decision",
-      "walk.step"
+      "walk.step",
+      "tts.speak"
     ],
     "store": "localStorage (visitor only)",
     "module": "https://lutheraninstitute.github.io/aeee-lab/lab/shared/ae-receipts.js",
@@ -105,7 +109,8 @@
   "provenance": {
     "chassis": "https://myaelmendez.github.io/llm-store.html",
     "rebuilt": "2026-11-27",
-    "v2": "2026-11-27 · shared ae-receipts engine + Asimov guide"
+    "v2": "2026-11-27 · shared ae-receipts engine + Asimov guide",
+    "v3": "2026-11-28 · tiny voice: tiny-voca on-device TTS (ae-voice.js), tts.speak receipts"
   },
   "network_index": "https://lutheraninstitute.github.io/aeee-lab/lab/ae.json",
   "guide": {
@@ -122,5 +127,42 @@
     "asimov_hub": "https://lutheraninstitute.github.io/aeee-lab/lab/asimov/hub/",
     "asimov_hub_manifest": "https://lutheraninstitute.github.io/aeee-lab/lab/asimov/hub/ae.json",
     "asimov_hub_llms_txt": "https://lutheraninstitute.github.io/aeee-lab/lab/asimov/hub/llms.txt"
+  },
+  "voice": {
+    "module": "https://lutheraninstitute.github.io/aeee-lab/lab/shared/ae-voice.js",
+    "worker": "https://lutheraninstitute.github.io/aeee-lab/lab/shared/ae-voice-worker.js",
+    "demo": "https://lutheraninstitute.github.io/aeee-lab/lab/shared/voice.html",
+    "model": {
+      "repo": "https://huggingface.co/n4ze3m/tiny-voca",
+      "revision": "5fe06641d0afecb3c04bc9faca2cf64d9b2b1600",
+      "license": "Apache-2.0",
+      "files": {
+        "onnx/model.onnx": {
+          "bytes": 21386372,
+          "sha256": "fe6d918791a15b82e37465981d7f27a070e46b46635e5a3482fc8dff87a1ae46"
+        },
+        "gguf/tiny-voca-js.gguf": {
+          "bytes": 7988384,
+          "sha256": "8436ad1c9b57c3533c925588a1b3563f906079a89c081ac0bec9f31ad6e28653"
+        }
+      }
+    },
+    "phonemizer": "dizione, JS port by the tiny-voca authors (vendored unmodified: https://lutheraninstitute.github.io/aeee-lab/lab/shared/tiny-voca/NOTICE.md)",
+    "runtimes": {
+      "onnx": "onnxruntime-web 1.31.1, WASM single thread (WebGPU with ?voice-ep=webgpu) · ~44.3 MB first time",
+      "lite": "tiny-voca.js plain JS on tiny-voca-js.gguf · 8.0 MB"
+    },
+    "voices": {
+      "F2": "nous girl · root voice · HUMAN://ROOT · human-intent",
+      "M2": "hermes-agent · build voice · agent · agent-runtime"
+    },
+    "identity": "https://github.com/MYaelMendez/tiny-voca/blob/main/identity.json",
+    "languages": [
+      "en"
+    ],
+    "non_english": "labelled fallback to the browser's Web Speech voice or text only; never tiny-voca",
+    "loads": "only after the visitor taps enable voice (or types voice on); SHA-256 checked; Cache API",
+    "receipt_kind": "tts.speak",
+    "credit": "Voice: tiny-voca by n4ze3m (Apache-2.0) · dizione · packaged by MYaelMendez/tiny-voca"
   }
 }

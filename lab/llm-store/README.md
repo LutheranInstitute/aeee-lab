@@ -28,9 +28,15 @@ The old chassis looked right but showed invented tickers, stale leaderboards and
 
 ## Commands
 
-`help` · `ls models [free|open|long|cheap]` · `search <q>` · `run <model>` · `ask <text>` · `local` · `node [url]` · `receipts [verify|export|clear]` · `tour [plan|stop]` · `agents` · `hf` · `lang en|es` · `clear`
+`help` · `ls models [free|open|long|cheap]` · `search <q>` · `run <model>` · `ask <text>` · `local` · `node [url]` · `receipts [verify|export|clear]` · `tour [plan|stop]` · `agents` · `hf` · `voice [on|off|F2|M2|lite|read on|off]` · `say <text>` · `lang en|es` · `clear`
 
 You can also pass a command in the URL (`?cmd=ls%20models%20free`) or call `window.LLMSTORE.run("…")`. Add `?lang=es` for Spanish.
+
+## Voice
+
+Tap **🔊 enable voice** (or type `voice on`) and the page downloads [tiny-voca](https://huggingface.co/n4ze3m/tiny-voca) once, checks it against its published SHA-256, caches it and runs it on your device: ONNX on onnxruntime-web (≈44 MB the first time) or the authors' plain-JS "lite" engine (8 MB). `say <text>` speaks a line, `voice read on` reads WebLLM/Ollama replies aloud, Asimov's bubbles talk too, and each spoken line writes a `tts.speak` receipt. English only: in Spanish the page labels the fallback and uses your browser's own voice.
+
+Voice: tiny-voca by n4ze3m (Apache-2.0) · dizione · packaged by MYaelMendez/tiny-voca. Module: [`../shared/ae-voice.js`](../shared/ae-voice.js) · demo [`../shared/voice.html`](../shared/voice.html).
 
 ## Run it
 
