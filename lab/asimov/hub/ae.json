@@ -1,0 +1,23 @@
+{
+  "schema": "ae.manifest/0.1",
+  "status": "lab",
+  "name": "L://ASIMOV hub",
+  "principal": "Yael Méndez",
+  "authority": {
+    "issuer": "æ1 LAB · L:// R&D, Instituto Luterano Latinoamericano",
+    "agents_may": ["read", "propose an ae.walk/0.1 plan for a human to approve"],
+    "human_only": ["approve a plan (press and hold ≥ 900 ms)", "anything on a physical robot", "merge to production"]
+  },
+  "lab": "https://lutheraninstitute.github.io/aeee-lab/lab/asimov/hub/",
+  "llms_txt": "https://lutheraninstitute.github.io/aeee-lab/lab/asimov/hub/llms.txt",
+  "plan": {"url": "https://lutheraninstitute.github.io/aeee-lab/lab/asimov/hub/plan.json", "schema": "ae.walk/0.1", "maker": "hermes walk_plan (LutheranInstitute/asimov-walker, hermes/)"},
+  "js_api": "window.ASIMOV_HUB.play(plan) · .receipts() · .verify() · .exportReceipts() · .stop() · .say(text) · .walkTo(sel) · .state(s) · .describe(sel)",
+  "receipts": {"schema": "ae.receipt/0.1", "export": "ae.receipts/0.1", "chain": "asimov-hub", "kinds": ["plan.decision", "plan.step"], "hash": "sha256 of canonical JSON of every field but sha256", "prev": "previous sha256, genesis \"GENESIS\"", "store": "localStorage (visitor only)", "module": "https://lutheraninstitute.github.io/aeee-lab/lab/shared/ae-receipts.js", "verify": "https://lutheraninstitute.github.io/aeee-lab/lab/shared/verify.html"},
+  "store": {"name": "llm.store", "role": "what the agent can run", "url": "https://lutheraninstitute.github.io/aeee-lab/lab/llm-store/", "manifest": "https://lutheraninstitute.github.io/aeee-lab/lab/llm-store/ae.json", "llms_txt": "https://lutheraninstitute.github.io/aeee-lab/lab/llm-store/llms.txt", "tour_plan": "https://lutheraninstitute.github.io/aeee-lab/lab/llm-store/examples/llm-store-tour.plan.json"},
+  "walker": {"component": "https://lutheraninstitute.github.io/aeee-lab/lab/asimov/walk/asimov-walker.js", "repo": "https://github.com/LutheranInstitute/asimov-walker"},
+  "rules": ["screen only", "never clicks, types or submits", "never drives a real robot", "LAB · noindex"],
+  "credit": "Modelo: Asimov 1 © Menlo Research · CERN-OHL-S-2.0 · github.com/menloresearch/asimov-1 (sprites renderizados del modelo sin modificar)",
+  "atlas": "asimov-pet atlas by Yael, unmodified · see ATLAS-NOTICE.md",
+  "principle": "Evidence ≠ Authority: supervision informs, the human decides.",
+  "network_index": "https://lutheraninstitute.github.io/aeee-lab/lab/ae.json"
+}

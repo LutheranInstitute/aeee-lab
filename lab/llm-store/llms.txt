@@ -25,12 +25,22 @@ Status: lab (noindex). No checkout, no keys, no cloud inference, no invented num
 - local         check WebGPU + Ollama
 - node [url]    connect Ollama (default http://localhost:11434; needs OLLAMA_ORIGINS to include https://lutheraninstitute.github.io)
 - receipts [verify|export|clear]
+- tour [plan|stop]   Asimov walks you through the page (command line → catalog filters → run in browser → your node → receipts → for agents). `tour plan` loads examples/llm-store-tour.plan.json and runs it only after you press and hold.
 - agents        print this file
 - hf            Hugging Face trending
 - lang en|es
 
-## Receipts (llm.store.receipt/0.1)
-Every run writes {v, i, ts, origin, runtime (webgpu|ollama), model, prompt_sha256, output_sha256, prompt_tokens, completion_tokens, tok_s, engine_tok_s, ttft_s, ua, prev, hash}. hash = SHA-256 of the JSON of every field before it, in that order; prev chains to the previous hash (genesis = 64 zeros). Stored only in the visitor's localStorage; exportable as JSON. Prompts are kept as hashes, never text.
+## Receipts (ae.receipt/0.1, shared engine)
+Every model run, plan approval and guide step appends {schema:"ae.receipt/0.1", chain:"llm-store", i, kind (model.run | plan.decision | walk.step), time, origin, authority:"HUMAN://ROOT", prev, data, sha256}. sha256 = SHA-256 of canonical JSON (sorted keys, no spaces, UTF-8; = Python json.dumps(sort_keys=True, ensure_ascii=False, separators=(",",":"))) of every field but sha256; prev = previous sha256, genesis "GENESIS". model.run data: runtime, model, prompt_sha256, output_sha256, prompt_tokens, completion_tokens, tok_s, engine_tok_s, ttft_s, ua. Prompts are kept as hashes, never text. Stored only in the visitor's localStorage; export = {schema:"ae.receipts/0.1", chain, exported_at, head, receipts}. Same module and schema as the L://ASIMOV hub, so an export from either page verifies the same way.
+- [ae-receipts.js](https://lutheraninstitute.github.io/aeee-lab/lab/shared/ae-receipts.js): window.AE_RECEIPTS (open, verify, check, canon, bindWalker)
+- [verify.html](https://lutheraninstitute.github.io/aeee-lab/lab/shared/verify.html): paste or open any export
+- [ae_receipts_verify.py](https://lutheraninstitute.github.io/aeee-lab/lab/shared/ae_receipts_verify.py): stdlib CLI verifier
+
+## Asimov guide
+- Component: [asimov-walker.js](https://lutheraninstitute.github.io/aeee-lab/lab/asimov/walk/asimov-walker.js) (repo https://github.com/LutheranInstitute/asimov-walker). Screen only: it walks, points and speaks; it never clicks, types or submits. Phones: floor lane under the content.
+- Hermes plan: [examples/llm-store-tour.plan.json](https://lutheraninstitute.github.io/aeee-lab/lab/llm-store/examples/llm-store-tour.plan.json) (ae.walk/0.1, dom digest of the live page). Run with `tour plan`, ?plan=examples/llm-store-tour.plan.json (same origin only) or window.LLMSTORE.playPlan(); a human press-and-hold (≥ 900 ms) approves, Esc refuses; the decision lands in the receipt chain.
+- Hub: [L://ASIMOV](https://lutheraninstitute.github.io/aeee-lab/lab/asimov/hub/) · [hub llms.txt](https://lutheraninstitute.github.io/aeee-lab/lab/asimov/hub/llms.txt) · [hub ae.json](https://lutheraninstitute.github.io/aeee-lab/lab/asimov/hub/ae.json). The store is what the agent can run; the hub is the agent with a body.
+- Credit: Modelo: Asimov 1 © Menlo Research · CERN-OHL-S-2.0 · github.com/menloresearch/asimov-1 (sprites renderizados del modelo sin modificar)
 
 ## Authority
 Agents may: read, run local inference in a visitor's browser when that visitor asks, propose changes in lab/.

@@ -1,0 +1,30 @@
+# L://ASIMOV hub (LAB)
+
+> An agent with a body. You decide every step. LAB · DEMO, screen only, never moves a real robot. Principal: Yael Méndez. Authority: æ1 LAB (L:// R&D, Instituto Luterano Latinoamericano).
+
+Page: https://lutheraninstitute.github.io/aeee-lab/lab/asimov/hub/
+Manifest: https://lutheraninstitute.github.io/aeee-lab/lab/asimov/hub/ae.json
+Status: lab (noindex).
+
+## The loop
+Perceive (read-only DOM digest, sha-256) → Propose (Hermes walk_plan, ae.walk/0.1) → You hold (press and hold ≥ 900 ms; Esc refuses) → Act on screen (walk, point, speak; never click or type) → Receipt.
+- [plan.json](https://lutheraninstitute.github.io/aeee-lab/lab/asimov/hub/plan.json): the Hermes plan for this page, sealed against the live HTML.
+- JS: window.ASIMOV_HUB.play(plan) · .receipts() · .verify() · .exportReceipts() · .stop()
+
+## Receipts (ae.receipt/0.1, shared engine with llm.store)
+{schema:"ae.receipt/0.1", chain:"asimov-hub", i, kind (plan.decision | plan.step), time, origin, authority:"HUMAN://ROOT", prev, data, sha256}. sha256 = SHA-256 of canonical JSON (sorted keys, no spaces, UTF-8) of every field but sha256; prev = previous sha256, genesis "GENESIS". localStorage only. Tamper evidence, not a digital signature.
+- [ae-receipts.js](https://lutheraninstitute.github.io/aeee-lab/lab/shared/ae-receipts.js) · [verify.html](https://lutheraninstitute.github.io/aeee-lab/lab/shared/verify.html) · [ae_receipts_verify.py](https://lutheraninstitute.github.io/aeee-lab/lab/shared/ae_receipts_verify.py)
+
+## The store
+- [llm.store LAB](https://lutheraninstitute.github.io/aeee-lab/lab/llm-store/): what the agent can run. Live model catalog, WebGPU in the browser, your own Ollama node, same receipts. Asimov walks it with `tour`; `tour plan` plays [llm-store-tour.plan.json](https://lutheraninstitute.github.io/aeee-lab/lab/llm-store/examples/llm-store-tour.plan.json) after your hold.
+- [llm.store llms.txt](https://lutheraninstitute.github.io/aeee-lab/lab/llm-store/llms.txt) · [llm.store ae.json](https://lutheraninstitute.github.io/aeee-lab/lab/llm-store/ae.json)
+
+## Walker
+- [asimov-walker.js](https://lutheraninstitute.github.io/aeee-lab/lab/asimov/walk/asimov-walker.js) · [demo](https://lutheraninstitute.github.io/aeee-lab/lab/asimov/walk/) · [repo](https://github.com/LutheranInstitute/asimov-walker)
+
+## Credit
+Modelo: Asimov 1 © Menlo Research · CERN-OHL-S-2.0 · github.com/menloresearch/asimov-1 (sprites renderizados del modelo sin modificar). Hub atlas: asimov-pet by Yael, unmodified (ATLAS-NOTICE.md). Hermes Agent © Nous Research · MIT · not affiliated.
+
+## Authority
+Agents may: read, propose a plan. Human only: approving a plan, anything physical, production.
+Evidence ≠ Authority: supervision informs, the human decides.
