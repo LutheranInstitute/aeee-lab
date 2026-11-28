@@ -24,7 +24,10 @@ header.top .in{max-width:1180px;margin:0 auto;padding:6px 14px;display:flex;gap:
 .brand{font:800 15px/1 ui-monospace,Menlo,monospace;letter-spacing:.04em;margin-right:auto;white-space:nowrap}
 @media (max-width:420px){.brand{font-size:13px}.brand .bl{display:none}.face{font-size:10px;padding:3px 7px;white-space:normal;line-height:1.1;max-width:calc(100vw - 250px)}header.top .in{gap:5px;padding:6px 8px}}
 .face{max-width:48vw;overflow:hidden;white-space:nowrap;display:inline-flex;align-items:center;gap:6px;min-height:32px;padding:4px 10px;border:1px solid var(--bd);border-radius:999px;font:600 12px ui-monospace,Menlo,monospace;background:var(--chip)}
-.face i{width:9px;height:9px;border-radius:50%;background:var(--c);display:inline-block}
+.face i{width:9px;height:9px;border-radius:50%;background:var(--c);display:inline-block;transition:transform .06s}
+.face[data-talk] i{border-radius:5px;transform:scale(calc(1.15 - var(--rd,0) * .3),calc(.35 + var(--lv,0) * 1.5))}
+#voicebar{color:var(--c);margin-top:10px}
+#bub.talk::before{content:"";display:inline-block;width:calc(14px - var(--rd,0) * 6px);height:calc(3px + var(--lv,0) * 12px);border:2px solid var(--c);border-radius:8px;margin-right:8px;vertical-align:middle;transition:height .06s,width .06s}
 .face[data-s=AWAITING_APPROVAL] i{background:var(--warn)} .face[data-s=APPROVED] i{background:var(--ok)}
 .face[data-s=REFUSED] i,.face[data-s=ERROR] i{background:var(--bad)} .face[data-s=SPEAKING] i{background:var(--c2)}
 .tg{display:flex;border:1px solid var(--bd);border-radius:10px;overflow:hidden}
@@ -178,6 +181,7 @@ footer a{display:inline-block;min-height:44px;line-height:44px;margin-right:10px
     <button class="btn" id="btn-plan" data-en="▶ Hermes plan" data-pt="▶ Plano do Hermes">▶ Plan de Hermes</button>
     <button class="btn ghost" id="btn-stop" data-en="■ Stop" data-pt="■ Parar">■ Parar</button>
    </div>
+   <div id="voicebar"></div>
    <p class="small" data-en="The plan comes from plan.json, made by hermes/walk_plan.py from this page's HTML." data-pt="O plano vem de plan.json, feito por hermes/walk_plan.py a partir do HTML desta página.">El plan viene de plan.json, hecho por hermes/walk_plan.py con el HTML de esta página.</p>
   </div>
   <div class="card">
@@ -303,6 +307,7 @@ footer a{display:inline-block;min-height:44px;line-height:44px;margin-right:10px
  <div><a href="ATLAS-NOTICE.md">ATLAS-NOTICE.md</a><a href="LICENSE-atlas.txt">LICENSE-atlas.txt</a><a href="plan.json">plan.json</a></div>
  <div>Modelo: Asimov 1 © Menlo Research · CERN-OHL-S-2.0 · <a href="https://github.com/menloresearch/asimov-1">github.com/menloresearch/asimov-1</a> (sprites renderizados del modelo sin modificar)</div>
  <div><a href="../">← lab/asimov/</a><a href="../walk/">lab/asimov/walk/</a><a href="../../face/v1/">lab/face/v1/</a><a href="../../llm-store/">lab/llm-store/</a><a href="../../shared/verify.html">verify</a><a href="llms.txt">llms.txt</a><a href="ae.json">ae.json</a></div>
+ <div>Voice: <a href="https://huggingface.co/n4ze3m/tiny-voca">tiny-voca</a> by n4ze3m (Apache-2.0) · <a href="https://github.com/n4ze3m/dizione">dizione</a> · packaged by <a href="https://github.com/MYaelMendez/tiny-voca">MYaelMendez/tiny-voca</a> · <span data-en="English only; in Spanish and Portuguese the browser's own voice speaks, labelled" data-pt="só inglês; em português e espanhol fala a voz do navegador, com rótulo">solo inglés; en español y portugués habla la voz del navegador, con etiqueta</span> · <a href="../../shared/voice.html">tiny voice</a></div>
  <div>LAB · Instituto Luterano Latinoamericano · #OSW · DEMO</div>
 </footer>
 </div>
@@ -330,6 +335,7 @@ footer a{display:inline-block;min-height:44px;line-height:44px;margin-right:10px
 </div>
 
 <script src="../../shared/ae-receipts.js"></script>
+<script src="../../shared/ae-voice.js"></script>
 <script>
 (() => {
 "use strict";
@@ -363,6 +369,7 @@ function setLang(l){
   $$("[data-en]").forEach(el => { if (el.dataset.es == null) el.dataset.es = el.textContent; el.textContent = lang === "es" ? el.dataset.es : (el.dataset[lang] || el.dataset.es); });
   $$("[data-l]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.l === lang)));
   try{ localStorage.setItem("asimov_hub_lang", lang) }catch(e){}
+  if (window.AE_VOICE) AE_VOICE.setLang(lang);
 }
 $$("[data-l]").forEach(b => b.onclick = () => setLang(b.dataset.l));
 try{ const s = localStorage.getItem("asimov_hub_lang"); if (s && s !== "es") setLang(s); }catch(e){}
@@ -466,7 +473,7 @@ function rcItem(r){
   const d = r.data || {}, li = document.createElement("li");
   li.className = d.decision === "REFUSED" ? "ko" : d.decision === "APPROVED" ? "ok" : "";
   li.innerHTML = "<b></b> <span></span>";
-  li.firstChild.textContent = r.kind === "plan.decision" ? d.decision : r.kind === "plan.step" ? `#${d.i} ${d.verb}${d.state === "SKIPPED" ? " · " + UI[lang].skip : ""}` : r.kind;
+  li.firstChild.textContent = r.kind === "tts.speak" ? `🔊 ${d.engine === "tiny-voca" ? "tiny-voca" : "web-speech"} ${d.voice} · ${d.duration_s}s` : r.kind === "plan.decision" ? d.decision : r.kind === "plan.step" ? `#${d.i} ${d.verb}${d.state === "SKIPPED" ? " · " + UI[lang].skip : ""}` : r.kind;
   li.lastChild.textContent = `${d.target || ""} ⛓ ${r.sha256.slice(0, 16)}…`; return li;
 }
 function rcRender(){ const ol = $("#rc"); ol.textContent = ""; (CH ? CH.list() : []).slice(-40).forEach(r => ol.prepend(rcItem(r))); }
@@ -478,6 +485,15 @@ async function receipt(rec){
   dispatchEvent(new CustomEvent("asimov-receipt", {detail: r})); return r;
 }
 rcRender();
+/* ---------- voice: ../../shared/ae-voice.js · tiny-voca (English, on-device, loads only after a tap) ---------- */
+const V = window.AE_VOICE;
+if (V) { if (CH) V.useChain(CH, {page: "asimov-hub"}); V.mount("#voicebar", {lang, credit: false});
+  V.subscribe(e => { if (e.source !== "asimov-hub") return; const f = $("#face");
+    if (e.type === "level") { f.toggleAttribute("data-talk", true); f.style.setProperty("--lv", e.level.toFixed(3)); f.style.setProperty("--rd", String(e.round || 0));
+      bub.classList.add("talk"); bub.style.setProperty("--lv", e.level.toFixed(3)); bub.style.setProperty("--rd", String(e.round || 0)); }
+    else if (e.type === "end" || e.type === "text-only") { f.removeAttribute("data-talk"); bub.classList.remove("talk"); }
+    if (e.type === "end" && e.receipt) $("#rc").prepend(rcItem(e.receipt)); }); }
+const voiceSay = t => V && V.isOn() && t ? Promise.race([V.speak(t, {lang, source: "asimov-hub"}), sleep(30000)]) : null;
 $("#rc-verify").onclick = async () => { if (!CH) return; const v = await CH.verify();
   $("#rc-v").textContent = v.ok ? `✓ ae.receipt/0.1 · ${v.n} · head ${v.head.slice(0, 16)}…` : `✗ #${v.at} · ${v.reason}`; };
 $("#rc-export").onclick = () => CH && CH.download("ae-receipts-asimov-hub.json");
@@ -545,7 +561,7 @@ async function play(plan, source){
   const decision = await ask(plan, null, plan.page.url && !samePage(plan.page.url));
   if (tk !== token) return;
   const dec = await receipt({kind:"decision", decision, plan: plan.receipt.sha256, prev: plan.receipt.sha256, state: decision});
-  if (decision !== "APPROVED") { gpet.set("failed", true); say(T.refused); face("REFUSED"); stage(-1); running = false;
+  if (decision !== "APPROVED") { gpet.set("failed", true); say(T.refused); voiceSay(T.refused); face("REFUSED"); stage(-1); running = false;
     setTimeout(() => { if (!running && tk === token) { gpet.set("idle"); face("IDLE"); } }, 2600); return {decision, receipt: dec}; }
   face("APPROVED"); stage(3); await sleep(reduced ? 0 : 500);
   const txt = st => st.text ? (st.text[lang] || st.text.es || "") : "";
@@ -559,13 +575,13 @@ async function play(plan, source){
     else if (st.verb === "wave") gpet.set("waving");
     else if (st.verb === "nod") { unpoint(); gpet.set("jumping"); }
     const t = st.verb === "nod" && !txt(st) ? T.done : txt(st);
-    say(t); await sleep(reduced ? 1500 : Math.min(6500, Math.max(2200, t.length * 38))); if (tk !== token) break;
+    say(t); await Promise.all([sleep(reduced ? 1500 : Math.min(6500, Math.max(2200, t.length * 38))), voiceSay(t)]); if (tk !== token) break;
     await receipt({kind:"step", i, verb:st.verb, target:st.target || null, plan:plan.receipt.sha256, state:"DONE"});
   }
   if (tk === token) { stage(4); gpet.set("idle"); face("IDLE"); unpoint(); }
   running = false; return {decision, receipt: dec};
 }
-function stop(){ token++; running = false; unpoint(); say(""); gpet.set("idle"); face("IDLE"); stage(-1); }
+function stop(){ token++; running = false; if (V) V.stop(); unpoint(); say(""); gpet.set("idle"); face("IDLE"); stage(-1); }
 
 $("#btn-plan").onclick = async () => {
   if (running) return; let plan = null, source = UI[lang].hermes;
@@ -579,6 +595,7 @@ $("#lane-x").onclick = () => { stop(); showLane(false); };
 window.ASIMOV_HUB = Object.freeze({ play: p => play(p, "api"), receipts: () => CH ? CH.list() : [], verify: () => CH ? CH.verify() : null, exportReceipts: () => CH ? CH.export() : null, stop, say: t => { showLane(true); say(t); },
   walkTo: sel => { const el = document.querySelector(sel); if (!el) return Promise.resolve(false); showLane(true); return walkTo(el, ++token).then(ok => (ok && point(el), ok)); },
   state: s => gpet.set(s), describe: sel => { const el = document.querySelector(sel); return el ? (el.getAttribute("aria-label") || el.textContent.trim().slice(0, 180)) : ""; },
+  voice: window.AE_VOICE || null, speak: t => voiceSay(t),
   demo: "screen only · never moves a real robot", authority: AUTH });
 })();
 </script>

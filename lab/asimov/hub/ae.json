@@ -5,19 +5,98 @@
   "principal": "Yael Méndez",
   "authority": {
     "issuer": "æ1 LAB · L:// R&D, Instituto Luterano Latinoamericano",
-    "agents_may": ["read", "propose an ae.walk/0.1 plan for a human to approve"],
-    "human_only": ["approve a plan (press and hold ≥ 900 ms)", "anything on a physical robot", "merge to production"]
+    "agents_may": [
+      "read",
+      "propose an ae.walk/0.1 plan for a human to approve"
+    ],
+    "human_only": [
+      "approve a plan (press and hold ≥ 900 ms)",
+      "anything on a physical robot",
+      "merge to production"
+    ]
   },
   "lab": "https://lutheraninstitute.github.io/aeee-lab/lab/asimov/hub/",
   "llms_txt": "https://lutheraninstitute.github.io/aeee-lab/lab/asimov/hub/llms.txt",
-  "plan": {"url": "https://lutheraninstitute.github.io/aeee-lab/lab/asimov/hub/plan.json", "schema": "ae.walk/0.1", "maker": "hermes walk_plan (LutheranInstitute/asimov-walker, hermes/)"},
-  "js_api": "window.ASIMOV_HUB.play(plan) · .receipts() · .verify() · .exportReceipts() · .stop() · .say(text) · .walkTo(sel) · .state(s) · .describe(sel)",
-  "receipts": {"schema": "ae.receipt/0.1", "export": "ae.receipts/0.1", "chain": "asimov-hub", "kinds": ["plan.decision", "plan.step"], "hash": "sha256 of canonical JSON of every field but sha256", "prev": "previous sha256, genesis \"GENESIS\"", "store": "localStorage (visitor only)", "module": "https://lutheraninstitute.github.io/aeee-lab/lab/shared/ae-receipts.js", "verify": "https://lutheraninstitute.github.io/aeee-lab/lab/shared/verify.html"},
-  "store": {"name": "llm.store", "role": "what the agent can run", "url": "https://lutheraninstitute.github.io/aeee-lab/lab/llm-store/", "manifest": "https://lutheraninstitute.github.io/aeee-lab/lab/llm-store/ae.json", "llms_txt": "https://lutheraninstitute.github.io/aeee-lab/lab/llm-store/llms.txt", "tour_plan": "https://lutheraninstitute.github.io/aeee-lab/lab/llm-store/examples/llm-store-tour.plan.json"},
-  "walker": {"component": "https://lutheraninstitute.github.io/aeee-lab/lab/asimov/walk/asimov-walker.js", "repo": "https://github.com/LutheranInstitute/asimov-walker"},
-  "rules": ["screen only", "never clicks, types or submits", "never drives a real robot", "LAB · noindex"],
+  "plan": {
+    "url": "https://lutheraninstitute.github.io/aeee-lab/lab/asimov/hub/plan.json",
+    "schema": "ae.walk/0.1",
+    "maker": "hermes walk_plan (LutheranInstitute/asimov-walker, hermes/)"
+  },
+  "js_api": "window.ASIMOV_HUB.play(plan) · .receipts() · .verify() · .exportReceipts() · .stop() · .say(text) · .walkTo(sel) · .state(s) · .describe(sel) · .voice (window.AE_VOICE) · .speak(text)",
+  "receipts": {
+    "schema": "ae.receipt/0.1",
+    "export": "ae.receipts/0.1",
+    "chain": "asimov-hub",
+    "kinds": [
+      "plan.decision",
+      "plan.step",
+      "tts.speak"
+    ],
+    "hash": "sha256 of canonical JSON of every field but sha256",
+    "prev": "previous sha256, genesis \"GENESIS\"",
+    "store": "localStorage (visitor only)",
+    "module": "https://lutheraninstitute.github.io/aeee-lab/lab/shared/ae-receipts.js",
+    "verify": "https://lutheraninstitute.github.io/aeee-lab/lab/shared/verify.html"
+  },
+  "store": {
+    "name": "llm.store",
+    "role": "what the agent can run",
+    "url": "https://lutheraninstitute.github.io/aeee-lab/lab/llm-store/",
+    "manifest": "https://lutheraninstitute.github.io/aeee-lab/lab/llm-store/ae.json",
+    "llms_txt": "https://lutheraninstitute.github.io/aeee-lab/lab/llm-store/llms.txt",
+    "tour_plan": "https://lutheraninstitute.github.io/aeee-lab/lab/llm-store/examples/llm-store-tour.plan.json"
+  },
+  "walker": {
+    "component": "https://lutheraninstitute.github.io/aeee-lab/lab/asimov/walk/asimov-walker.js",
+    "repo": "https://github.com/LutheranInstitute/asimov-walker"
+  },
+  "rules": [
+    "screen only",
+    "never clicks, types or submits",
+    "never drives a real robot",
+    "LAB · noindex"
+  ],
   "credit": "Modelo: Asimov 1 © Menlo Research · CERN-OHL-S-2.0 · github.com/menloresearch/asimov-1 (sprites renderizados del modelo sin modificar)",
   "atlas": "asimov-pet atlas by Yael, unmodified · see ATLAS-NOTICE.md",
   "principle": "Evidence ≠ Authority: supervision informs, the human decides.",
-  "network_index": "https://lutheraninstitute.github.io/aeee-lab/lab/ae.json"
+  "network_index": "https://lutheraninstitute.github.io/aeee-lab/lab/ae.json",
+  "voice": {
+    "module": "https://lutheraninstitute.github.io/aeee-lab/lab/shared/ae-voice.js",
+    "worker": "https://lutheraninstitute.github.io/aeee-lab/lab/shared/ae-voice-worker.js",
+    "demo": "https://lutheraninstitute.github.io/aeee-lab/lab/shared/voice.html",
+    "model": {
+      "repo": "https://huggingface.co/n4ze3m/tiny-voca",
+      "revision": "5fe06641d0afecb3c04bc9faca2cf64d9b2b1600",
+      "license": "Apache-2.0",
+      "files": {
+        "onnx/model.onnx": {
+          "bytes": 21386372,
+          "sha256": "fe6d918791a15b82e37465981d7f27a070e46b46635e5a3482fc8dff87a1ae46"
+        },
+        "gguf/tiny-voca-js.gguf": {
+          "bytes": 7988384,
+          "sha256": "8436ad1c9b57c3533c925588a1b3563f906079a89c081ac0bec9f31ad6e28653"
+        }
+      }
+    },
+    "phonemizer": "dizione, JS port by the tiny-voca authors (vendored unmodified: https://lutheraninstitute.github.io/aeee-lab/lab/shared/tiny-voca/NOTICE.md)",
+    "runtimes": {
+      "onnx": "onnxruntime-web 1.31.1, WASM single thread (WebGPU with ?voice-ep=webgpu) · ~44.3 MB first time",
+      "lite": "tiny-voca.js plain JS on tiny-voca-js.gguf · 8.0 MB"
+    },
+    "voices": {
+      "F2": "nous girl · root voice · HUMAN://ROOT · human-intent",
+      "M2": "hermes-agent · build voice · agent · agent-runtime"
+    },
+    "identity": "https://github.com/MYaelMendez/tiny-voca/blob/main/identity.json",
+    "languages": [
+      "en"
+    ],
+    "non_english": "labelled fallback to the browser's Web Speech voice or text only; never tiny-voca",
+    "loads": "only after the visitor taps enable voice (or types voice on); SHA-256 checked; Cache API",
+    "receipt_kind": "tts.speak",
+    "credit": "Voice: tiny-voca by n4ze3m (Apache-2.0) · dizione · packaged by MYaelMendez/tiny-voca",
+    "narration": "plan steps speak with tiny-voca in EN; ES/PT use the browser voice, labelled"
+  },
+  "credit_voice": "Voice: tiny-voca by n4ze3m (Apache-2.0) · dizione · packaged by MYaelMendez/tiny-voca"
 }

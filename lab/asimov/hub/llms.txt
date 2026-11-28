@@ -12,8 +12,17 @@ Perceive (read-only DOM digest, sha-256) → Propose (Hermes walk_plan, ae.walk/
 - JS: window.ASIMOV_HUB.play(plan) · .receipts() · .verify() · .exportReceipts() · .stop()
 
 ## Receipts (ae.receipt/0.1, shared engine with llm.store)
-{schema:"ae.receipt/0.1", chain:"asimov-hub", i, kind (plan.decision | plan.step), time, origin, authority:"HUMAN://ROOT", prev, data, sha256}. sha256 = SHA-256 of canonical JSON (sorted keys, no spaces, UTF-8) of every field but sha256; prev = previous sha256, genesis "GENESIS". localStorage only. Tamper evidence, not a digital signature.
+{schema:"ae.receipt/0.1", chain:"asimov-hub", i, kind (plan.decision | plan.step | tts.speak), time, origin, authority:"HUMAN://ROOT", prev, data, sha256}. sha256 = SHA-256 of canonical JSON (sorted keys, no spaces, UTF-8) of every field but sha256; prev = previous sha256, genesis "GENESIS". localStorage only. Tamper evidence, not a digital signature.
 - [ae-receipts.js](https://lutheraninstitute.github.io/aeee-lab/lab/shared/ae-receipts.js) · [verify.html](https://lutheraninstitute.github.io/aeee-lab/lab/shared/verify.html) · [ae_receipts_verify.py](https://lutheraninstitute.github.io/aeee-lab/lab/shared/ae_receipts_verify.py)
+
+## Voice for the plan narration (tiny-voca, English, on the visitor's device)
+- Module: [ae-voice.js](https://lutheraninstitute.github.io/aeee-lab/lab/shared/ae-voice.js) (window.AE_VOICE) + [ae-voice-worker.js](https://lutheraninstitute.github.io/aeee-lab/lab/shared/ae-voice-worker.js); demo [voice.html](https://lutheraninstitute.github.io/aeee-lab/lab/shared/voice.html). Phonemizer: the authors' JS port of dizione, vendored unmodified in [shared/tiny-voca/](https://lutheraninstitute.github.io/aeee-lab/lab/shared/tiny-voca/NOTICE.md).
+- Nothing downloads until the visitor taps "enable voice". Then the model comes from Hugging Face n4ze3m/tiny-voca @ 5fe0664, each file is checked against its published SHA-256 before use and cached (Cache API): onnx/model.onnx 21,386,372 B sha256 fe6d918791a15b82e37465981d7f27a070e46b46635e5a3482fc8dff87a1ae46; gguf/tiny-voca-js.gguf 7,988,384 B sha256 8436ad1c9b57c3533c925588a1b3563f906079a89c081ac0bec9f31ad6e28653 (phonemizer data, and the "lite" engine).
+- Runtimes: ONNX on onnxruntime-web 1.31.1 (WASM, single thread; WebGPU only with ?voice-ep=webgpu), about 44.3 MB the first time; or "lite", the authors' plain-JS engine, 8.0 MB. Voices F2 (nous girl, root voice) and M2 (hermes-agent, build voice), 24 kHz.
+- English only. In Spanish or Portuguese the page says so and uses the browser's own Web Speech voice (or text only); tiny-voca never speaks those lines.
+- Receipt per spoken line: kind tts.speak, data {engine, voice, voice_identity, lang, text_sha256, chars, duration_s, samples, sample_rate, utterances, synth_ms, wav_sha256, model, model_file, model_sha256, model_verified, phonemizer_sha256, runtime, action:"TTS://SPEAK", source}. Text is kept as a hash. Browser-voice lines carry engine "web-speech", model_sha256 null.
+- Credit: Voice: tiny-voca by n4ze3m (Apache-2.0) · dizione · packaged by MYaelMendez/tiny-voca.
+- Hub: the voice bar sits under ▶ Hermes plan. With voice on, each narrated step waits for its line; the HEAD_VIEWPORT chip shows SPEAKING with a moving mouth. Default page language is Spanish, so the hub labels the browser-voice fallback until you pick EN. JS: window.ASIMOV_HUB.voice, .speak(text).
 
 ## The store
 - [llm.store LAB](https://lutheraninstitute.github.io/aeee-lab/lab/llm-store/): what the agent can run. Live model catalog, WebGPU in the browser, your own Ollama node, same receipts. Asimov walks it with `tour`; `tour plan` plays [llm-store-tour.plan.json](https://lutheraninstitute.github.io/aeee-lab/lab/llm-store/examples/llm-store-tour.plan.json) after your hold.
@@ -23,7 +32,7 @@ Perceive (read-only DOM digest, sha-256) → Propose (Hermes walk_plan, ae.walk/
 - [asimov-walker.js](https://lutheraninstitute.github.io/aeee-lab/lab/asimov/walk/asimov-walker.js) · [demo](https://lutheraninstitute.github.io/aeee-lab/lab/asimov/walk/) · [repo](https://github.com/LutheranInstitute/asimov-walker)
 
 ## Credit
-Modelo: Asimov 1 © Menlo Research · CERN-OHL-S-2.0 · github.com/menloresearch/asimov-1 (sprites renderizados del modelo sin modificar). Hub atlas: asimov-pet by Yael, unmodified (ATLAS-NOTICE.md). Hermes Agent © Nous Research · MIT · not affiliated.
+Modelo: Asimov 1 © Menlo Research · CERN-OHL-S-2.0 · github.com/menloresearch/asimov-1 (sprites renderizados del modelo sin modificar). Hub atlas: asimov-pet by Yael, unmodified (ATLAS-NOTICE.md). Hermes Agent © Nous Research · MIT · not affiliated. Voice: tiny-voca by n4ze3m (Apache-2.0) · dizione · packaged by MYaelMendez/tiny-voca.
 
 ## Authority
 Agents may: read, propose a plan. Human only: approving a plan, anything physical, production.
