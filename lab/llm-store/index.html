@@ -87,6 +87,9 @@ footer{border-top:1px solid var(--line);padding:18px 12px 30px;text-align:center
 footer nav{display:flex;flex-wrap:wrap;justify-content:center;gap:6px 10px;margin-bottom:8px}
 footer a{text-decoration:none}
 .sr{position:absolute;left:-9999px}
+.chip.tour{border-color:#ffb020;color:#ffb020}
+.credit{font-size:11px;color:var(--dim);margin-top:6px}
+asimov-walker{--aw-ring:#ffb020;--aw-ring-soft:rgba(255,176,32,.22);--aw-bub-bd:#ffb020;--aw-lane-bg:rgba(12,11,8,.94);--aw-lane-line:rgba(255,176,32,.45);--aw-warn:#7a4d00}
 @media(min-width:640px){header{position:sticky}}
 </style>
 </head>
@@ -104,6 +107,7 @@ footer a{text-decoration:none}
     <button type="submit" aria-label="run command">⏎</button>
   </form>
   <div class="chips" id="quick">
+    <button class="chip tour" data-cmd="tour" data-i18n="tourchip">▶ tour</button>
     <button class="chip" data-cmd="help">help</button>
     <button class="chip" data-cmd="ls models free">ls models free</button>
     <button class="chip" data-cmd="ls models open">ls models open</button>
@@ -151,7 +155,7 @@ footer a{text-decoration:none}
 
   <!-- 2 RUN IN BROWSER -->
   <section id="webgpu">
-    <h2><span data-i18n="s2">02 · Run in your browser</span><small id="gpustate">WebGPU: checking…</small></h2>
+    <h2 id="h-s2"><span data-i18n="s2">02 · Run in your browser</span><small id="gpustate">WebGPU: checking…</small></h2>
     <div class="pad">
       <p class="note" style="margin-top:0" data-i18n="s2lede">WebLLM compiles a small open model to WebGPU and runs it on this device. Weights download once from Hugging Face and are cached by your browser; prompts and answers never leave the device.</p>
       <div class="row" style="margin-top:10px">
@@ -166,7 +170,7 @@ footer a{text-decoration:none}
 
   <!-- 3 OWN NODE -->
   <section id="node">
-    <h2><span data-i18n="s3">03 · Your own node</span><small id="nodestate">Ollama: not connected</small></h2>
+    <h2 id="h-s3"><span data-i18n="s3">03 · Your own node</span><small id="nodestate">Ollama: not connected</small></h2>
     <div class="pad">
       <div class="row">
         <input type="text" id="ourl" value="http://localhost:11434" aria-label="Ollama URL" spellcheck="false" autocapitalize="off">
@@ -196,9 +200,9 @@ footer a{text-decoration:none}
 
   <!-- 5 RECEIPTS -->
   <section id="receipts">
-    <h2><span data-i18n="s5">05 · Receipts</span><small id="rccount">0</small></h2>
+    <h2 id="h-s5"><span data-i18n="s5">05 · Receipts</span><small id="rccount">0</small></h2>
     <div class="pad">
-      <p class="note" style="margin-top:0" data-i18n="rclede">Every run writes a SHA-256 receipt chained to the previous one (prev → hash), stored only in this browser (localStorage). Prompts are stored as hashes, not text.</p>
+      <p class="note" style="margin-top:0" data-i18n-html="rclede">Every run, every plan approval and every guide step writes an <code>ae.receipt/0.1</code>: SHA-256 chained to the previous one (prev → sha256), stored only in this browser (localStorage). Prompts are stored as hashes, not text. Same module and schema as the <a href="../asimov/hub/">L://ASIMOV hub</a>: <a href="../shared/ae-receipts.js">ae-receipts.js</a> · <a href="../shared/verify.html">verify any export</a>.</p>
       <div class="row" style="margin-top:8px"><button class="btn" id="rverify" data-i18n="verify">verify chain</button><button class="btn" id="rexport" data-i18n="export">export JSON</button><button class="btn" id="rclear" data-i18n="clear">clear</button></div>
       <div id="rclist"></div>
     </div>
@@ -206,9 +210,9 @@ footer a{text-decoration:none}
 
   <!-- 6 AGENTS -->
   <section id="agents">
-    <h2><span data-i18n="s6">06 · For agents</span><small><a href="llms.txt">llms.txt</a> · <a href="ae.json">ae.json</a> · <a href="models.snapshot.json">snapshot</a></small></h2>
+    <h2 id="h-s6"><span data-i18n="s6">06 · For agents</span><small><a href="llms.txt">llms.txt</a> · <a href="ae.json">ae.json</a> · <a href="models.snapshot.json">snapshot</a> · <a href="../asimov/hub/">L://ASIMOV</a></small></h2>
     <div class="pad">
-      <p class="note" style="margin-top:0" data-i18n-html="aglede">Make something agents want. Agents can read <a href="llms.txt">llms.txt</a>, the <a href="ae.json">ae.json</a> manifest and <a href="models.snapshot.json">models.snapshot.json</a>, or drive this page with <code>window.LLMSTORE.run("ls models free")</code>.</p>
+      <p class="note" style="margin-top:0" data-i18n-html="aglede">Make something agents want. Agents can read <a href="llms.txt">llms.txt</a>, the <a href="ae.json">ae.json</a> manifest and <a href="models.snapshot.json">models.snapshot.json</a>, or drive this page with <code>window.LLMSTORE.run("ls models free")</code>. The store is what the agent can run; the <a href="../asimov/hub/">L://ASIMOV hub</a> is the agent with a body that walks you through it. A Hermes plan for this page: <a href="examples/llm-store-tour.plan.json">examples/llm-store-tour.plan.json</a> (ae.walk/0.1) → <code>tour plan</code> (you hold to approve).</p>
       <pre class="code" id="llmstxt" style="margin-top:8px;max-height:40vh">…</pre>
     </div>
   </section>
@@ -232,10 +236,15 @@ footer a{text-decoration:none}
     <a href="https://privateclient.ai" target="_blank" rel="noopener">privateclient.ai</a>•
     <a href="https://mobility.foundation" target="_blank" rel="noopener">mobility.foundation</a>
   </nav>
+  <div><a href="../asimov/hub/">L://ASIMOV hub</a> · <a href="../shared/verify.html">verify receipts</a> · <a href="../shared/ae-receipts.js">ae-receipts.js</a></div>
   <div>LALM · 501(c)3 · Est. 1936 · L:// R&amp;D LAB</div>
   <div style="margin-top:4px" data-i18n="foot">Make something agents want. · Evidence ≠ Authority — supervision informs, the human decides.</div>
+  <div class="credit">Modelo: Asimov 1 © Menlo Research · CERN-OHL-S-2.0 · <a href="https://github.com/menloresearch/asimov-1" target="_blank" rel="noopener">github.com/menloresearch/asimov-1</a> (sprites renderizados del modelo sin modificar) · <span data-i18n="guideonly">guide only: Asimov points, you make every tap</span></div>
 </footer>
 
+<asimov-walker start="right" lang="en"></asimov-walker>
+<script src="../shared/ae-receipts.js"></script>
+<script src="../asimov/walk/asimov-walker.js"></script>
 <script type="module">
 // ---------- i18n ----------
 const I18N={es:{
@@ -249,8 +258,8 @@ s3:"03 · Tu propio nodo",connect:"conectar",use:"usar",
 ollamanote:'Opcional. Inicia Ollama permitiendo esta página: <code>OLLAMA_ORIGINS="https://lutheraninstitute.github.io" ollama serve</code>. Chrome/Edge pueden pedir permiso de red local; Safari bloquea http://localhost desde una página https — usa Chrome, o abre este archivo localmente. Nada se envía a ningún lado salvo a tu propio nodo.',
 s4:"04 · Chat",chatempty:"Carga un modelo en 02 o conecta un nodo en 03. Luego escribe abajo — o `ask <texto>` en la línea de comandos.",askph:"Pregunta algo…",send:"enviar",stop:"detener",reset:"reiniciar chat",
 m_tps:"tok/s (medido, decodificación)",m_ttft:"tiempo al primer token",m_tok:"tokens generados",m_eng:"tok/s según el motor",meternote:"MEDIDO en este dispositivo en la última ejecución: tiempo real del primer al último token, con el conteo de tokens del propio runtime. Vacío hasta que corras algo.",
-s5:"05 · Recibos",rclede:"Cada ejecución escribe un recibo SHA-256 encadenado al anterior (prev → hash), guardado solo en este navegador (localStorage). Los prompts se guardan como hash, no como texto.",verify:"verificar cadena",export:"exportar JSON",clear:"borrar",
-s6:"06 · Para agentes",aglede:'Make something agents want. Los agentes pueden leer <a href="llms.txt">llms.txt</a>, el manifiesto <a href="ae.json">ae.json</a> y <a href="models.snapshot.json">models.snapshot.json</a>, o manejar esta página con <code>window.LLMSTORE.run("ls models free")</code>.',
+s5:"05 · Recibos",rclede:'Cada ejecución, cada aprobación de plan y cada paso de la guía escribe un <code>ae.receipt/0.1</code>: SHA-256 encadenado al anterior (prev → sha256), guardado solo en este navegador (localStorage). Los prompts se guardan como hash, no como texto. Mismo módulo y esquema que el <a href="../asimov/hub/">hub L://ASIMOV</a>: <a href="../shared/ae-receipts.js">ae-receipts.js</a> · <a href="../shared/verify.html">verifica cualquier export</a>.',tourchip:"▶ recorrido",guideonly:"solo guía: Asimov señala, tú haces cada toque",verify:"verificar cadena",export:"exportar JSON",clear:"borrar",
+s6:"06 · Para agentes",aglede:'Make something agents want. Los agentes pueden leer <a href="llms.txt">llms.txt</a>, el manifiesto <a href="ae.json">ae.json</a> y <a href="models.snapshot.json">models.snapshot.json</a>, o manejar esta página con <code>window.LLMSTORE.run("ls models free")</code>. La tienda es lo que el agente puede correr; el <a href="../asimov/hub/">hub L://ASIMOV</a> es el agente con cuerpo que te la recorre. Un plan de Hermes para esta página: <a href="examples/llm-store-tour.plan.json">examples/llm-store-tour.plan.json</a> (ae.walk/0.1) → <code>tour plan</code> (tú mantienes presionado para aprobar).',
 s7:"07 · Tendencias en Hugging Face",hfload:"cargar tendencias de generación de texto",hfnote:"LIVE desde huggingface.co/api/models (sort=trendingScore). No se guarda snapshot de esta lista.",
 foot:"Make something agents want. · Evidencia ≠ Autoridad — la supervisión informa, el humano decide.",
 st_models:"modelos",st_free:"gratis",st_open:"con repo HF",st_med:"mediana USD/1M entrada (pagos)",shown:"mostrando {a} de {b}",
@@ -263,6 +272,7 @@ help:`comandos:
   local                    revisar WebGPU + tu nodo Ollama
   node [url]               conectar Ollama (por defecto localhost:11434)
   receipts [verify|export|clear]
+  tour [plan|stop]         Asimov te recorre la página (plan = Hermes, tú apruebas)
   agents                   mostrar llms.txt
   hf                       tendencias de Hugging Face (LIVE)
   lang en|es · clear`,
@@ -279,6 +289,7 @@ help:`commands:
   local                    check WebGPU + your Ollama node
   node [url]               connect Ollama (default localhost:11434)
   receipts [verify|export|clear]
+  tour [plan|stop]         Asimov walks you through the page (plan = Hermes, you approve)
   agents                   show llms.txt
   hf                       Hugging Face trending (LIVE)
   lang en|es · clear`,
@@ -294,6 +305,7 @@ function applyLang(){
   document.querySelectorAll('[data-i18n-ph]').forEach(e=>{const k=e.dataset.i18nPh;if(!(k in ORIG))ORIG[k]=e.placeholder;e.placeholder=LANG==='es'&&I18N.es[k]?I18N.es[k]:ORIG[k]});
   $('#lang-en').classList.toggle('on',LANG==='en');$('#lang-es').classList.toggle('on',LANG==='es');
   localStorage.setItem('llmstore.lang',LANG);
+  const aw=document.querySelector('asimov-walker');if(aw)aw.lang=LANG;
   if(CAT.models.length){renderStats();renderList()}
 }
 // ---------- utils ----------
@@ -466,23 +478,47 @@ $('#send').addEventListener('click',()=>{const v=$('#prompt').value;$('#prompt')
 $('#prompt').addEventListener('keydown',e=>{if(e.key==='Enter'&&(e.metaKey||e.ctrlKey)){e.preventDefault();$('#send').click()}});
 $('#stop').addEventListener('click',()=>RT.abort&&RT.abort());
 $('#reset').addEventListener('click',()=>{RT.history=[];log.innerHTML='';if(RT.engine&&RT.kind==='webgpu')RT.engine.resetChat?.()});
-// ---------- receipts ----------
-const RKEY='llmstore.receipts.v0';let RC=[];try{RC=JSON.parse(localStorage.getItem(RKEY)||'[]')}catch{RC=[]}
-const body=r=>JSON.stringify({v:r.v,i:r.i,ts:r.ts,origin:r.origin,runtime:r.runtime,model:r.model,prompt_sha256:r.prompt_sha256,output_sha256:r.output_sha256,prompt_tokens:r.prompt_tokens,completion_tokens:r.completion_tokens,tok_s:r.tok_s,engine_tok_s:r.engine_tok_s,ttft_s:r.ttft_s,ua:r.ua,prev:r.prev});
+// ---------- receipts (shared engine: ../shared/ae-receipts.js · ae.receipt/0.1) ----------
+const AER=window.AE_RECEIPTS,CH=AER?AER.open('llm-store'):null;
+const RC={get length(){return CH?CH.length:0}};
 async function addReceipt(x){
-  const prev=RC.length?RC[RC.length-1].hash:'0'.repeat(64);
-  const r={v:'llm.store.receipt/0.1',i:RC.length,ts:new Date().toISOString(),origin:location.origin+location.pathname,runtime:x.runtime,model:x.model,prompt_sha256:await sha256(x.prompt),output_sha256:await sha256(x.output),prompt_tokens:x.prompt_tokens??null,completion_tokens:x.completion_tokens??null,tok_s:x.tok_s,engine_tok_s:x.engine_tok_s,ttft_s:x.ttft_s,ua:navigator.userAgent.slice(0,160),prev};
-  r.hash=await sha256(body(r));RC.push(r);localStorage.setItem(RKEY,JSON.stringify(RC));renderReceipts();return r;
+  if(!CH)return null;
+  return CH.add('model.run',{runtime:x.runtime,model:x.model,prompt_sha256:await sha256(x.prompt),output_sha256:await sha256(x.output),prompt_tokens:x.prompt_tokens??null,completion_tokens:x.completion_tokens??null,tok_s:x.tok_s??null,engine_tok_s:x.engine_tok_s??null,ttft_s:x.ttft_s??null,ua:navigator.userAgent.slice(0,160)});
 }
+function rcLine(r){const d=r.data||{};
+  if(r.kind==='model.run')return `${esc(d.runtime)} · ${esc(d.model)}<br>${d.completion_tokens??'—'} tok · ${d.tok_s??'—'} tok/s <span class="badge b-meas">MEASURED</span><br>prompt ${esc((d.prompt_sha256||'unhashed').slice(0,16))}…`;
+  if(r.kind==='plan.decision')return `plan ${esc((d.plan||'').slice(0,12))}… · <b>${esc(d.decision)}</b> <span class="badge b-off">HUMAN</span>`;
+  return `🚶 ${esc(d.target||'page')} · ${esc(String(d.text||'').slice(0,90))}`}
 function renderReceipts(){
-  $('#rccount').textContent=RC.length+(LANG==='es'?' recibo(s)':' receipt(s)');
-  $('#rclist').innerHTML=RC.slice(-8).reverse().map(r=>`<div class="rc"><b>#${r.i}</b> ${esc(r.ts)} · ${esc(r.runtime)} · ${esc(r.model)}<br>${r.completion_tokens??'—'} tok · ${r.tok_s??'—'} tok/s <span class="badge b-meas">MEASURED</span><br>prompt ${esc((r.prompt_sha256||'unhashed').slice(0,16))}… · prev ${esc(r.prev.slice(0,12))}… → <b>${esc((r.hash||'').slice(0,16))}…</b></div>`).join('')||`<div class="note">${LANG==='es'?'Aún no hay recibos. Corre un modelo.':'No receipts yet. Run a model.'}</div>`;
+  const L=CH?CH.list():[];
+  $('#rccount').textContent=L.length+(LANG==='es'?' recibo(s)':' receipt(s)');
+  $('#rclist').innerHTML=L.slice(-8).reverse().map(r=>`<div class="rc"><b>#${r.i}</b> ${esc(r.time)} · ${esc(r.kind)}<br>${rcLine(r)}<br>prev ${esc(r.prev.slice(0,12))}… → <b>${esc((r.sha256||'').slice(0,16))}…</b></div>`).join('')||`<div class="note">${CH?(LANG==='es'?'Aún no hay recibos. Corre un modelo o toma el recorrido.':'No receipts yet. Run a model or take the tour.'):'ae-receipts.js unavailable'}</div>`;
 }
-async function verifyReceipts(){let prev='0'.repeat(64);for(const r of RC){if(r.prev!==prev||await sha256(body(r))!==r.hash)return{ok:false,at:r.i};prev=r.hash}return{ok:true,n:RC.length}}
-function exportReceipts(){const b=new Blob([JSON.stringify({schema:'llm.store.receipts/0.1',exported_at:new Date().toISOString(),receipts:RC},null,2)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='llm-store-receipts.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)}
-$('#rverify').addEventListener('click',async()=>{const v=await verifyReceipts();out(v.ok?`✓ chain intact · ${v.n} receipt(s)`:`✗ chain broken at #${v.at}`,v.ok?'ok':'err')});
+if(CH)CH.on(()=>renderReceipts());
+async function verifyReceipts(){if(!CH)return{ok:false,at:-1,reason:'no module'};const v=await CH.verify();return v.ok?v:{...v,at:v.at}}
+function exportReceipts(){CH&&CH.download('ae-receipts-llm-store.json')}
+$('#rverify').addEventListener('click',async()=>{const v=await verifyReceipts();out(v.ok?`✓ chain intact · ${v.n} receipt(s) · ae.receipt/0.1`:`✗ chain broken at #${v.at} (${v.reason})`,v.ok?'ok':'err')});
 $('#rexport').addEventListener('click',exportReceipts);
-$('#rclear').addEventListener('click',()=>{if(confirm(LANG==='es'?'¿Borrar todos los recibos de este navegador?':'Delete all receipts in this browser?')){RC=[];localStorage.removeItem(RKEY);renderReceipts()}});
+$('#rclear').addEventListener('click',()=>{if(confirm(LANG==='es'?'¿Borrar todos los recibos de este navegador?':'Delete all receipts in this browser?')){CH&&CH.clear();renderReceipts()}});
+// ---------- Asimov guide (../asimov/walk/asimov-walker.js · screen only, never clicks) ----------
+const W=document.querySelector('asimov-walker');
+if(W&&CH&&AER)AER.bindWalker(W,CH,{page:'llm.store'});
+const TOUR=[
+ {target:'#cliform',en:'The command line. Type help, or tap a chip. Agents call window.LLMSTORE.run().',es:'La línea de comandos. Escribe help o toca un chip. Los agentes llaman window.LLMSTORE.run().'},
+ {target:'#filters',en:'Catalog filters: free, open weights, 1M+ context, cheapest. LIVE from OpenRouter, SNAPSHOT if offline.',es:'Filtros del catálogo: gratis, pesos abiertos, contexto de 1M+, más baratos. LIVE desde OpenRouter, SNAPSHOT sin conexión.'},
+ {target:'#h-s2',en:'Run a small open model inside this browser with WebGPU. Your prompts stay on your device.',es:'Corre un modelo abierto pequeño dentro de este navegador con WebGPU. Tus prompts se quedan en tu dispositivo.'},
+ {target:'#h-s3',en:'Or connect your own Ollama node. Zero cloud rent.',es:'O conecta tu propio nodo Ollama. Cero renta de nube.'},
+ {target:'#h-s5',en:'Every run, approval and guide step leaves a chained SHA-256 receipt. Verify it here.',es:'Cada ejecución, aprobación y paso de la guía deja un recibo SHA-256 encadenado. Verifícalo aquí.'},
+ {target:'#h-s6',en:'For agents: llms.txt, ae.json, a Hermes plan, and the L://ASIMOV hub. You make every tap.',es:'Para agentes: llms.txt, ae.json, un plan de Hermes y el hub L://ASIMOV. Tú haces cada toque.'}];
+function walker(){const w=window.ASIMOV_WALKER;if(!w)out(LANG==='es'?'Asimov no está disponible en este navegador.':'Asimov is not available in this browser.','err');return w||null}
+async function tour(){const w=walker();if(!w)return false;w.stop();w.lang=LANG;out(LANG==='es'?'Asimov camina · solo guía, tú haces cada toque':'Asimov walks · guide only, you make every tap','dim');
+  return w.tour(TOUR.map(s=>({target:s.target,text:s[LANG]})),{lang:LANG})}
+async function playPlan(src){const w=walker();if(!w)return null;w.stop();w.lang=LANG;let plan=src;
+  if(!plan||typeof plan==='string'){const u=new URL(plan||'examples/llm-store-tour.plan.json',location.href);
+    if(u.origin!==location.origin){out('plan must be same-origin','err');return null}
+    try{const r=await fetch(u.href,{cache:'no-store'});if(!r.ok)throw new Error('HTTP '+r.status);plan=await r.json()}catch(e){out('plan: '+(e.message||e),'err');return null}}
+  out(LANG==='es'?'plan de Hermes · mantén presionado para aprobar (Esc rechaza)':'Hermes plan · press and hold to approve (Esc refuses)','dim');
+  const res=await w.play(plan,{lang:LANG});out(`plan ${res.decision}${res.errors?' · '+res.errors.join(' · '):''}`,res.decision==='APPROVED'?'ok':'err');return res}
 // ---------- agents / HF ----------
 let LLMSTXT='';
 async function loadLlms(){try{LLMSTXT=await (await fetch('llms.txt')).text();$('#llmstxt').textContent=LLMSTXT}catch{$('#llmstxt').textContent='llms.txt unavailable'}}
@@ -525,10 +561,12 @@ async function run(line){
     case 'node':case 'ollama':await connectOllama(arg||undefined);go('node');break;
     case 'receipts':case 'receipt':{
       if(arg==='export'){exportReceipts();out('exported '+RC.length,'ok')}
-      else if(arg==='verify'){const v=await verifyReceipts();out(v.ok?`✓ chain intact · ${v.n}`:`✗ broken at #${v.at}`,v.ok?'ok':'err')}
+      else if(arg==='verify'){const v=await verifyReceipts();out(v.ok?`✓ chain intact · ${v.n}`:`✗ broken at #${v.at} (${v.reason})`,v.ok?'ok':'err')}
       else if(arg==='clear'){$('#rclear').click()}
-      else{out(RC.length?`${RC.length} receipt(s):`:'no receipts yet','dim');RC.slice(-5).forEach(r=>out(`  #${r.i} ${r.ts} ${r.runtime} ${r.model} ${r.tok_s??'—'} tok/s  ${r.hash.slice(0,16)}…`))}
+      else{const L=CH?CH.list():[];out(L.length?`${L.length} receipt(s):`:'no receipts yet','dim');L.slice(-5).forEach(r=>out(`  #${r.i} ${r.time} ${r.kind} ${(r.data&&(r.data.model||r.data.decision||r.data.target))||''}  ${r.sha256.slice(0,16)}…`))}
       go('receipts');break}
+    case 'tour':case 'guide':case 'asimov':{if(arg==='stop'){const w=window.ASIMOV_WALKER;if(w){w.stop();w.hush();w.unring()}break}
+      if(arg.startsWith('plan')){playPlan(arg.split(/\s+/)[1]);break}tour();break}
     case 'agents':case 'llms.txt':if(!LLMSTXT)await loadLlms();out(LLMSTXT||'llms.txt unavailable');go('agents');break;
     case 'hf':case 'trending':{const j=await loadHF();if(j)j.slice(0,10).forEach(m=>out(`  ${m.id}  ♥${m.likes}`));go('hf');break}
     default:out(`unknown: ${cmd} — try help`,'err');
@@ -538,10 +576,11 @@ $('#cliform').addEventListener('submit',e=>{e.preventDefault();const v=$('#cmd')
 $('#quick').addEventListener('click',e=>{const c=e.target.closest('.chip');if(c)run(c.dataset.cmd)});
 $('#lang-en').addEventListener('click',()=>{LANG='en';applyLang()});
 $('#lang-es').addEventListener('click',()=>{LANG='es';applyLang()});
-window.LLMSTORE={run,ask,catalog:()=>({source:CAT.source,at:CAT.at,count:CAT.models.length}),receipts:()=>RC.slice(),verify:verifyReceipts,version:'lab-0.1'};
+window.LLMSTORE={run,ask,tour,playPlan,catalog:()=>({source:CAT.source,at:CAT.at,count:CAT.models.length}),receipts:()=>CH?CH.list():[],verify:verifyReceipts,exportReceipts:()=>CH?CH.export():null,version:'lab-0.2'};
 // ---------- boot ----------
 applyLang();renderReceipts();detectGPU();loadLlms();loadCatalog();
 const hq=new URLSearchParams(location.search).get('cmd');if(hq)run(hq);
+const hp=new URLSearchParams(location.search).get('plan');if(hp)setTimeout(()=>playPlan(hp),600);
 </script>
 </body>
 </html>
