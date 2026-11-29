@@ -63,3 +63,7 @@ def write_run_record(out_dir: str, record: dict) -> str:
     with open(path, "w", encoding="utf-8") as f:
         json.dump(record, f, indent=2, ensure_ascii=False, default=str)
     return path
+
+
+if __name__ == "__main__":
+    print(json.dumps(accel_info(), indent=2))
