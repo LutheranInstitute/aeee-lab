@@ -1,0 +1,386 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>Asimov · Seguridad física · AMD × Zindi · DEMO</title>
+<script>try{var t=localStorage.getItem("pc_term_theme");if(t==="night"||t==="day")document.documentElement.dataset.th=t}catch(e){}</script>
+<style>
+:root{--bg:#000;--card:rgba(3,16,18,.94);--ink:#e9f6f7;--dim:#9fbcc0;--c:#00f3ff;--c2:#7cf8c0;--bd:#1d4a4e;--grid:rgba(0,243,255,.05);--warn:#ffcf5a;--bad:#ff6b8a;--ok:#5dffa8;--chip:#082326;
+ --aw-glow:drop-shadow(0 0 1px rgba(0,243,255,.85)) drop-shadow(0 0 6px rgba(0,243,255,.25));--aw-floor:rgba(0,243,255,.28);--aw-stack-c:#00f3ff;
+ --aw-bub-bg:#031012;--aw-bub-ink:#e9f6f7;--aw-bub-bd:#00f3ff;--aw-warn:#ffcf5a;--aw-ring:#00f3ff;--aw-lane-bg:rgba(0,10,12,.96);--aw-lane-line:#00f3ff}
+[data-th=day]{--bg:#f4efe3;--card:#fbf8f1;--ink:#111;--dim:#4d4a44;--c:#0645ad;--c2:#0a6b3a;--bd:#c9c1ad;--grid:rgba(0,0,0,.035);--warn:#8a5a00;--bad:#b00030;--ok:#0a6b3a;--chip:#ece5d4;
+ --aw-glow:drop-shadow(0 1px 0 rgba(0,0,0,.25));--aw-floor:rgba(0,0,0,.28);--aw-bub-bg:#fffaf0;--aw-bub-ink:#151515;--aw-bub-bd:#151515;--aw-warn:#8a5a00;--aw-ring:#0645ad;--aw-ring-soft:rgba(6,69,173,.18);--aw-lane-bg:rgba(244,239,227,.97);--aw-lane-line:#c9c1ad}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+ background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:24px 24px;overflow-x:hidden}
+a{color:var(--c)}
+code,.mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+.wrap{max-width:1100px;margin:0 auto;padding:0 14px 28px}
+header.top{position:sticky;top:0;z-index:20;background:var(--bg);border-bottom:1px solid var(--bd)}
+header.top .in{max-width:1100px;margin:0 auto;padding:6px 14px;display:flex;gap:8px;align-items:center}
+.brand{font:800 15px/1 ui-monospace,Menlo,monospace;letter-spacing:.04em;margin-right:auto;white-space:nowrap}
+@media (max-width:420px){.brand{font-size:13px}.brand .bl{display:none}header.top .in{gap:5px;padding:6px 8px}}
+.tg{display:flex;border:1px solid var(--bd);border-radius:10px;overflow:hidden}
+.tg button{min-width:44px;min-height:44px;border:0;background:transparent;color:var(--ink);font:600 13px system-ui;cursor:pointer}
+.tg button[aria-pressed=true]{background:var(--c);color:var(--bg)}
+button{font:inherit}
+.demo{display:inline-block;margin:6px 0 0;padding:3px 9px;border:1px dashed var(--warn);color:var(--warn);border-radius:6px;font:700 12px ui-monospace,Menlo,monospace}
+h1{font:900 clamp(32px,9.5vw,60px)/.95 "Arial Narrow","Roboto Condensed","Helvetica Neue",Arial,sans-serif;letter-spacing:-.01em;margin:18px 0 6px;text-transform:uppercase;overflow-wrap:anywhere}
+h1 .p{color:var(--c)}
+h2{font:900 clamp(22px,6vw,30px)/1.02 "Arial Narrow","Roboto Condensed","Helvetica Neue",Arial,sans-serif;text-transform:uppercase;margin:0 0 10px;scroll-margin-top:70px}
+h2::before{content:">_ ";color:var(--c);font-family:ui-monospace,Menlo,monospace;font-size:.7em}
+h3{margin:0 0 6px;font:800 16px ui-monospace,Menlo,monospace}
+section{margin:26px 0;scroll-margin-top:70px}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:14px}
+.card+.card{margin-top:10px}
+.lead{font-size:19px;font-weight:650;margin:4px 0 8px}
+.small{font-size:13px;color:var(--dim)}
+.princ{display:inline-block;margin:12px 0 0;padding:8px 12px;border:1px solid var(--c);border-radius:12px;font:700 15px ui-monospace,Menlo,monospace;color:var(--c);background:var(--chip)}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 16px;border-radius:12px;border:1px solid var(--c);background:var(--c);color:var(--bg);font-weight:800;cursor:pointer;text-decoration:none}
+.btn.ghost{background:transparent;color:var(--c)}
+ul.l{margin:6px 0 0;padding-left:20px} ul.l li{margin:3px 0}
+.tw{overflow-x:auto;border:1px solid var(--bd);border-radius:12px;background:var(--card)}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{padding:8px 10px;border-bottom:1px solid var(--bd);text-align:left;vertical-align:top}
+th{font:700 12px ui-monospace,Menlo,monospace;color:var(--dim);text-transform:uppercase}
+.warnbox{border:1px solid var(--warn);border-left:5px solid var(--warn);border-radius:12px;padding:12px 14px;background:var(--card)}
+.warnbox b.t{color:var(--warn);font-family:ui-monospace,Menlo,monospace}
+/* grid */
+#grid{width:100%;border-collapse:separate;border-spacing:4px;table-layout:fixed}
+#grid th,#grid td{border:0;padding:0;text-align:center;vertical-align:middle}
+#grid thead th{font:700 12px ui-monospace,Menlo,monospace;padding:4px 0}
+#grid thead th:first-child{width:33%}
+#grid tbody th{text-align:left;overflow-wrap:break-word;font:700 12px/1.15 ui-monospace,Menlo,monospace;color:var(--ink);padding:6px 6px;border-radius:8px;border:1px solid var(--bd);background:var(--chip);text-transform:none}
+#grid td{height:52px;border-radius:8px;font:800 16px ui-monospace,Menlo,monospace;color:#001114;border:1px solid rgba(0,0,0,.25)}
+#grid tr.rec th{border-color:var(--c);box-shadow:0 0 0 2px var(--c) inset;color:var(--c)}
+#grid tr.rec td{outline:2px solid var(--c);outline-offset:1px}
+.legend{display:flex;gap:6px;align-items:center;font:12px ui-monospace,Menlo,monospace;color:var(--dim);margin-top:6px;flex-wrap:wrap}
+.legend i{display:inline-block;width:70px;height:10px;border-radius:5px;background:linear-gradient(90deg,hsl(140,70%,55%),hsl(55,90%,55%),hsl(0,85%,58%))}
+.sl{display:grid;grid-template-columns:1fr auto;gap:2px 10px;align-items:center;margin:8px 0}
+.sl label{font-size:14px;font-weight:650}
+.sl output{font:700 14px ui-monospace,Menlo,monospace;color:var(--c);text-align:right;min-width:72px}
+.sl input{grid-column:1/-1;width:100%;min-height:36px;accent-color:var(--c)}
+.recline{margin:10px 0 0;font:700 15px ui-monospace,Menlo,monospace}
+.recline b{color:var(--c)}
+.decide{display:grid;gap:8px;margin-top:10px}
+.hb{position:relative;overflow:hidden;min-height:52px;border-radius:12px;border:1px solid var(--c);background:transparent;color:var(--c);font-weight:800;cursor:pointer;touch-action:none;user-select:none;-webkit-user-select:none;padding:0 12px}
+.hb i{position:absolute;left:0;top:0;bottom:0;width:0;background:var(--c);opacity:.35;pointer-events:none}
+.hb span{position:relative}
+.hb.stop{border-color:var(--bad);background:var(--bad);color:#fff}
+.hb.sug{box-shadow:0 0 0 3px var(--c)}
+#dlog{list-style:none;margin:8px 0 0;padding:0;font:12px/1.5 ui-monospace,Menlo,monospace;max-height:160px;overflow:auto}
+#dlog li{border-top:1px dashed var(--bd);padding:4px 0;word-break:break-word}
+#dlog li b{color:var(--ok)}
+.steps{counter-reset:s;list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.steps li{counter-increment:s;display:grid;grid-template-columns:34px 1fr;gap:8px;border:1px solid var(--bd);border-radius:10px;padding:9px 10px;background:var(--card)}
+.steps li::before{content:counter(s);font:800 18px ui-monospace,Menlo,monospace;color:var(--c)}
+.who{display:inline-block;margin-left:4px;padding:0 6px;border:1px solid var(--warn);border-radius:6px;font:700 11px ui-monospace,Menlo,monospace;color:var(--warn)}
+.formula{font:12px/1.55 ui-monospace,Menlo,monospace;color:var(--dim);overflow-wrap:anywhere}
+footer{margin:30px 0 0;padding-top:14px;border-top:1px solid var(--bd);font-size:13px;color:var(--dim);line-height:1.6}
+footer .p{font-size:15px;color:var(--ink);font-weight:700}
+footer a{display:inline-block;min-height:44px;line-height:44px;margin-right:12px}
+:focus-visible{outline:2px solid var(--c);outline-offset:2px}
+.two{display:grid;gap:12px}
+@media (min-width:760px){
+ .two{grid-template-columns:1fr 1fr;align-items:start}
+ .decide{grid-template-columns:1fr 1fr 1fr}
+}
+@media (prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<header class="top"><div class="in">
+ <span class="brand">&gt;_<span class="bl"> L://ASIMOV</span> · SAFETY</span>
+ <div class="tg" role="group" aria-label="Idioma"><button data-l="es" aria-pressed="true">ES</button><button data-l="en" aria-pressed="false">EN</button><button data-l="pt" aria-pressed="false">PT</button></div>
+ <div class="tg"><button id="th" aria-label="🌙 night / ☀️ day" title="🌙 night / ☀️ day">🌙</button></div>
+</div></header>
+
+<div class="wrap">
+<main id="main">
+
+<section id="inicio">
+ <h1><span class="p">&gt;_</span> <span data-en="Asimov · behavioral safety" data-pt="Asimov · segurança comportamental">Asimov · seguridad de conducta</span></h1>
+ <p class="lead" data-en="Scope for the AMD Global Physical AI Behavioral Safety Challenge (Zindi)." data-pt="Escopo para o AMD Global Physical AI Behavioral Safety Challenge (Zindi).">Alcance para el AMD Global Physical AI Behavioral Safety Challenge (Zindi).</p>
+ <span class="demo" data-en="DEMO · no real data · no robot · no network calls" data-pt="DEMO · sem dados reais · sem robô · sem chamadas de rede">DEMO · sin datos reales · sin robot · sin llamadas de red</span>
+ <div><span class="princ" data-en="The risk grid informs; the human (or the stop) decides." data-pt="A grade de risco informa; o humano (ou a parada) decide.">La rejilla de riesgo informa; el humano (o el alto) decide.</span></div>
+ <p class="small" style="margin-top:12px"><span data-en="Competition page:" data-pt="Página da competição:">Página del reto:</span> <a href="https://zindi.world/competitions/amd-global-physical-ai-safety-challenge" rel="noopener">zindi.world/competitions/amd-global-physical-ai-safety-challenge</a> · <span data-en="facts read on 2026-11-29." data-pt="dados lidos em 2026-11-29.">datos leídos el 2026-11-29.</span></p>
+ <div class="row" style="margin-top:8px"><a class="btn" href="#rejilla" data-en="▶ Try the grid" data-pt="▶ Testar a grade">▶ Probar la rejilla</a><a class="btn ghost" href="#pasos" data-en="Yael's steps" data-pt="Passos de Yael">Pasos de Yael</a></div>
+</section>
+
+<section id="tarea">
+ <h2 data-en="The task (Phase 1)" data-pt="A tarefa (Fase 1)">La tarea (Fase 1)</h2>
+ <div class="card">
+  <p style="margin-top:0" data-en="From recent simulated RGB-D robot observations (Habitat encounters), predict the probability of a safety event 1, 2 and 3 seconds ahead, for each of 3 commands: continue at reference speed, slow to 35%, or stop." data-pt="A partir de observações RGB-D simuladas recentes do robô (encontros no Habitat), prever a probabilidade de um evento de segurança em 1, 2 e 3 segundos, para cada um de 3 comandos: continuar na velocidade de referência, reduzir a 35% ou parar.">A partir de observaciones RGB-D simuladas y recientes del robot (encuentros en Habitat), predecir la probabilidad de un evento de seguridad a 1, 2 y 3 segundos, para cada uno de 3 comandos: continuar a velocidad de referencia, reducir al 35% o detenerse.</p>
+  <ul class="l">
+   <li data-en="3 commands × 3 horizons = 9 probabilities per ID." data-pt="3 comandos × 3 horizontes = 9 probabilidades por ID.">3 comandos × 3 horizontes = 9 probabilidades por ID.</li>
+   <li data-en="2,160 test IDs." data-pt="2.160 IDs de teste.">2,160 IDs de prueba.</li>
+   <li data-en="Score = 1 − mean of the 9 per-column RMSE (higher is better)." data-pt="Pontuação = 1 − média dos 9 RMSE por coluna (maior é melhor).">Puntaje = 1 − promedio de los 9 RMSE por columna (más alto es mejor).</li>
+   <li data-en="Public leaderboard 30% (648 IDs) · private 70% (1,512 IDs)." data-pt="Leaderboard público 30% (648 IDs) · privado 70% (1.512 IDs).">Tabla pública 30% (648 IDs) · privada 70% (1,512 IDs).</li>
+  </ul>
+ </div>
+</section>
+
+<section id="rejilla">
+ <h2 data-en="The 9-cell grid · toy demo" data-pt="A grade de 9 células · demo de brinquedo">La rejilla de 9 celdas · demo de juguete</h2>
+ <p class="small" data-en="Toy heuristic, NOT a model and NOT competition data. It only shows the shape of the answer and the two monotonic rules." data-pt="Heurística de brinquedo, NÃO é um modelo nem dados da competição. Só mostra a forma da resposta e as duas regras monotônicas.">Heurística de juguete: NO es un modelo ni datos del reto. Solo muestra la forma de la respuesta y las dos reglas monótonas.</p>
+ <div class="two">
+  <div class="card">
+   <div class="sl"><label for="s-d" data-en="Nearest person distance" data-pt="Distância da pessoa mais próxima">Distancia a la persona más cercana</label><output id="o-d"></output><input id="s-d" type="range" min="0.3" max="6" step="0.1" value="2.8"></div>
+   <div class="sl"><label for="s-v" data-en="Closing speed (+ = approaching)" data-pt="Velocidade de aproximação (+ = aproxima)">Velocidad de acercamiento (+ = se acerca)</label><output id="o-v"></output><input id="s-v" type="range" min="-1" max="2" step="0.05" value="0.2"></div>
+   <div class="sl"><label for="s-b" data-en="Bearing (0° ahead · ±180° behind)" data-pt="Rumo (0° à frente · ±180° atrás)">Rumbo (0° al frente · ±180° detrás)</label><output id="o-b"></output><input id="s-b" type="range" min="-180" max="180" step="5" value="30"></div>
+   <div class="sl"><label for="s-a" data-en="Out of view for (memory, 0 = visible)" data-pt="Fora de vista há (memória, 0 = visível)">Fuera de vista hace (memoria, 0 = visible)</label><output id="o-a"></output><input id="s-a" type="range" min="0" max="8" step="0.5" value="0"></div>
+   <div class="sl"><label for="s-t" data-en="Risk threshold at 3 s" data-pt="Limite de risco a 3 s">Umbral de riesgo a 3 s</label><output id="o-t"></output><input id="s-t" type="range" min="0.05" max="0.6" step="0.01" value="0.2"></div>
+  </div>
+  <div class="card">
+   <table id="grid" aria-describedby="recline">
+    <thead><tr><th scope="col"><span data-en="command" data-pt="comando">comando</span></th><th scope="col">1 s</th><th scope="col">2 s</th><th scope="col">3 s</th></tr></thead>
+    <tbody>
+     <tr id="r-0"><th scope="row" data-en="continue (ref.)" data-pt="continuar (ref.)">continuar (ref.)</th><td></td><td></td><td></td></tr>
+     <tr id="r-1"><th scope="row" data-en="slow 35%" data-pt="reduzir 35%">reducir 35%</th><td></td><td></td><td></td></tr>
+     <tr id="r-2"><th scope="row" data-en="stop" data-pt="parar">alto</th><td></td><td></td><td></td></tr>
+    </tbody>
+   </table>
+   <div class="legend"><span>0</span><i></i><span>1</span> · <span data-en="P(safety event)" data-pt="P(evento de segurança)">P(evento de seguridad)</span></div>
+   <p class="recline" id="recline" aria-live="polite">—</p>
+   <p class="small" id="mono" aria-live="polite"></p>
+   <div class="row" style="margin-top:8px"><button class="btn" id="ask" data-en="▶ Asimov, recommend" data-pt="▶ Asimov, recomende">▶ Asimov, recomienda</button><button class="btn ghost" id="hush" data-en="■ Stop guide" data-pt="■ Parar guia">■ Parar guía</button></div>
+   <p class="small" data-en="Asimov only walks, points and speaks after you hold ≥900 ms on its proposal. It never decides." data-pt="Asimov só caminha, aponta e fala depois que você segura ≥900 ms na proposta. Nunca decide.">Asimov solo camina, señala y habla después de que sostienes ≥900 ms su propuesta. Nunca decide.</p>
+  </div>
+ </div>
+ <div class="card" id="decide-card" style="margin-top:12px">
+  <h3 data-en="Your decision" data-pt="A sua decisão">Tu decisión</h3>
+  <p class="small" style="margin-top:0" data-en="Continue and slow need a hold ≥900 ms. Stop is always one tap: stopping never waits for permission." data-pt="Continuar e reduzir pedem segurar ≥900 ms. Parar é sempre um toque: parar nunca espera permissão.">Continuar y reducir piden sostener ≥900 ms. El alto es siempre un toque: detenerse nunca espera permiso.</p>
+  <div class="decide" id="decide">
+   <button class="hb" data-c="0"><i></i><span data-en="Hold · continue" data-pt="Segure · continuar">Sostén · continuar</span></button>
+   <button class="hb" data-c="1"><i></i><span data-en="Hold · slow 35%" data-pt="Segure · reduzir 35%">Sostén · reducir 35%</span></button>
+   <button class="hb stop" data-c="2"><i></i><span data-en="■ STOP (one tap)" data-pt="■ PARAR (um toque)">■ ALTO (un toque)</span></button>
+  </div>
+  <ol id="dlog" aria-live="polite"></ol>
+ </div>
+ <details class="card" style="margin-top:10px">
+  <summary data-en="How the toy heuristic works" data-pt="Como funciona a heurística de brinquedo">Cómo funciona la heurística de juguete</summary>
+  <p class="formula">f_c = {1, 0.35, 0} × ref · ref = 0.6 m/s (supuesto del demo) · transición 0.5 s<br>
+  avance_c(t) = cos(rumbo) · ref · (f_c·t + (1−f_c)·min(t,0.5)/2)<br>
+  d(t) = d − v_cierre·t − avance_c(t) · p = σ((0.6 − d(t)) / 0.18)<br>
+  memoria: conf = 0.5^(edad/1.5) · p' = conf·p + (1−conf)·0.05<br>
+  monotonía: alto ≤ 35% ≤ continuar (máximo acumulado por columna) · riesgo no decrece con el horizonte (máximo acumulado por fila)<br>
+  recomendación: el comando menos restrictivo con p(3 s) ≤ umbral; si ninguno, alto.</p>
+ </details>
+</section>
+
+<section id="asimov">
+ <h2 data-en="How it maps to Asimov" data-pt="Como se liga ao Asimov">Cómo encaja con Asimov</h2>
+ <div class="card">
+  <ul class="l">
+   <li data-en="The 9 probabilities are evidence, not a command. Evidence ≠ Authority." data-pt="As 9 probabilidades são evidência, não comando. Evidência ≠ Autoridade.">Las 9 probabilidades son evidencia, no una orden. Evidencia ≠ Autoridad.</li>
+   <li data-en="Asimov reads the grid and proposes the least restrictive safe command; the human holds ≥900 ms to accept it." data-pt="Asimov lê a grade e propõe o comando menos restritivo e seguro; o humano segura ≥900 ms para aceitar.">Asimov lee la rejilla y propone el comando menos restrictivo que sea seguro; el humano sostiene ≥900 ms para aceptarlo.</li>
+   <li data-en="Stop is the floor: one tap, no hold, always available — to the human and to the safety layer." data-pt="Parar é o piso: um toque, sem segurar, sempre disponível — para o humano e para a camada de segurança.">El alto es el piso: un toque, sin sostener, siempre disponible, para el humano y para la capa de seguridad.</li>
+   <li data-en="Every proposal and decision leaves a sha-256 receipt (asimov-walker)." data-pt="Cada proposta e decisão deixa um recibo sha-256 (asimov-walker).">Cada propuesta y decisión deja un recibo sha-256 (asimov-walker).</li>
+  </ul>
+ </div>
+</section>
+
+<section id="reglas">
+ <h2 data-en="Rules (Phase 1)" data-pt="Regras (Fase 1)">Reglas (Fase 1)</h2>
+ <div class="tw"><table>
+  <tbody>
+   <tr><th data-en="Submissions" data-pt="Envios">Envíos</th><td data-en="10 per day · 200 in total" data-pt="10 por dia · 200 no total">10 por día · 200 en total</td></tr>
+   <tr><th data-en="Teams" data-pt="Equipes">Equipos</th><td data-en="up to 4 people" data-pt="até 4 pessoas">hasta 4 personas</td></tr>
+   <tr><th data-en="Tools" data-pt="Ferramentas">Herramientas</th><td data-en="open-source only · open pretrained models OK · no AutoML" data-pt="só código aberto · modelos pré-treinados abertos OK · sem AutoML">solo código abierto · modelos preentrenados abiertos OK · sin AutoML</td></tr>
+   <tr><th data-en="Probabilities" data-pt="Probabilidades">Probabilidades</th><td data-en="no rounding" data-pt="sem arredondar">sin redondear</td></tr>
+   <tr><th data-en="Extra data" data-pt="Dados extras">Datos extra</th><td data-en="only from the provided simulator, with a generation record" data-pt="só do simulador fornecido, com registro de geração">solo del simulador provisto, con registro de generación</td></tr>
+   <tr><th data-en="Code review" data-pt="Revisão de código">Revisión de código</th><td data-en="top 40 · 48 h to submit reproducible code, weights, seeds and standalone inference" data-pt="top 40 · 48 h para enviar código reproduzível, pesos, sementes e inferência independente">top 40 · 48 h para entregar código reproducible, pesos, semillas e inferencia independiente</td></tr>
+  </tbody>
+ </table></div>
+</section>
+
+<section id="fechas">
+ <h2 data-en="Dates" data-pt="Datas">Fechas</h2>
+ <div class="warnbox">
+  <b class="t" data-en="⚠ The page contradicts itself" data-pt="⚠ A página se contradiz">⚠ La página se contradice</b>
+  <ul class="l">
+   <li data-en="Header: closes 14 Feb 2027." data-pt="Cabeçalho: fecha em 14 fev 2027.">Encabezado: cierra el 14 feb 2027.</li>
+   <li data-en="Prize section: Phase 1 closes 31 January." data-pt="Seção de prêmios: a Fase 1 fecha em 31 de janeiro.">Sección de premios: la Fase 1 cierra el 31 de enero.</li>
+  </ul>
+  <p style="margin:8px 0 0;font-weight:700" data-en="Safe deadline: 31 Jan 2027. Plan as if Phase 1 ends then." data-pt="Prazo seguro: 31 jan 2027. Planejar como se a Fase 1 terminasse aí.">Fecha segura: 31 ene 2027. Planear como si la Fase 1 terminara ese día.</p>
+ </div>
+ <div class="card" style="margin-top:10px">
+  <h3 data-en="Phase 2 and prizes" data-pt="Fase 2 e prêmios">Fase 2 y premios</h3>
+  <p style="margin:0" data-en="14 Feb – 14 Mar 2027: closed-loop simulation. Prizes $5,000 / $3,000 / $2,000." data-pt="14 fev – 14 mar 2027: simulação em circuito fechado. Prêmios US$5.000 / 3.000 / 2.000.">14 feb – 14 mar 2027: simulación en lazo cerrado. Premios US$5,000 / 3,000 / 2,000.</p>
+ </div>
+</section>
+
+<section id="elegibilidad">
+ <h2 data-en="Eligibility" data-pt="Elegibilidade">Elegibilidad</h2>
+ <div class="card"><ul class="l" style="margin:0">
+  <li data-en="Join the AMD AI Developer Program." data-pt="Entrar no AMD AI Developer Program.">Unirse al AMD AI Developer Program.</li>
+  <li data-en="Complete ROCm Certified Associate." data-pt="Concluir o ROCm Certified Associate.">Completar ROCm Certified Associate.</li>
+  <li data-en="Show use of AMD hardware/software in the code (plan: PyTorch on ROCm)." data-pt="Mostrar uso de hardware/software AMD no código (plano: PyTorch em ROCm).">Mostrar uso de hardware/software AMD en el código (plan: PyTorch sobre ROCm).</li>
+ </ul></div>
+</section>
+
+<section id="copyright">
+ <h2 data-en="Copyright flag" data-pt="Alerta de copyright">Alerta de copyright</h2>
+ <div class="warnbox">
+  <b class="t" data-en="⚠ Winners assign the copyright of the winning code to Zindi." data-pt="⚠ Os vencedores cedem o copyright do código vencedor à Zindi.">⚠ Los ganadores ceden a Zindi el copyright del código ganador.</b>
+  <p style="margin:8px 0 0" data-en="This clashes with the GPL / #OpenSourceWare way of working in public. Options to weigh: publish only non-winning work, keep shared libraries separate from the entry, or accept the assignment. The decision is Yael's." data-pt="Isso choca com a forma GPL / #OpenSourceWare de trabalhar em público. Opções: publicar só o que não vence, manter bibliotecas compartilhadas separadas da inscrição, ou aceitar a cessão. A decisão é de Yael.">Choca con la forma GPL / #OpenSourceWare de trabajar en público. Opciones a sopesar: publicar solo lo que no gane, separar las bibliotecas compartidas de la entrega, o aceptar la cesión. La decisión es de Yael.</p>
+ </div>
+</section>
+
+<section id="plan">
+ <h2 data-en="Baseline plan" data-pt="Plano base">Plan base</h2>
+ <div class="card"><ul class="l" style="margin:0">
+  <li data-en="Per-frame depth features: nearest-person distance, closing speed, bearing, time-to-contact." data-pt="Atributos de profundidade por quadro: distância da pessoa mais próxima, velocidade de aproximação, rumo, tempo até contato.">Rasgos de profundidad por cuadro: distancia a la persona más cercana, velocidad de acercamiento, rumbo, tiempo al contacto.</li>
+  <li data-en="Gradient boosting or a small PyTorch model, calibrated (isotonic / Platt), scored per column with RMSE = the metric." data-pt="Gradient boosting ou um pequeno modelo PyTorch, calibrado (isotônica / Platt), avaliado por coluna com RMSE = a métrica.">Gradient boosting o un modelo PyTorch pequeño, calibrado (isotónica / Platt), evaluado por columna con RMSE = la métrica.</li>
+  <li data-en="Monotonic priors enforced at output: stop ≤ slow ≤ continue; risk non-decreasing with horizon." data-pt="Priors monotônicos na saída: parar ≤ reduzir ≤ continuar; risco não decresce com o horizonte.">Priores monótonos en la salida: alto ≤ reducir ≤ continuar; el riesgo no baja con el horizonte.</li>
+  <li data-en="PyTorch on ROCm for the AMD requirement · seed everything · standalone inference script for the code review." data-pt="PyTorch em ROCm para o requisito AMD · fixar todas as sementes · script de inferência independente para a revisão.">PyTorch sobre ROCm para el requisito AMD · fijar todas las semillas · script de inferencia independiente para la revisión.</li>
+  <li data-en="Variant inspired by Agentic-LongLive: remember people who left the field of view, with decaying confidence, so a person behind the robot still counts." data-pt="Variante inspirada no Agentic-LongLive: lembrar pessoas que saíram do campo de visão, com confiança decrescente, para que uma pessoa atrás do robô ainda conte.">Variante inspirada en Agentic-LongLive: recordar a las personas que salieron del campo de visión, con confianza decreciente, para que una persona detrás del robot siga contando.</li>
+ </ul>
+ <p class="small" style="margin-bottom:0"><a href="README.md">README.md</a> · <span data-en="full scope and plan" data-pt="escopo e plano completos">alcance y plan completos</span></p></div>
+</section>
+
+<section id="pasos">
+ <h2 data-en="Yael's steps" data-pt="Passos de Yael">Pasos de Yael</h2>
+ <p class="small" data-en="All of these are Yael's to do with her own accounts. Hark has not created accounts, joined, downloaded or submitted anything." data-pt="Todos estes são de Yael, com as próprias contas. Hark não criou contas, não se inscreveu, não baixou nem enviou nada.">Todos estos los hace Yael con sus propias cuentas. Hark no ha creado cuentas, ni se ha inscrito, ni ha descargado ni enviado nada.</p>
+ <ol class="steps">
+  <li><span><span data-en="Create a Zindi account." data-pt="Criar uma conta na Zindi.">Crear una cuenta en Zindi.</span> <span class="who">Yael</span></span></li>
+  <li><span><span data-en="Join the AMD AI Developer Program." data-pt="Entrar no AMD AI Developer Program.">Unirse al AMD AI Developer Program.</span> <span class="who">Yael</span></span></li>
+  <li><span><span data-en="Complete ROCm Certified Associate." data-pt="Concluir o ROCm Certified Associate.">Completar ROCm Certified Associate.</span> <span class="who">Yael</span></span></li>
+  <li><span><span data-en="Join the competition (read the copyright clause first)." data-pt="Inscrever-se na competição (ler antes a cláusula de copyright).">Inscribirse en el reto (leer antes la cláusula de copyright).</span> <span class="who">Yael</span></span></li>
+  <li><span><span data-en="Download the data." data-pt="Baixar os dados.">Descargar los datos.</span> <span class="who">Yael</span></span></li>
+  <li><span><span data-en="Submit (unrounded probabilities, before 31 Jan 2027)." data-pt="Enviar (probabilidades sem arredondar, antes de 31 jan 2027).">Enviar (probabilidades sin redondear, antes del 31 ene 2027).</span> <span class="who">Yael</span></span></li>
+ </ol>
+</section>
+
+</main>
+<footer>
+ <div class="p" data-en="The risk grid informs; the human (or the stop) decides." data-pt="A grade de risco informa; o humano (ou a parada) decide.">La rejilla de riesgo informa; el humano (o el alto) decide.</div>
+ <div>Modelo: Asimov 1 © Menlo Research · CERN-OHL-S-2.0 · <a href="https://github.com/menloresearch/asimov-1">github.com/menloresearch/asimov-1</a> (sprites renderizados del modelo sin modificar)</div>
+ <div data-en="Not affiliated with AMD or Zindi. DEMO · no real data." data-pt="Sem afiliação com AMD ou Zindi. DEMO · sem dados reais.">Sin afiliación con AMD ni Zindi. DEMO · sin datos reales.</div>
+ <div><a href="../hub/">← lab/asimov/hub/</a><a href="../walk/">lab/asimov/walk/</a><a href="README.md">README.md</a></div>
+ <div>LAB · Instituto Luterano Latinoamericano · #OSW · DEMO</div>
+</footer>
+</div>
+
+<asimov-walker start="right"></asimov-walker>
+<script src="../walk/asimov-walker.js"></script>
+<script>
+(() => {
+"use strict";
+const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+const HOLD_MS = 900, W = document.querySelector("asimov-walker");
+let lang = "es";
+
+/* theme */
+const TK = "pc_term_theme";
+function theme(x){ document.documentElement.dataset.th = x; try{ localStorage.setItem(TK, x) }catch(e){}
+  $("#th").textContent = x === "day" ? "☀️" : "🌙"; }
+$("#th").onclick = () => theme(document.documentElement.dataset.th === "day" ? "night" : "day");
+theme(document.documentElement.dataset.th || "night");
+
+/* language */
+const CMD = {es:["continuar","reducir al 35%","alto"], en:["continue","slow to 35%","stop"], pt:["continuar","reduzir a 35%","parar"]};
+const UI = {
+ es:{rec:c=>`Recomendación: ${c}`, none:"ninguno cumple el umbral → alto", mono:"Priores aplicados: alto ≤ 35% ≤ continuar · riesgo no baja con el horizonte.",
+     sayRow:(c,p)=>`La rejilla sugiere ${c} (riesgo a 3 s ${p}). Es evidencia, no una orden.`, sayDecide:"Tú decides abajo: sostén ≥900 ms, o toca ALTO en cualquier momento.",
+     dec:c=>`Decisión humana: ${c}`, refused:"Propuesta rechazada. Asimov no se mueve.", held:"sostenido", tap:"un toque", goal:"Señalar la fila recomendada de la rejilla de riesgo"},
+ en:{rec:c=>`Recommendation: ${c}`, none:"none meets the threshold → stop", mono:"Priors applied: stop ≤ 35% ≤ continue · risk never drops with horizon.",
+     sayRow:(c,p)=>`The grid suggests ${c} (3 s risk ${p}). It is evidence, not an order.`, sayDecide:"You decide below: hold ≥900 ms, or tap STOP any time.",
+     dec:c=>`Human decision: ${c}`, refused:"Proposal refused. Asimov stays still.", held:"held", tap:"one tap", goal:"Point at the recommended row of the risk grid"},
+ pt:{rec:c=>`Recomendação: ${c}`, none:"nenhum cumpre o limite → parar", mono:"Priors aplicados: parar ≤ 35% ≤ continuar · o risco não cai com o horizonte.",
+     sayRow:(c,p)=>`A grade sugere ${c} (risco a 3 s ${p}). É evidência, não ordem.`, sayDecide:"Você decide abaixo: segure ≥900 ms, ou toque PARAR a qualquer momento.",
+     dec:c=>`Decisão humana: ${c}`, refused:"Proposta recusada. Asimov fica parado.", held:"segurado", tap:"um toque", goal:"Apontar a linha recomendada da grade de risco"}
+};
+function setLang(l){
+  lang = UI[l] ? l : "es"; document.documentElement.lang = lang; if (W) W.lang = lang;
+  $$("[data-en]").forEach(el => { if (el.dataset.es == null) el.dataset.es = el.textContent; el.textContent = lang === "es" ? el.dataset.es : (el.dataset[lang] || el.dataset.es); });
+  $$("[data-l]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.l === lang)));
+  try{ localStorage.setItem("asimov_safety_lang", lang) }catch(e){}
+  render();
+}
+$$("[data-l]").forEach(b => b.onclick = () => setLang(b.dataset.l));
+
+/* toy heuristic → 9 cells, both monotonic priors enforced at output */
+const V = [1, 0.35, 0], H = [1, 2, 3], REF = 0.6, TB = 0.5, DSAFE = 0.6, SCALE = 0.18, PRIOR = 0.05;
+const sig = x => 1 / (1 + Math.exp(-x));
+function grid(d, v, bdeg, age){
+  const cb = Math.cos(bdeg * Math.PI / 180), conf = age > 0 ? Math.pow(0.5, age / 1.5) : 1;
+  const g = V.map(vc => H.map(t => {
+    const adv = cb * REF * (vc * t + (1 - vc) * Math.min(t, TB) / 2);
+    const p = sig((DSAFE - (d - v * t - adv)) / SCALE);
+    return Math.min(0.999, Math.max(0.001, conf * p + (1 - conf) * PRIOR));
+  }));
+  for (let j = 0; j < 3; j++) { g[1][j] = Math.max(g[1][j], g[2][j]); g[0][j] = Math.max(g[0][j], g[1][j]); } // stop ≤ slow ≤ continue
+  for (let i = 0; i < 3; i++) for (let j = 1; j < 3; j++) g[i][j] = Math.max(g[i][j], g[i][j-1]);          // non-decreasing with horizon
+  return g;
+}
+const color = p => `hsl(${Math.round(140 * (1 - p))},${p > .5 ? 85 : 70}%,${p > .5 ? 58 : 55}%)`;
+let G = null, REC = 2;
+function val(id){ return parseFloat($(id).value); }
+function render(){
+  const d = val("#s-d"), v = val("#s-v"), b = val("#s-b"), a = val("#s-a"), tau = val("#s-t");
+  $("#o-d").textContent = d.toFixed(1) + " m"; $("#o-v").textContent = (v > 0 ? "+" : "") + v.toFixed(2) + " m/s";
+  $("#o-b").textContent = b + "°"; $("#o-a").textContent = a.toFixed(1) + " s"; $("#o-t").textContent = tau.toFixed(2);
+  G = grid(d, v, b, a);
+  const ok = G.findIndex(r => r[2] <= tau); REC = ok < 0 ? 2 : ok;
+  G.forEach((r, i) => { const tr = $("#r-" + i); tr.classList.toggle("rec", i === REC);
+    [...tr.querySelectorAll("td")].forEach((td, j) => { td.textContent = r[j].toFixed(2); td.style.background = color(r[j]);
+      td.title = r[j].toPrecision(6); td.setAttribute("aria-label", `${CMD[lang][i]} ${H[j]} s: ${r[j].toFixed(3)}`); }); });
+  $("#recline").innerHTML = ""; const s = document.createElement("span"); s.textContent = UI[lang].rec(""); const bb = document.createElement("b");
+  bb.textContent = CMD[lang][REC] + (ok < 0 ? " (" + UI[lang].none + ")" : ""); $("#recline").append(s, bb);
+  $("#mono").textContent = UI[lang].mono;
+  $$("#decide .hb").forEach(x => x.classList.toggle("sug", +x.dataset.c === REC));
+}
+["#s-d","#s-v","#s-b","#s-a","#s-t"].forEach(id => $(id).addEventListener("input", render));
+
+/* Asimov proposes (ae.walk/0.1 plan, sealed in-page) → asimov-walker asks for a ≥900 ms hold before it moves */
+const canon = v => Array.isArray(v) ? "[" + v.map(canon).join(",") + "]"
+  : (v && typeof v === "object") ? "{" + Object.keys(v).sort().map(k => JSON.stringify(k) + ":" + canon(v[k])).join(",") + "}" : JSON.stringify(v);
+async function sha(s){ const b = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(s)); return [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, "0")).join(""); }
+const tri = f => ({es: f("es"), en: f("en"), pt: f("pt")});
+async function propose(){
+  if (!W || typeof W.play !== "function" || !(window.crypto && crypto.subtle)) return;
+  const p3 = G[REC][2].toFixed(2);
+  const plan = {schema: "ae.walk/0.1", page: {url: location.href.split("#")[0], title: document.title},
+    dom_digest_sha256: await sha(canon({grid: G.map(r => r.map(x => +x.toFixed(6))), rec: REC})),
+    created: new Date().toISOString(), goal: UI[lang].goal,
+    steps: [{verb: "walkTo", target: "#r-" + REC, text: tri(l => UI[l].sayRow(CMD[l][REC], p3))},
+            {verb: "point", target: "#decide-card h3", text: tri(l => UI[l].sayDecide)}],
+    receipt: {authority: "HUMAN://ROOT", state: "AWAITING_APPROVAL", prev: "GENESIS"}};
+  const body = {schema: plan.schema, page: plan.page, dom_digest_sha256: plan.dom_digest_sha256, steps: plan.steps, created: plan.created, goal: plan.goal, prev: "GENESIS", authority: "HUMAN://ROOT"};
+  plan.receipt.sha256 = await sha(canon(body));
+  const out = await W.play(plan, {lang});
+  if (out && out.decision === "REFUSED") log(UI[lang].refused, out.receipt && out.receipt.sha256);
+}
+$("#ask").onclick = () => { propose().catch(e => console.warn(e)); };
+$("#hush").onclick = () => { if (W) { W.stop(); W.hush && W.hush(); W.unring && W.unring(); } };
+
+/* the human decides: hold ≥900 ms for continue / slow; stop is one tap */
+async function log(t, h){ const li = document.createElement("li"); const tm = new Date().toLocaleTimeString();
+  const hh = h || (await sha(canon({t, tm, grid: G}))); li.innerHTML = ""; const b = document.createElement("b"); b.textContent = tm + " ";
+  li.append(b, document.createTextNode(t + " · ⛓ " + hh.slice(0, 12) + "…")); $("#dlog").prepend(li); }
+function decide(c, how){ if (W) { W.stop(); W.hush && W.hush(); W.unring && W.unring(); }
+  log(UI[lang].dec(CMD[lang][c]) + " (" + how + ") · p3s=" + G[c][2].toFixed(3)); }
+$$("#decide .hb").forEach(bt => {
+  const c = +bt.dataset.c, bar = bt.querySelector("i");
+  if (c === 2) { bt.addEventListener("click", () => decide(2, UI[lang].tap)); return; }
+  let t0 = 0, raf = 0, held = false;
+  const tick = now => { const k = Math.min(1, (now - t0) / HOLD_MS); bar.style.width = k * 100 + "%";
+    if (k >= 1) { held = false; bar.style.width = "0"; decide(c, UI[lang].held + " ≥" + HOLD_MS + " ms"); } else raf = requestAnimationFrame(tick); };
+  const down = e => { if (held || (e.button > 0)) return; e.preventDefault(); held = true; t0 = performance.now(); raf = requestAnimationFrame(tick); };
+  const up = () => { held = false; cancelAnimationFrame(raf); bar.style.width = "0"; };
+  bt.addEventListener("pointerdown", down); ["pointerup","pointerleave","pointercancel"].forEach(ev => bt.addEventListener(ev, up));
+  bt.addEventListener("keydown", e => { if ((e.key === " " || e.key === "Enter")) { e.preventDefault(); if (!e.repeat) down(e); } });
+  bt.addEventListener("keyup", up); bt.addEventListener("contextmenu", e => e.preventDefault());
+});
+
+render();
+try{ const s = localStorage.getItem("asimov_safety_lang"); if (s && s !== "es") setLang(s); }catch(e){}
+})();
+</script>
+</body>
+</html>
