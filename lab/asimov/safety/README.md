@@ -45,6 +45,8 @@ before the entry; publish only non-winning work; or accept the assignment. **The
 
 ## 2. Baseline plan
 
+→ Code: [`baseline/`](baseline/) — tested on synthetic toy data only; note the Data tab says there is **no fixed ordering between actions**, so only the horizon order is enforced by default.
+
 ### 2.1 Features (per frame, from depth + segmentation/detection)
 
 - `d_min` nearest-person distance (m), and the 2nd-nearest.
