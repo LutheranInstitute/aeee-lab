@@ -1,0 +1,8 @@
+# Open-source only. Pin exact versions in the frozen review environment (pip freeze > requirements.lock).
+numpy>=1.26
+scikit-learn>=1.4
+lightgbm>=4.3
+# Optional MLP path / AMD requirement: install the ROCm build of PyTorch, e.g.
+#   pip install torch --index-url https://download.pytorch.org/whl/rocm6.2
+# or use the docker image rocm/pytorch (torch.version.hip is then set).
+# torch>=2.3
