@@ -22,7 +22,7 @@ code,.mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
 header.top{position:sticky;top:0;z-index:20;background:var(--bg);border-bottom:1px solid var(--bd)}
 header.top .in{max-width:1180px;margin:0 auto;padding:6px 14px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 .brand{font:800 15px/1 ui-monospace,Menlo,monospace;letter-spacing:.04em;margin-right:auto;white-space:nowrap}
-@media (max-width:420px){.brand{font-size:13px}.brand .bl{display:none}.face{font-size:10px;padding:3px 7px;white-space:normal;line-height:1.1;max-width:calc(100vw - 250px)}header.top .in{gap:5px;padding:6px 8px}}
+@media (max-width:420px){.brand{font-size:13px}.brand .bl{display:none}header.top .face{font-size:10px;padding:3px 7px;white-space:normal;line-height:1.1;max-width:calc(100vw - 250px)}header.top .in{gap:5px;padding:6px 8px}}
 .face{max-width:48vw;overflow:hidden;white-space:nowrap;display:inline-flex;align-items:center;gap:6px;min-height:32px;padding:4px 10px;border:1px solid var(--bd);border-radius:999px;font:600 12px ui-monospace,Menlo,monospace;background:var(--chip)}
 .face i{width:9px;height:9px;border-radius:50%;background:var(--c);display:inline-block;transition:transform .06s}
 .face[data-talk] i{border-radius:5px;transform:scale(calc(1.15 - var(--rd,0) * .3),calc(.35 + var(--lv,0) * 1.5))}
@@ -119,7 +119,13 @@ footer a{display:inline-block;min-height:44px;line-height:44px;margin-right:10px
 /* approval sheet */
 #sheet{position:fixed;inset:0;z-index:50;display:flex;align-items:flex-end;justify-content:center;background:rgba(0,0,0,.55)}
 #sheet[hidden]{display:none}
-#sheet .bx{width:min(560px,100%);max-height:88vh;overflow:auto;background:var(--solid);border:1px solid var(--c);border-radius:16px 16px 0 0;padding:16px}
+#sheet .bx{width:min(560px,100%);max-height:88vh;max-height:calc(92dvh - env(safe-area-inset-top,0px));display:flex;flex-direction:column;overflow:hidden;background:var(--solid);border:1px solid var(--c);border-bottom:0;border-radius:16px 16px 0 0;padding:0}
+#sheet .bd{flex:1 1 auto;min-height:0;overflow:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding:16px 16px 6px}
+#sheet .bd:focus-visible{outline:2px solid var(--c);outline-offset:-3px}
+#sheet .ft{flex:0 0 auto;padding:10px 16px calc(10px + env(safe-area-inset-bottom,0px));border-top:1px dashed var(--bd);background:var(--solid)}
+#sheet .ft .small{margin:6px 0 0}
+#sheet.more .ft{box-shadow:0 -12px 16px -12px rgba(0,0,0,.6)}
+@media (max-width:420px){#sheet .bd{padding:12px 12px 4px}#sheet .ft{padding:8px 12px calc(8px + env(safe-area-inset-bottom,0px))}#sheet h3{font-size:16px}#sheet ol{font-size:13.5px}}
 #sheet h3{margin:0 0 4px;font:800 18px system-ui}
 #sheet ol{margin:8px 0;padding-left:20px;font-size:14px}
 #sheet ol code{font-size:12px;color:var(--dim)}
@@ -324,13 +330,17 @@ footer a{display:inline-block;min-height:44px;line-height:44px;margin-right:10px
 
 <div id="sheet" hidden role="dialog" aria-modal="true" aria-labelledby="sh-t">
  <div class="bx">
-  <h3 id="sh-t"></h3>
-  <div class="small" id="sh-pg"></div>
-  <div class="warnline" id="sh-w" hidden></div>
-  <ol id="sh-l"></ol>
-  <button id="hold"><i></i><span id="hold-t"></span></button>
-  <button id="refuse"></button>
-  <p class="small" id="sh-h"></p>
+  <div class="bd" tabindex="0" role="region" aria-labelledby="sh-t">
+   <h3 id="sh-t"></h3>
+   <div class="small" id="sh-pg"></div>
+   <div class="warnline" id="sh-w" hidden></div>
+   <ol id="sh-l"></ol>
+  </div>
+  <div class="ft">
+   <button id="hold"><i></i><span id="hold-t"></span></button>
+   <button id="refuse"></button>
+   <p class="small" id="sh-h"></p>
+  </div>
  </div>
 </div>
 
@@ -512,7 +522,8 @@ function ask(plan, errors, warn){
   if (!errors) plan.steps.forEach(st => { const li = document.createElement("li"), tx = st.text ? (st.text[lang] || st.text.es || "") : "";
     li.textContent = `${st.verb}${tx ? " · " + tx : ""} `; if (st.target) { const c = document.createElement("code"); c.textContent = st.target; li.append(c); } ol.append(li); });
   ok.hidden = !!errors; bar.style.width = "0"; $("#hold-t").textContent = T.hold; no.textContent = errors ? T.close : T.no; $("#sh-h").textContent = errors ? "" : T.hint;
-  sh.hidden = false; face(errors ? "ERROR" : "AWAITING_APPROVAL"); gpet.set(errors ? "failed" : "waiting", !!errors); stage(errors ? -1 : 2);
+  sh.hidden = false; { const bd = sh.querySelector(".bd"), more = () => sh.classList.toggle("more", bd.scrollTop + bd.clientHeight < bd.scrollHeight - 2); bd.scrollTop = 0; more(); bd.onscroll = more; }
+  face(errors ? "ERROR" : "AWAITING_APPROVAL"); gpet.set(errors ? "failed" : "waiting", !!errors); stage(errors ? -1 : 2);
   return new Promise(res => {
     let t0 = 0, raf = 0, held = false, fin = false;
     const end = v => { if (fin) return; fin = true; cancelAnimationFrame(raf);
