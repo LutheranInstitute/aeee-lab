@@ -90,6 +90,49 @@ footer a{text-decoration:none}
 .sr{position:absolute;left:-9999px}
 .chip.tour{border-color:#ffb020;color:#ffb020}
 .credit{font-size:11px;color:var(--dim);margin-top:6px}
+/* ---- æ://HOMOLESH_4D_TICKER · design: Yael Méndez (#OSW, 2026-11-30) · scoped to #ticker, llm.store palette ---- */
+#ticker{--hl-fg:var(--gold);--hl-mu:var(--dim);--hl-ac:#ffb020;--hl-bd:var(--line);--hl-card:rgba(212,175,55,.045);font:12px/1.5 var(--mono);color:var(--ink)}
+#ticker[hidden]{display:none}
+@media(min-width:640px){#ticker{scroll-margin-top:230px}}
+#ticker .hl-top{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 12px 6px;border-bottom:1px solid var(--hl-bd);background:var(--panel2);font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--hl-mu)}
+#ticker .hl-brand{color:var(--hl-fg);font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#ticker .hl-brand span{color:var(--hl-ac)}
+#ticker .hl-law{text-align:right}
+@media(max-width:560px){#ticker .hl-law{display:none}}
+#ticker .hl-wrap{position:relative;overflow:hidden;height:28px;border-bottom:1px solid var(--hl-bd);background:var(--hl-card)}
+#ticker .hl-tape{display:flex;width:max-content;white-space:nowrap;will-change:transform;animation:hl-left 70s linear infinite}
+#ticker .hl-tape.rev{animation:hl-right 90s linear infinite}
+#ticker .hl-wrap:hover .hl-tape,#ticker.hl-paused .hl-tape{animation-play-state:paused}
+#ticker .hl-run{display:flex}
+#ticker .hl-i{display:inline-flex;align-items:center;gap:6px;padding:0 16px;height:28px;font-size:11px;letter-spacing:.06em;border-right:1px solid var(--hl-bd);color:var(--ink)}
+#ticker .hl-g{color:var(--hl-ac);font-weight:700}
+#ticker .hl-v{color:var(--hl-fg)}
+#ticker .hl-v.nw{color:var(--hl-mu);font-style:italic}
+#ticker .hl-v.tag{color:var(--hl-mu)}
+#ticker .hl-v.ok{color:var(--ok)}#ticker .hl-v.bad{color:var(--bad)}#ticker .hl-v.warn{color:var(--warn)}
+#ticker .hl-d{font-size:10px}#ticker .hl-d.up{color:var(--ok)}#ticker .hl-d.down{color:var(--bad)}
+@keyframes hl-left{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+@keyframes hl-right{from{transform:translateX(-50%)}to{transform:translateX(0)}}
+#ticker .hl-homo{height:3px;opacity:.7;background:linear-gradient(90deg,var(--hl-ac) 0%,var(--hl-fg) 25%,var(--hl-ac) 50%,var(--hl-fg) 75%,var(--hl-ac) 100%);background-size:200% 100%;animation:hl-homo 4s ease-in-out infinite}
+@keyframes hl-homo{0%,100%{background-position:0% 50%}50%{background-position:100% 50%}}
+#ticker .hl-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1px;background:var(--hl-bd);border-bottom:1px solid var(--hl-bd)}
+@media(max-width:639px){#ticker .hl-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+#ticker .hl-c{background:var(--panel);padding:9px 12px;position:relative;min-width:0}
+#ticker .hl-c::before{content:attr(data-axis);position:absolute;top:4px;right:6px;font-size:9px;color:var(--hl-mu);letter-spacing:.15em}
+#ticker .hl-l{font-size:9px;text-transform:uppercase;letter-spacing:.15em;color:var(--hl-mu);margin-bottom:3px;padding-right:12px}
+#ticker .hl-n{font-size:17px;font-weight:700;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#ticker .hl-n small{display:block;font-size:10px;color:var(--hl-mu);font-weight:400;letter-spacing:.04em;overflow:hidden;text-overflow:ellipsis}
+#ticker .hl-c[data-axis="æ"] .hl-n{color:var(--hl-ac)}
+#ticker .hl-st{display:flex;flex-wrap:wrap;gap:4px 14px;padding:6px 12px;font-size:10px;letter-spacing:.08em;color:var(--hl-mu);border-bottom:1px solid var(--hl-bd)}
+#ticker .hl-dot{display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--hl-mu);margin-right:6px;vertical-align:middle}
+#ticker .hl-dot.on{background:var(--ok)}
+#ticker .hl-dot.ping{animation:hl-ping .9s ease-out 1}
+@keyframes hl-ping{0%{box-shadow:0 0 0 0 rgba(127,208,138,.9)}100%{box-shadow:0 0 0 8px rgba(127,208,138,0)}}
+#ticker .flash{animation:hl-flash 1.2s ease-out 1}
+@keyframes hl-flash{0%{opacity:.25}100%{opacity:1}}
+#ticker .hl-foot{padding:6px 12px 8px;font-size:10px;color:var(--hl-mu);letter-spacing:.08em}
+@media(prefers-reduced-motion:reduce){#ticker .hl-tape{animation:none}#ticker .hl-wrap{overflow-x:auto;scrollbar-width:none}#ticker .hl-run[aria-hidden]{display:none}
+#ticker .hl-homo{animation:none}#ticker .hl-dot.ping,#ticker .flash{animation:none}}
 asimov-walker{--aw-ring:#ffb020;--aw-ring-soft:rgba(255,176,32,.22);--aw-bub-bd:#ffb020;--aw-lane-bg:rgba(12,11,8,.94);--aw-lane-line:rgba(255,176,32,.45);--aw-warn:#7a4d00}
 @media(min-width:640px){header{position:sticky}}
 </style>
@@ -128,6 +171,23 @@ asimov-walker{--aw-ring:#ffb020;--aw-ring-soft:rgba(255,176,32,.22);--aw-bub-bd:
   <div class="origin"><b>x₀y₀z₀</b><span data-i18n="origin">origin · your device is the store</span></div>
   <h1 data-i18n-html="h1">Models you can <em>read</em>, <em>run</em> on your own silicon, and <em>receipt</em>.</h1>
   <p class="lede" data-i18n="lede">A live catalog from public APIs, inference inside your browser (WebGPU) or on your own node (Ollama), and a SHA-256 receipt for every run. Zero cloud rent. Evidence ≠ Authority: the page measures, you decide.</p>
+
+  <!-- æ://HOMOLESH_4D_TICKER · design by Yael Méndez (#OSW), pasted 2026-11-30 — two counter-scrolling tapes, homobar,
+       X·Y·Z·æ projection grid, status line, motto. Wired to this page's real state: no seed, no random drift, no invented ▲▼. -->
+  <section id="ticker" aria-label="æ://HOMOLESH 4D ticker · live page state">
+    <div class="hl-top"><div class="hl-brand">&gt;_æ://<span>HOMOLESH</span>_4D_TICKER</div><div class="hl-law">authority·not·transferable · receipts·on·every·action</div></div>
+    <div class="hl-wrap"><div class="hl-tape" id="hlA"></div></div>
+    <div class="hl-wrap"><div class="hl-tape rev" id="hlB"></div></div>
+    <div class="hl-homo" aria-hidden="true"></div>
+    <div class="hl-grid">
+      <div class="hl-c" data-axis="X"><div class="hl-l">X · time</div><div class="hl-n" id="hlX">00:00<small>session</small></div></div>
+      <div class="hl-c" data-axis="Y"><div class="hl-l">Y · space</div><div class="hl-n" id="hlY">—</div></div>
+      <div class="hl-c" data-axis="Z"><div class="hl-l">Z · authority</div><div class="hl-n" id="hlZ">—</div></div>
+      <div class="hl-c" data-axis="æ"><div class="hl-l">æ · signal</div><div class="hl-n" id="hlAE">—</div></div>
+    </div>
+    <div class="hl-st" id="hlS"></div>
+    <div class="hl-foot">&gt;_æ:// · the authority axis is not transferable · your authority is not transferable · receipts on every action · robot is mirror · human is root</div>
+  </section>
 
   <!-- 1 CATALOG -->
   <section id="catalog">
@@ -280,6 +340,7 @@ help:`comandos:
   tour [plan|stop]         Asimov te recorre la página (plan = Hermes, tú apruebas)
   voice [on|off|F2|M2|lite|read on|off]   voz tiny-voca (inglés, en tu dispositivo)
   say <texto>              decir una línea (EN: tiny-voca · ES: voz del navegador)
+  ticker [on|off]          æ://HOMOLESH 4D ticker (diseño de Yael) · estado real de la página
   agents                   mostrar llms.txt
   hf                       tendencias de Hugging Face (LIVE)
   lang en|es · clear`,
@@ -300,6 +361,7 @@ help:`commands:
   tour [plan|stop]         Asimov walks you through the page (plan = Hermes, you approve)
   voice [on|off|F2|M2|lite|read on|off]   tiny-voca voice (English, on your device)
   say <text>               speak a line (EN: tiny-voca · ES: browser voice)
+  ticker [on|off]          æ://HOMOLESH 4D ticker (Yael's design) · real page state
   agents                   show llms.txt
   hf                       Hugging Face trending (LIVE)
   lang en|es · clear`,
@@ -318,6 +380,7 @@ function applyLang(){
   localStorage.setItem('llmstore.lang',LANG);
   const aw=document.querySelector('asimov-walker');if(aw)aw.lang=LANG;
   if(window.AE_VOICE)AE_VOICE.setLang(LANG);
+  hl('lang');
   if(CAT.models.length){renderStats();renderList()}
 }
 // ---------- utils ----------
@@ -353,6 +416,7 @@ function renderStats(){
   const M=CAT.models,free=M.filter(isFree).length,open=M.filter(m=>m.hf).length;
   const paid=M.filter(m=>m.in>0).map(m=>m.in).sort((a,b)=>a-b);const med=paid.length?paid[Math.floor(paid.length/2)]:null;
   $('#srcline').innerHTML=srcBadge()+(CAT.err?` <span class="warn" title="${esc(CAT.err)}">(live fetch failed)</span>`:'');
+  hl('cat');
   $('#stats').innerHTML=[[M.length,t('st_models')],[free,t('st_free')],[open,t('st_open')],['$'+fmtP(med),t('st_med')]].map(([b,s])=>`<div class="stat"><b>${esc(b)}</b><span>${esc(s)} · ${CAT.source}</span></div>`).join('');
 }
 const isFree=m=>m.in===0&&m.out===0;
@@ -399,7 +463,8 @@ const WMODELS=[ // from @mlc-ai/web-llm 0.2.89 prebuiltAppConfig (vram_required_
  {k:'qwen3-1.7b',f16:'Qwen3-1.7B-q4f16_1-MLC',f32:'Qwen3-1.7B-q4f32_1-MLC',vram:2037,label:'Qwen3 1.7B',qwen3:true},
 ];
 const GPU={ok:false,f16:false,info:''};
-const RT={kind:null,model:null,engine:null,ollamaUrl:null,history:[],busy:false,abort:null};
+const RT={kind:null,model:null,engine:null,ollamaUrl:null,history:[],busy:false,abort:null,loading:null};
+const NODE={state:'not checked',url:null,n:0};
 async function detectGPU(){
   fillWModels();
   if(!('gpu' in navigator)){$('#gpustate').innerHTML='<span class="bad">WebGPU: unavailable</span>';$('#gpuinfo').innerHTML=esc(t('nogpu'));$('#wload').disabled=true;return GPU}
@@ -421,33 +486,34 @@ async function loadWebLLM(key){
     const webllm=await import(`https://esm.run/@mlc-ai/web-llm@${WEBLLM_VER}`);
     if(RT.engine&&RT.engine.unload){try{await RT.engine.unload()}catch{}}
     const t0=performance.now();
-    const engine=await webllm.CreateMLCEngine(id,{initProgressCallback:p=>{$('#wbar').style.width=Math.round((p.progress||0)*100)+'%';$('#wprog').textContent=p.text||''}});
+    RT.loading={id,p:0};hl('model');
+    const engine=await webllm.CreateMLCEngine(id,{initProgressCallback:p=>{$('#wbar').style.width=Math.round((p.progress||0)*100)+'%';$('#wprog').textContent=p.text||'';if(RT.loading){RT.loading.p=p.progress||0;hl('model')}}});
     const secs=((performance.now()-t0)/1000).toFixed(1);
     Object.assign(RT,{kind:'webgpu',model:id,engine,qwen3:!!m.qwen3,history:[]});
     $('#wbar').style.width='100%';$('#wprog').innerHTML=`<span class="okc">loaded ${esc(id)}</span> in ${secs}s (MEASURED, includes download if not cached)`;
     setRuntime();out(`✓ webgpu · ${id} ready (${secs}s)`,'ok');return true;
   }catch(e){$('#wprog').innerHTML=`<span class="bad">load failed: ${esc(e.message||e)}</span>`;out('load failed: '+(e.message||e),'err');return false}
-  finally{$('#wload').disabled=!GPU.ok}
+  finally{$('#wload').disabled=!GPU.ok;if(RT.loading){RT.loading=null;hl('model')}}
 }
 $('#wload').addEventListener('click',()=>loadWebLLM($('#wmodel').value));
 // ---------- Ollama ----------
 async function connectOllama(url){
   url=(url||$('#ourl').value||'http://localhost:11434').replace(/\/+$/,'');$('#ourl').value=url;
-  $('#nodestate').textContent='Ollama: connecting…';
+  $('#nodestate').textContent='Ollama: connecting…';Object.assign(NODE,{state:'connecting',url});hl('node');
   try{const ac=new AbortController();setTimeout(()=>ac.abort(),5000);
     const r=await fetch(url+'/api/tags',{signal:ac.signal});if(!r.ok)throw new Error('HTTP '+r.status);
     const j=await r.json();const ms=(j.models||[]).map(x=>x.name);
     RT.ollamaUrl=url;RT.ollamaModels=ms;
     $('#omodel').innerHTML=ms.length?ms.map(n=>`<option>${esc(n)}</option>`).join(''):'<option>(no models — ollama pull qwen3:0.6b)</option>';
     $('#omodel').disabled=!ms.length;$('#ouse').disabled=!ms.length;
-    $('#nodestate').innerHTML=`<span class="okc">Ollama: ${ms.length} model(s)</span>`;out(`✓ node ${url} · ${ms.length} model(s): ${ms.join(', ')||'none'}`,'ok');return ms;
-  }catch(e){$('#nodestate').innerHTML='<span class="bad">Ollama: unreachable</span>';out(`node ${url} unreachable (${e.message||e}). Check that Ollama runs and OLLAMA_ORIGINS includes ${location.origin}.`,'err');return null}
+    $('#nodestate').innerHTML=`<span class="okc">Ollama: ${ms.length} model(s)</span>`;Object.assign(NODE,{state:'reachable',url,n:ms.length});hl('node');out(`✓ node ${url} · ${ms.length} model(s): ${ms.join(', ')||'none'}`,'ok');return ms;
+  }catch(e){$('#nodestate').innerHTML='<span class="bad">Ollama: unreachable</span>';Object.assign(NODE,{state:'unreachable',url,n:0});hl('node');out(`node ${url} unreachable (${e.message||e}). Check that Ollama runs and OLLAMA_ORIGINS includes ${location.origin}.`,'err');return null}
 }
 function useOllama(name){Object.assign(RT,{kind:'ollama',model:name,history:[]});setRuntime();out(`✓ runtime ollama · ${name}`,'ok')}
 $('#oconn').addEventListener('click',()=>connectOllama());
 $('#ouse').addEventListener('click',()=>useOllama($('#omodel').value));
 // ---------- chat ----------
-function setRuntime(){$('#rtline').textContent=RT.kind?`runtime: ${RT.kind} · ${RT.model}`:'runtime: none';$('#send').disabled=!RT.kind}
+function setRuntime(){$('#rtline').textContent=RT.kind?`runtime: ${RT.kind} · ${RT.model}`:'runtime: none';$('#send').disabled=!RT.kind;hl('model')}
 const log=$('#chatlog');
 function addLog(cls,text){if(log.querySelector('[data-i18n]'))log.innerHTML='';const d=document.createElement('div');d.className=cls;d.textContent=text;log.appendChild(d);log.scrollTop=log.scrollHeight;return d}
 const stripThink=s=>s.replace(/<think>[\s\S]*?(<\/think>|$)/g,'').replace(/^\s+/,'');
@@ -534,7 +600,7 @@ async function playPlan(src){const w=walker();if(!w)return null;w.stop();w.lang=
     if(u.origin!==location.origin){out('plan must be same-origin','err');return null}
     try{const r=await fetch(u.href,{cache:'no-store'});if(!r.ok)throw new Error('HTTP '+r.status);plan=await r.json()}catch(e){out('plan: '+(e.message||e),'err');return null}}
   out(LANG==='es'?'plan de Hermes · mantén presionado para aprobar (Esc rechaza)':'Hermes plan · press and hold to approve (Esc refuses)','dim');
-  const res=await w.play(plan,{lang:LANG});out(`plan ${res.decision}${res.errors?' · '+res.errors.join(' · '):''}`,res.decision==='APPROVED'?'ok':'err');return res}
+  if(HL)HL.setPlan(true);let res;try{res=await w.play(plan,{lang:LANG})}finally{if(HL)HL.setPlan(false)}out(`plan ${res.decision}${res.errors?' · '+res.errors.join(' · '):''}`,res.decision==='APPROVED'?'ok':'err');return res}
 // ---------- agents / HF ----------
 let LLMSTXT='';
 async function loadLlms(){try{LLMSTXT=await (await fetch('llms.txt')).text();$('#llmstxt').textContent=LLMSTXT}catch{$('#llmstxt').textContent='llms.txt unavailable'}}
@@ -595,6 +661,10 @@ async function run(line){
     case 'say':case 'speak':{if(!arg){out('say <text>','dim');break}if(!V||!V.isOn()){out(t('voicefirst'),'err');break}
       const r=await V.speak(arg,{lang:LANG,source:'cli.say'});
       out(r.ok?`🔊 ${r.engine==='tiny-voca'?'tiny-voca':'browser voice (not tiny-voca)'} · ${r.voice} · ${r.duration_s}s · receipt #${r.receipt?r.receipt.i:'—'}`:`voice: ${r.reason}`,r.ok?'ok':'err');break}
+    case 'ticker':case 'hud':{if(!HL){out('ticker unavailable','err');break}const a=arg.toLowerCase().trim();
+      if(a==='off'){HL.off();out('ticker off','ok');break}
+      if(a==='on'){HL.on();out('ticker on · æ://HOMOLESH_4D_TICKER · design: Yael Méndez · values from page state','ok');go('ticker');break}
+      const o=HL.snapshot();out(`ticker ${HL.hidden()?'off':'on'} · design: Yael Méndez`,'dim');Object.entries(o).forEach(([k,v])=>out(`  ${k.padEnd(10)} ${v}`));if(!HL.hidden())go('ticker');break}
     case 'agents':case 'llms.txt':if(!LLMSTXT)await loadLlms();out(LLMSTXT||'llms.txt unavailable');go('agents');break;
     case 'hf':case 'trending':{const j=await loadHF();if(j)j.slice(0,10).forEach(m=>out(`  ${m.id}  ♥${m.likes}`));go('hf');break}
     default:out(`unknown: ${cmd} — try help`,'err');
@@ -604,9 +674,84 @@ $('#cliform').addEventListener('submit',e=>{e.preventDefault();const v=$('#cmd')
 $('#quick').addEventListener('click',e=>{const c=e.target.closest('.chip');if(c)run(c.dataset.cmd)});
 $('#lang-en').addEventListener('click',()=>{LANG='en';applyLang()});
 $('#lang-es').addEventListener('click',()=>{LANG='es';applyLang()});
-window.LLMSTORE={run,ask,tour,playPlan,catalog:()=>({source:CAT.source,at:CAT.at,count:CAT.models.length}),receipts:()=>CH?CH.list():[],verify:verifyReceipts,exportReceipts:()=>CH?CH.export():null,voice:window.AE_VOICE||null,version:'lab-0.3'};
+window.LLMSTORE={run,ask,tour,playPlan,catalog:()=>({source:CAT.source,at:CAT.at,count:CAT.models.length}),receipts:()=>CH?CH.list():[],verify:verifyReceipts,exportReceipts:()=>CH?CH.export():null,voice:window.AE_VOICE||null,ticker:{state:()=>HL?HL.snapshot():null,on:()=>HL&&HL.on(),off:()=>HL&&HL.off()},version:'lab-0.4'};
+// ---------- æ://HOMOLESH_4D_TICKER · design by Yael Méndez (#OSW), pasted 2026-11-30 ----------
+// Yael's HUD, wired to this page's real state: HUMAN://ROOT = head of the ae.receipt chain, RECEIPT = last kind + count,
+// AUTH·LEDGER = chain length (▲/▼ only when it really grew / was cleared), WITNESS://VERIFY = live CH.verify(),
+// ROBOT·BODY = <asimov-walker> state, VOICE = AE_VOICE.status(), LOCAL·MODEL = WebLLM/Ollama runtime, OLLAMA·NODE = last
+// /api/tags result, CATALOG = LIVE|SNAPSHOT + timestamp. X = session clock, Y = measured viewport, Z = chain head,
+// æ = plan awaiting a human hold. No source → "not wired". Updates on events; one 1 s timer for the clock + walker pose.
+var HL=null;
+function hl(k){if(HL)HL.ping(k)}
+HL=(()=>{
+  const root=$('#ticker');if(!root)return null;
+  const T0=performance.now(),RM=matchMedia('(prefers-reduced-motion: reduce)');
+  const ES={'not wired':'sin conectar','none':'ninguno','none yet':'aún ninguno','off':'apagada','idle':'en reposo','walking':'caminando','speaking':'hablando','guiding':'guiando','absent':'ausente','session':'sesión','checking…':'verificando…','not checked':'sin revisar','unreachable':'inalcanzable','loading':'cargando','unavailable':'no disponible','nothing to approve':'nada que aprobar','plan pending · hold to approve':'plan pendiente · mantén para aprobar','last plan':'último plan','empty':'vacía'};
+  const tr=x=>LANG==='es'&&ES[x]?ES[x]:x;
+  const NW=['mask','dao','codex','claw','q','kb'];
+  const A=[['root','HUMAN://ROOT'],['body','ROBOT·BODY'],['rc','RECEIPT'],['led','AUTH·LEDGER'],['voice','VOICE'],['model','LOCAL·MODEL'],['node','OLLAMA·NODE'],['cat','CATALOG']];
+  const B=[['verify','WITNESS://VERIFY'],['gpu','WEBGPU'],['mask','LED·MASK'],['dao','DAO·BRAIN'],['codex','CODEX://BUILD'],['claw','OPENCLAW://OPERATE'],['q','æQ://QUEUE'],['kb','KÆNBÆN://REVIEW'],['neuro','neuromitosis://']];
+  const item=(g)=>([k,l])=>`<div class="hl-i">${g?'<span class="hl-g">æ</span>':''}${esc(l)} <span class="hl-v" data-k="${k}">…</span><span class="hl-d" data-d="${k}"></span></div>`;
+  const tape=(el,L,g)=>{const r=L.map(item(g)).join('');el.innerHTML=`<div class="hl-run">${r}</div><div class="hl-run" aria-hidden="true">${r}</div>`};
+  tape($('#hlA'),A,true);tape($('#hlB'),B,false);
+  const S={verify:null,vBusy:false,vAgain:false,len:-1,dir:'',dirT:0,events:0,last:null,lastAt:null,plan:false,decision:null,gpu:false,pose:null,timer:null,first:true};
+  const short=h=>!h||h==='GENESIS'?'GENESIS':'0x'+h.slice(0,8);
+  const flash=e=>{if(S.first)return;e.classList.remove('flash');void e.offsetWidth;e.classList.add('flash')};
+  function set(k,v,cls=''){root.querySelectorAll(`[data-k="${k}"]`).forEach(e=>{const c='hl-v'+(cls?' '+cls:'');if(e.className!==c)e.className=c;if(e.textContent!==v){e.textContent=v;flash(e)}})}
+  function cell(id,big,small){const e=$(id),h=`${esc(big)}<small>${esc(small)}</small>`;if(e.innerHTML!==h){e.innerHTML=h;if(id!=='#hlX')flash(e)}}
+  function pose(){const w=W;if(!w||!customElements.get('asimov-walker'))return 'absent';if(w.hasAttribute('speaking'))return 'speaking';if(w.walking)return 'walking';if(w.busy)return 'guiding';return 'idle'}
+  async function verify(){if(!CH)return;if(S.vBusy){S.vAgain=true;return}S.vBusy=true;try{S.verify=await CH.verify()}catch(e){S.verify={ok:false,at:-1,reason:String(e.message||e)}}S.vBusy=false;render();if(S.vAgain){S.vAgain=false;verify()}}
+  function clock(){const t=Math.floor((performance.now()-T0)/1000),h=Math.floor(t/3600),m=Math.floor(t/60)%60,s=t%60,p=n=>String(n).padStart(2,'0');cell('#hlX',(h?h+':':'')+p(m)+':'+p(s),tr('session'))}
+  function render(){
+    // A tape
+    if(CH){const head=CH.head(),n=CH.length,L=n?CH.list():[],last=L[L.length-1];
+      set('root',short(head),n?'':'tag');
+      if(S.len>=0&&n!==S.len){S.dir=n>S.len?'▲'+(n-S.len):'▼ cleared';S.dirT=Date.now()}S.len=n;
+      set('led','#'+String(n).padStart(6,'0'));
+      root.querySelectorAll('[data-d="led"]').forEach(e=>{const on=S.dir&&Date.now()-S.dirT<6000;e.textContent=on?S.dir:'';e.className='hl-d'+(on?(S.dir[0]==='▲'?' up':' down'):'')});
+      set('rc',last?`${last.kind} #${last.i} · ${n}`:tr('none yet'),last?'':'tag');
+      const v=S.verify;set('verify',!v?tr('checking…'):v.ok?(v.n?`OK · ${v.n}`:`OK · ${tr('empty')}`):`BROKEN @#${v.at}`,!v?'tag':v.ok?'ok':'bad');
+    }else{['root','rc','led','verify'].forEach(k=>set(k,'no chain (ae-receipts.js missing)','bad'))}
+    const ps=pose();set('body',tr(ps),ps==='absent'?'bad':ps==='idle'?'':'warn');
+    if(V){const s=V.status();const v=s.state==='loading'?tr('loading')+' tiny-voca':s.state==='error'?'error':!s.on?tr('off'):`${s.speaking?tr('speaking'):'on'} · ${s.voice} · ${s.state==='ready'?(s.runtimeLabel||s.runtime):'browser voice'}`;
+      set('voice',v,s.state==='error'?'bad':s.on?'ok':'')}else set('voice',tr('unavailable'),'bad');
+    set('model',RT.loading?`${tr('loading')} ${RT.loading.id} ${Math.round((RT.loading.p||0)*100)}%`:RT.kind==='webgpu'?`WebLLM · ${RT.model}`:RT.kind==='ollama'?`Ollama · ${RT.model}`:tr('none'),RT.loading?'warn':RT.kind?'ok':'');
+    set('node',NODE.state==='reachable'?`reachable · ${NODE.n} model(s)`:NODE.state==='unreachable'?tr('unreachable'):NODE.state==='connecting'?'connecting…':tr('not checked'),NODE.state==='reachable'?'ok':NODE.state==='unreachable'?'bad':'');
+    set('cat',CAT.source?`${CAT.models.length} · ${CAT.source} · ${fmtTs(CAT.at)}`:tr('loading'),CAT.source==='LIVE'?'ok':CAT.source?'warn':'');
+    // B tape
+    set('gpu',GPU.ok?('ready'+(GPU.f16?' · shader-f16':' · q4f32')):S.gpu?tr('unavailable'):tr('checking…'),GPU.ok?'ok':S.gpu?'bad':'tag');
+    NW.forEach(k=>set(k,tr('not wired'),'nw'));set('neuro','HUMAN+ROBOT','tag');
+    // grid
+    clock();
+    const w=innerWidth,h=innerHeight;cell('#hlY',w<=h?`9:${(9*h/w).toFixed(1)}`:`16:${(16*h/w).toFixed(1)}`,`${w}×${h} px · measured`);
+    cell('#hlZ',CH?short(CH.head()):'—','HUMAN://ROOT · head');
+    cell('#hlAE',S.plan?'AWAIT HOLD':S.decision?S.decision:'NO PLAN',S.plan?tr('plan pending · hold to approve'):S.decision?tr('last plan'):tr('nothing to approve'));
+    // status
+    const t=S.lastAt?S.lastAt.toLocaleTimeString(LANG==='es'?'es':'en',{hour12:false}):'—';
+    $('#hlS').innerHTML=`<span><i class="hl-dot${CH?' on':''}" id="hlDot"></i>${CH?'LIVE · event-bound':'NO STATE'}</span><span>events ${S.events}</span><span>last ${esc(S.last||'—')} ${esc(t)}</span><span>chain ${CH?esc(CH.name):'—'}</span><span>receipts: append-only</span><span>page ${esc(window.LLMSTORE?LLMSTORE.version:'')}</span><span>tapes ${RM.matches?'paused (reduced motion)':'scrolling'}</span>`;
+    S.first=false;
+  }
+  let pend=null;
+  function ping(k){if(root.hidden)return;S.events++;S.last=k;S.lastAt=new Date();if(k==='receipt'||k==='init')verify();if(k==='gpu')S.gpu=true;
+    clearTimeout(pend);pend=setTimeout(()=>{render();const d=$('#hlDot');if(d&&!RM.matches){d.classList.remove('ping');void d.offsetWidth;d.classList.add('ping')}},40)}
+  // event sources (all real state; no random loop)
+  if(CH)CH.on(()=>ping('receipt'));
+  addEventListener('ae-voice',e=>{const d=e.detail||{};if(d.type!=='level'&&d.type!=='progress')ping('voice')});
+  if(W){W.addEventListener('asimov-decision',e=>{S.decision=(e.detail||{}).decision||null;S.plan=false;ping('plan')});
+    new MutationObserver(()=>ping('walker')).observe(W,{attributes:true,attributeFilter:['speaking']})}
+  addEventListener('resize',()=>ping('viewport'));
+  RM.addEventListener?.('change',()=>render());
+  function tick(){if(document.hidden||root.hidden)return;clock();const p=pose();if(p!==S.pose){S.pose=p;if(!S.first)ping('walker')}}
+  function on(){root.hidden=false;localStorage.setItem('llmstore.ticker','on');clearInterval(S.timer);S.timer=setInterval(tick,1000);S.first=true;render();verify()}
+  function off(){root.hidden=true;localStorage.setItem('llmstore.ticker','off');clearInterval(S.timer);S.timer=null}
+  const api={ping,on,off,render,hidden:()=>root.hidden,setPlan:v=>{S.plan=!!v;ping('plan')},
+    snapshot:()=>{const o={};root.querySelectorAll('#hlA .hl-run:first-child [data-k],#hlB .hl-run:first-child [data-k]').forEach(e=>o[e.dataset.k]=e.textContent);
+      const g=id=>{const e=$(id),m=e.querySelector('small');return m?e.firstChild.textContent+' · '+m.textContent:e.textContent};o.X=g('#hlX');o.Y=g('#hlY');o.Z=g('#hlZ');o['æ']=g('#hlAE');o.events=S.events;o.not_wired=NW.join(',');o.design='Yael Méndez · æ://HOMOLESH_4D_TICKER';return o}};
+  if(localStorage.getItem('llmstore.ticker')==='off')off();else{S.pose=pose();on()}
+  return api;
+})();
 // ---------- boot ----------
-applyLang();renderReceipts();detectGPU();loadLlms();loadCatalog();
+applyLang();renderReceipts();detectGPU().then(()=>hl('gpu'));loadLlms();loadCatalog();hl('init');
 const hq=new URLSearchParams(location.search).get('cmd');if(hq)run(hq);
 const hp=new URLSearchParams(location.search).get('plan');if(hp)setTimeout(()=>playPlan(hp),600);
 </script>

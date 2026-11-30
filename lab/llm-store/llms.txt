@@ -31,6 +31,7 @@ Status: lab (noindex). No checkout, no keys, no cloud inference, no invented num
 - voice [on|off|F2|M2|lite|onnx|read on|read off|fallback web|text]   tiny-voca voice; `voice on` downloads it once (a tap or typed command is the consent); `read on` reads WebLLM / Ollama replies aloud (first 2,000 characters)
 - say <text>    speak one line (EN: tiny-voca · ES: the browser's voice, labelled)
 - lang en|es
+- ticker [on|off]   show/hide the æ://HOMOLESH_4D_TICKER; plain `ticker` prints every value it shows
 
 ## Receipts (ae.receipt/0.1, shared engine)
 Every model run, plan approval and guide step appends {schema:"ae.receipt/0.1", chain:"llm-store", i, kind (model.run | plan.decision | walk.step | tts.speak), time, origin, authority:"HUMAN://ROOT", prev, data, sha256}. sha256 = SHA-256 of canonical JSON (sorted keys, no spaces, UTF-8; = Python json.dumps(sort_keys=True, ensure_ascii=False, separators=(",",":"))) of every field but sha256; prev = previous sha256, genesis "GENESIS". model.run data: runtime, model, prompt_sha256, output_sha256, prompt_tokens, completion_tokens, tok_s, engine_tok_s, ttft_s, ua. Prompts are kept as hashes, never text. Stored only in the visitor's localStorage; export = {schema:"ae.receipts/0.1", chain, exported_at, head, receipts}. Same module and schema as the L://ASIMOV hub, so an export from either page verifies the same way.
@@ -52,6 +53,15 @@ Every model run, plan approval and guide step appends {schema:"ae.receipt/0.1", 
 - Hermes plan: [examples/llm-store-tour.plan.json](https://lutheraninstitute.github.io/aeee-lab/lab/llm-store/examples/llm-store-tour.plan.json) (ae.walk/0.1, dom digest of the live page). Run with `tour plan`, ?plan=examples/llm-store-tour.plan.json (same origin only) or window.LLMSTORE.playPlan(); a human press-and-hold (≥ 900 ms) approves, Esc refuses; the decision lands in the receipt chain.
 - Hub: [L://ASIMOV](https://lutheraninstitute.github.io/aeee-lab/lab/asimov/hub/) · [hub llms.txt](https://lutheraninstitute.github.io/aeee-lab/lab/asimov/hub/llms.txt) · [hub ae.json](https://lutheraninstitute.github.io/aeee-lab/lab/asimov/hub/ae.json). The store is what the agent can run; the hub is the agent with a body.
 - Credit: Modelo: Asimov 1 © Menlo Research · CERN-OHL-S-2.0 · github.com/menloresearch/asimov-1 (sprites renderizados del modelo sin modificar)
+
+## Ticker (æ://HOMOLESH_4D_TICKER · design by Yael Méndez)
+Yael's HUD (two counter-scrolling tapes, homobar, X·Y·Z·æ grid, status line, motto "the authority axis is not transferable · receipts on every action · robot is mirror · human is root"), wired to real page state. Nothing random, nothing invented; updates on events (receipt chain, ae-voice, walker, runtimes, catalog, resize) plus a 1 s session clock. Tapes pause on hover and stop under prefers-reduced-motion. Read it with window.LLMSTORE.ticker.state().
+- HUMAN://ROOT and Z · authority: first 8 hex of the llm-store chain head (GENESIS when empty)
+- RECEIPT: last receipt kind + index · count · AUTH·LEDGER: chain length (▲ / ▼ only when it really grew or was cleared) · WITNESS://VERIFY: live result of the chain verify
+- ROBOT·BODY: <asimov-walker> idle | walking | guiding | speaking · VOICE: AE_VOICE off | loading | on/speaking · F2|M2 · engine
+- LOCAL·MODEL: WebLLM model (with load %) or Ollama tag, else none · OLLAMA·NODE: last /api/tags result (not checked | reachable · n model(s) | unreachable) · WEBGPU: adapter ready / unavailable · CATALOG: count · LIVE|SNAPSHOT · timestamp
+- X · time: session clock · Y · space: measured viewport (9:h portrait, 16:h landscape, with px) · æ · signal: AWAIT HOLD while a Hermes plan waits for the human hold, else the last plan decision or NO PLAN
+- Not wired (no source on this page, shown as such): LED·MASK, DAO·BRAIN, CODEX://BUILD, OPENCLAW://OPERATE, æQ://QUEUE, KÆNBÆN://REVIEW. neuromitosis:// HUMAN+ROBOT is a label, not a reading. The original seed / fps / frames / drift values were dropped.
 
 ## Authority
 Agents may: read, run local inference in a visitor's browser when that visitor asks, propose changes in lab/.

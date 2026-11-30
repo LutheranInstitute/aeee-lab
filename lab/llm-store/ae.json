@@ -32,7 +32,8 @@
     "receipts.sha256",
     "guide.asimov-walker",
     "plan.ae.walk/0.1",
-    "voice.tiny-voca"
+    "voice.tiny-voca",
+    "ticker.homolesh"
   ],
   "commands": [
     "help",
@@ -48,9 +49,10 @@
     "hf",
     "voice [on|off|F2|M2|lite|onnx|read on|read off|fallback web|text]",
     "say <text>",
-    "lang en|es"
+    "lang en|es",
+    "ticker [on|off]"
   ],
-  "js_api": "window.LLMSTORE.run(line) · .ask(text) · .tour() · .playPlan(url|plan) · .catalog() · .receipts() · .verify() · .exportReceipts() · .voice (= window.AE_VOICE: enable, speak, stop, setVoice, status)",
+  "js_api": "window.LLMSTORE.run(line) · .ask(text) · .tour() · .playPlan(url|plan) · .catalog() · .receipts() · .verify() · .exportReceipts() · .ticker.state() / .on() / .off() · .voice (= window.AE_VOICE: enable, speak, stop, setVoice, status)",
   "data": {
     "live": "https://openrouter.ai/api/v1/models",
     "snapshot": "https://lutheraninstitute.github.io/aeee-lab/lab/llm-store/models.snapshot.json",
@@ -110,7 +112,8 @@
     "chassis": "https://myaelmendez.github.io/llm-store.html",
     "rebuilt": "2026-11-27",
     "v2": "2026-11-27 · shared ae-receipts engine + Asimov guide",
-    "v3": "2026-11-28 · tiny voice: tiny-voca on-device TTS (ae-voice.js), tts.speak receipts"
+    "v3": "2026-11-28 · tiny voice: tiny-voca on-device TTS (ae-voice.js), tts.speak receipts",
+    "v4": "2026-11-30 · æ://HOMOLESH_4D_TICKER (design: Yael Méndez) wired to real page state"
   },
   "network_index": "https://lutheraninstitute.github.io/aeee-lab/lab/ae.json",
   "guide": {
@@ -164,5 +167,37 @@
     "loads": "only after the visitor taps enable voice (or types voice on); SHA-256 checked; Cache API",
     "receipt_kind": "tts.speak",
     "credit": "Voice: tiny-voca by n4ze3m (Apache-2.0) · dizione · packaged by MYaelMendez/tiny-voca"
+  },
+  "ticker": {
+    "name": "æ://HOMOLESH_4D_TICKER",
+    "design": "Yael Méndez (#OSW), 2026-11-30",
+    "command": "ticker [on|off]",
+    "api": "window.LLMSTORE.ticker.state()",
+    "wired": {
+      "HUMAN://ROOT": "llm-store chain head (8 hex)",
+      "RECEIPT": "last kind #i · count",
+      "AUTH·LEDGER": "chain length",
+      "WITNESS://VERIFY": "live chain verify",
+      "ROBOT·BODY": "asimov-walker idle|walking|guiding|speaking",
+      "VOICE": "AE_VOICE state · voice · engine",
+      "LOCAL·MODEL": "WebLLM model or Ollama tag",
+      "OLLAMA·NODE": "last /api/tags result",
+      "WEBGPU": "adapter state",
+      "CATALOG": "count · LIVE|SNAPSHOT · timestamp",
+      "X": "session clock",
+      "Y": "measured viewport",
+      "Z": "chain head",
+      "æ": "plan awaiting human hold / last decision"
+    },
+    "not_wired": [
+      "LED·MASK",
+      "DAO·BRAIN",
+      "CODEX://BUILD",
+      "OPENCLAW://OPERATE",
+      "æQ://QUEUE",
+      "KÆNBÆN://REVIEW"
+    ],
+    "updates": "events (receipts, ae-voice, walker, runtimes, catalog, resize) + 1 s session clock; no random values",
+    "motion": "tapes pause on hover; stopped under prefers-reduced-motion"
   }
 }

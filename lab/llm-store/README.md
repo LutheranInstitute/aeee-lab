@@ -28,7 +28,7 @@ The old chassis looked right but showed invented tickers, stale leaderboards and
 
 ## Commands
 
-`help` · `ls models [free|open|long|cheap]` · `search <q>` · `run <model>` · `ask <text>` · `local` · `node [url]` · `receipts [verify|export|clear]` · `tour [plan|stop]` · `agents` · `hf` · `voice [on|off|F2|M2|lite|read on|off]` · `say <text>` · `lang en|es` · `clear`
+`help` · `ls models [free|open|long|cheap]` · `search <q>` · `run <model>` · `ask <text>` · `local` · `node [url]` · `receipts [verify|export|clear]` · `tour [plan|stop]` · `agents` · `hf` · `voice [on|off|F2|M2|lite|read on|off]` · `say <text>` · `lang en|es` · `ticker [on|off]` · `clear`
 
 You can also pass a command in the URL (`?cmd=ls%20models%20free`) or call `window.LLMSTORE.run("…")`. Add `?lang=es` for Spanish.
 
@@ -53,4 +53,8 @@ curl -s https://openrouter.ai/api/v1/models > or.json
 
 Evidence ≠ Authority: supervision informs, the human decides. · Make something agents want.
 
-Related: [L://ASIMOV hub](../asimov/hub/) · [shared receipts](../shared/) 
+Related: [L://ASIMOV hub](../asimov/hub/) · [shared receipts](../shared/)
+
+## Ticker
+
+**æ://HOMOLESH_4D_TICKER**, design by Yael Méndez: two counter-scrolling tapes, the homobar, the X · time / Y · space / Z · authority / æ · signal grid, a status line and the motto. Every value is real page state: the receipt chain head (HUMAN://ROOT), last receipt and ledger length, live chain verify, the walker's pose, the voice, the local model, the Ollama node and the catalog source. Items with no source on this page (LED·MASK, DAO·BRAIN, CODEX://BUILD, OPENCLAW://OPERATE, æQ://QUEUE, KÆNBÆN://REVIEW) say *not wired*. `ticker off` hides it; reduced motion stops the tapes.
