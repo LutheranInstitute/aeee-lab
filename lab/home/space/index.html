@@ -80,10 +80,10 @@ asimov-face{--af-size:min(30vw,17dvh);flex:none}
 <script>
 "use strict";
 const $ = s => document.querySelector(s), f = $("#f"), APP = $("#app");
-const SRC = "https://myaelmendez.github.io/ae-atlas.json", BASE = "https://myaelmendez.github.io", DRAFT = "ae.space.draft";
+const SRC = "https://myaelmendez.github.io/ae-atlas.json", SRC_I = new URL("institute-atlas.json", location.href).href, BASE = "https://myaelmendez.github.io", DRAFT = "ae.space.draft";
 const AUTH_COL = [[0,0.95,1],[0.24,0.86,0.52],[1,0.69,0.13],[1,0.3,0.43]];
 const T = {
- es:{hi:"Este es tu estado en cuatro dimensiones. Toca una superficie para editarla, o dime: abre, ve a, edita.", load:"leyendo ae-atlas.json…", err:"no pude leer ae-atlas.json",
+ es:{hi:"Tu estado y el del Instituto: un solo cuerpo en cuatro dimensiones. Toca una superficie para editarla, o dime: abre, ve a, edita.", load:"leyendo ae-atlas.json…", err:"no pude leer ae-atlas.json",
    st:(n,d,w)=>`${n} superficies · ${d ? d + " cambios en borrador" : "en vivo"} · æ ${w}°`, auth:["público","publicado","operador","custodia"],
    ask:a=>`¿Abro ${a}? Mantén para aprobar.`, hold:a=>`mantén para abrir · ${a}`, open:a=>`Abriendo ${a}.`, cancel:"Cancelado. No abrí nada.",
    go:a=>`Aquí está ${a}.`, edit:a=>`Editando ${a}. Tus cambios quedan en borrador, con recibo.`, none:"No encuentro esa superficie. Prueba con su nombre: tinyffmpeg, vault, hermes…",
@@ -94,7 +94,7 @@ const T = {
    rst:"¿Volver al atlas en vivo? Mantén para borrar el borrador.", rsthold:"mantén para borrar el borrador", rstok:"Borrador borrado. Atlas en vivo.",
    foot:"LAB · solo pantalla · el agente propone, tú mantienes para decidir · Asimov 1 © Menlo Research · CERN-OHL-S-2.0 · voz tiny-voca-latam (GPL-3.0)",
    nogl:"Tu navegador no tiene WebGL2.", mic:"dictado del sistema · puede pasar por el servidor de tu teléfono", axes:"x categoría · y ítem · z profundidad · æ autoridad"},
- en:{hi:"This is your estate in four dimensions. Tap a surface to edit it, or tell me: open, go to, edit.", load:"reading ae-atlas.json…", err:"couldn't read ae-atlas.json",
+ en:{hi:"Your estate and the Institute's: one body in four dimensions. Tap a surface to edit it, or tell me: open, go to, edit.", load:"reading ae-atlas.json…", err:"couldn't read ae-atlas.json",
    st:(n,d,w)=>`${n} surfaces · ${d ? d + " draft changes" : "live"} · æ ${w}°`, auth:["public","published","operator","custody"],
    ask:a=>`Open ${a}? Hold to approve.`, hold:a=>`hold to open · ${a}`, open:a=>`Opening ${a}.`, cancel:"Cancelled. Nothing opened.",
    go:a=>`Here's ${a}.`, edit:a=>`Editing ${a}. Your changes stay in draft, with a receipt.`, none:"I can't find that surface. Try its name: tinyffmpeg, vault, hermes…",
@@ -105,7 +105,7 @@ const T = {
    rst:"Back to the live atlas? Hold to erase the draft.", rsthold:"hold to erase the draft", rstok:"Draft erased. Live atlas.",
    foot:"LAB · screen only · the agent proposes, you hold to decide · Asimov 1 © Menlo Research · CERN-OHL-S-2.0 · voice tiny-voca-latam (GPL-3.0)",
    nogl:"Your browser has no WebGL2.", mic:"system dictation · may go through your phone's server", axes:"x category · y item · z depth · æ authority"},
- pt:{hi:"Este é o seu estado em quatro dimensões. Toque numa superfície para editá-la, ou diga: abre, vai para, edita.", load:"lendo ae-atlas.json…", err:"não consegui ler ae-atlas.json",
+ pt:{hi:"O seu estado e o do Instituto: um só corpo em quatro dimensões. Toque numa superfície para editá-la, ou diga: abre, vai para, edita.", load:"lendo ae-atlas.json…", err:"não consegui ler ae-atlas.json",
    st:(n,d,w)=>`${n} superfícies · ${d ? d + " mudanças em rascunho" : "ao vivo"} · æ ${w}°`, auth:["público","publicado","operador","custódia"],
    ask:a=>`Abro ${a}? Segure para aprovar.`, hold:a=>`segure para abrir · ${a}`, open:a=>`Abrindo ${a}.`, cancel:"Cancelado. Não abri nada.",
    go:a=>`Aqui está ${a}.`, edit:a=>`Editando ${a}. Suas mudanças ficam em rascunho, com recibo.`, none:"Não encontro essa superfície. Tente pelo nome: tinyffmpeg, vault, hermes…",
@@ -123,20 +123,27 @@ const chain = window.AE_RECEIPTS ? AE_RECEIPTS.open("ae-space") : null, ES = win
 const RM = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 /* ---------- data: live atlas + local draft ---------- */
-let LIVE = null, A = [], META = {}, sel = -1, hot = -1;
+let LIVE = null, LIVE_Y = null, LIVE_I = null, A = [], META = {}, sel = -1, hot = -1;
 const clone = o => JSON.parse(JSON.stringify(o));
 function diffCount(){ if (!LIVE) return 0; const L = new Map(LIVE.addresses.map(x => [x.id, JSON.stringify(x)])), D = new Map(A.map(x => [x.id, JSON.stringify(x)])); let n = 0;
   for (const [k, v] of D) if (L.get(k) !== v) n++; for (const k of L.keys()) if (!D.has(k)) n++; return n; }
 function saveDraft(){ try { if (diffCount()) localStorage.setItem(DRAFT, JSON.stringify(A)); else localStorage.removeItem(DRAFT); } catch(_){} }
 async function load(){
   $("#cap").textContent = T[lang].load;
-  try { const r = await fetch(SRC, {cache:"no-store"}); LIVE = await r.json(); }
-  catch(e){ $("#cap").textContent = T[lang].err; f.setState("error"); return; }
-  META = {name:LIVE.name, version:LIVE.version, categories:LIVE.categories || [], authority_axis:LIVE.authority_axis || {}};
+  const get = u => fetch(u, {cache:"no-store"}).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); });
+  const [ry, ri] = await Promise.allSettled([get(SRC), get(SRC_I)]);
+  if (ry.status !== "fulfilled") { $("#cap").textContent = T[lang].err; f.setState("error"); return; }
+  /* one body: Yæl's estate + the Institute's, same 4-space, each address remembers its estate */
+  LIVE_Y = ry.value; LIVE_I = ri.status === "fulfilled" ? ri.value : null;
+  const tag = (L, e) => (L ? L.addresses : []).map(x => ({...x, estate:e}));
+  LIVE = {...LIVE_Y, addresses:[...tag(LIVE_Y, "yael"), ...tag(LIVE_I, "institute")]};
+  META = {name:LIVE_Y.name, version:LIVE_Y.version, categories:[...new Set([...(LIVE_Y.categories || []), ...((LIVE_I && LIVE_I.categories) || [])])], authority_axis:LIVE_Y.authority_axis || {}};
   let d = null; try { d = JSON.parse(localStorage.getItem(DRAFT) || "null"); } catch(_){}
+  if (Array.isArray(d)) { d.forEach(x => { if (!x.estate) x.estate = /^inst-/.test(x.id) ? "institute" : "yael"; });
+    if (!d.some(x => x.estate === "institute")) d.push(...LIVE.addresses.filter(x => x.estate === "institute")); }
   A = Array.isArray(d) ? d : clone(LIVE.addresses);
-  if (chain) chain.add("space.load", {src:SRC, version:LIVE.version, count:LIVE.addresses.length, draft:Array.isArray(d)});
-  cats(); status(); say(T[lang].hi, "idle");
+  if (chain) chain.add("space.load", {src:SRC, src_institute:SRC_I, version:LIVE_Y.version, institute_version:LIVE_I && LIVE_I.version, count:LIVE.addresses.length, draft:Array.isArray(d)});
+  dist = Math.max(dist, 27 * xMax() / 17); cats(); status(); say(T[lang].hi, "idle");
 }
 
 /* ---------- WebGL2 ---------- */
@@ -175,8 +182,9 @@ if (gl) {
 /* 4D → 3D: x=category, y=item, z=depth, æ=authority. The slider rotates the z–æ plane: z' = z·cosθ + æ·sinθ. */
 let wDeg = 0, wTarget = null;
 const K = 1.0;
+const xMax = () => Math.max(17, ...A.map(n => +n.x || 0));
 function pos(n){ const th = wDeg * Math.PI / 180, zz = (+n.z || 0) * 2.2, aa = (+n.a || 0) * 2.2;
-  return [((+n.x || 0) - 8.5) * K, (+n.y || 0) * K * 0.9 - 4, zz * Math.cos(th) + aa * Math.sin(th)]; }
+  return [((+n.x || 0) - xMax() / 2) * K, (+n.y || 0) * K * 0.9 - 4, zz * Math.cos(th) + aa * Math.sin(th)]; }
 /* camera */
 let yaw = -0.35, pitch = 0.2, dist = 27, target = [0, 1.5, 1.5], flyTo = null, auto = !RM;
 const mul = (a, b) => { const o = new Array(16); for (let i = 0; i < 4; i++) for (let j = 0; j < 4; j++) { let s = 0; for (let k = 0; k < 4; k++) s += a[k * 4 + j] * b[i * 4 + k]; o[i * 4 + j] = s; } return o; };
@@ -198,8 +206,10 @@ function build(){
   const L = (a, b, c) => ln.push(...a, ...c, ...b, ...c);
   const day = document.documentElement.dataset.theme === "day";
   const grid = day ? [0,0,0,.12] : [0,.95,1,.09], spine = day ? [0,.3,.35,.35] : [0,.95,1,.28];
-  for (let x = 0; x <= 17; x++) L(pos({x, y:-0.6, z:0, a:0}), pos({x, y:-0.6, z:0, a:3}), grid);           // floor across æ
-  for (let a = 0; a <= 3; a++) L(pos({x:0, y:-0.6, z:0, a}), pos({x:17, y:-0.6, z:0, a}), a ? grid : spine);
+  const XM = xMax();
+  for (let x = 0; x <= XM; x++) L(pos({x, y:-0.6, z:0, a:0}), pos({x, y:-0.6, z:0, a:3}), grid);           // floor across æ
+  for (let a = 0; a <= 3; a++) L(pos({x:0, y:-0.6, z:0, a}), pos({x:XM, y:-0.6, z:0, a}), a ? grid : spine);
+  if (XM > 17) { const seam = day ? [.6,.42,0,.55] : [1,.81,.35,.5]; L(pos({x:17, y:-0.6, z:0, a:0}), pos({x:17, y:-0.6, z:0, a:3}), seam); L(pos({x:17, y:-0.6, z:0, a:0}), pos({x:17, y:3, z:0, a:0}), seam); } // where the two estates join
   const cols = new Map();
   A.forEach((n, i) => { const k = n.x + ":" + n.z + ":" + n.a; const c = cols.get(k) || {n, top:0}; c.top = Math.max(c.top, +n.y || 0); cols.set(k, c);
     const col = AUTH_COL[Math.max(0, Math.min(3, +n.a || 0))];
@@ -238,7 +248,10 @@ function labels(){
     const t = (o.n.name || o.n.id) + (big ? `  x${o.n.x}:y${o.n.y}:z${o.n.z}:æ${o.n.a}` : "");
     lx.fillStyle = day ? "rgba(0,0,0," + (big ? .95 : .6) + ")" : "rgba(220,250,255," + (big ? 1 : .62) + ")"; const tw = lx.measureText(t).width, right = o.p[0] + 12 + tw > W - 6;
     lx.fillText(t, right ? o.p[0] - 12 - tw : o.p[0] + 12, o.p[1]); }
-  const ax = [["x", {x:17.5, y:-0.6, z:0, a:0}], ["y", {x:0, y:11.5, z:0, a:0}], ["æ", {x:0, y:-0.6, z:0, a:3.4}], ["z", {x:0, y:-0.6, z:1.6, a:0}]];
+  const XM = xMax();
+  if (XM > 17) { lx.font = "600 10px ui-monospace,Menlo,monospace"; lx.fillStyle = day ? "rgba(0,0,0,.55)" : "rgba(255,207,90,.7)";
+    for (const [t, x] of [["æ:// Yæl", 8], ["L:// Instituto", (18 + XM) / 2]]) { const p = project(pos({x, y:-1.6, z:0, a:0})); if (p) lx.fillText(t, p[0] - lx.measureText(t).width / 2, p[1]); } }
+  const ax = [["x", {x:XM + 0.5, y:-0.6, z:0, a:0}], ["y", {x:0, y:11.5, z:0, a:0}], ["æ", {x:0, y:-0.6, z:0, a:3.4}], ["z", {x:0, y:-0.6, z:1.6, a:0}]];
   lx.font = "600 11px ui-monospace,Menlo,monospace"; lx.fillStyle = day ? "#9a6a00" : "#ffcf5a";
   for (const [k, n] of ax) { const p = project(pos(n)); if (p) lx.fillText(k, p[0], p[1]); }
 }
@@ -274,13 +287,18 @@ $("#e_save").onclick = async () => { if (sel < 0) return; const n = A[sel], befo
   flyTo = pos(n); status(); say(T[lang].saved(n.name, r ? r.i : "–", r ? r.sha256.slice(0, 8) : ""), "approved"); closeSheet(); };
 $("#e_del").onclick = async () => { if (sel < 0) return; const n = A.splice(sel, 1)[0]; sel = -1; saveDraft();
   if (chain) await chain.add("space.remove", {id:n.id, was:n, by:"HUMAN://ROOT"}); status(); say(T[lang].del(n.name || n.id), "idle"); closeSheet(); };
-$("#add").onclick = async () => { const id = "new-" + Date.now().toString(36), n = {id, name:id, url:"/", cat:META.categories[0] || "demo", x:0, y:0, z:0, a:0, desc:"", access:"read"};
+$("#add").onclick = async () => { const id = "new-" + Date.now().toString(36), n = {estate:"yael", id, name:id, url:"/", cat:META.categories[0] || "demo", x:0, y:0, z:0, a:0, desc:"", access:"read"};
   A.push(n); saveDraft(); if (chain) await chain.add("space.add", {id, by:"HUMAN://ROOT"}); select(A.length - 1); openSheet(A.length - 1); status(); say(T[lang].added, "idle"); };
-$("#exp").onclick = async () => { const out = {...clone(LIVE || {}), addresses:A, count:A.length,
-    version: LIVE ? LIVE.version.replace(/(\d+)$/, m => String(+m + 1)) + "-draft" : "draft",
-    "x-ae-space": {exported_at:new Date().toISOString(), from:SRC, from_version:LIVE && LIVE.version, changes:diffCount(), receipts_head: chain ? chain.head() : null, publish:"human commits this file"}};
-  const b = new Blob([JSON.stringify(out, null, 2)], {type:"application/json"}), a = Object.assign(document.createElement("a"), {href:URL.createObjectURL(b), download:"ae-atlas.json"});
-  document.body.append(a); a.click(); a.remove(); if (chain) chain.add("space.export", {changes:diffCount(), count:A.length}); say(T[lang].exp, "idle"); };
+$("#exp").onclick = async () => { const head = chain ? chain.head() : null, strip = x => { const o = clone(x); delete o.estate; return o; };
+  /* one body, two files: each estate is published by its own human commit */
+  const files = [["yael", LIVE_Y, SRC, "ae-atlas.json"], ["institute", LIVE_I, SRC_I, "institute-atlas.json"]];
+  for (const [e, L, src, fn] of files) { if (!L) continue; const mine = A.filter(x => x.estate === e);
+    const was = new Map(L.addresses.map(x => [x.id, JSON.stringify(x)])), ch = mine.filter(x => was.get(x.id) !== JSON.stringify(strip(x))).length + [...was.keys()].filter(k => !mine.some(x => x.id === k)).length;
+    if (!ch && e === "institute") continue;
+    const out = {...clone(L), addresses:mine.map(strip), count:mine.length, version:L.version.replace(/(\d+)$/, m => String(+m + 1)) + "-draft",
+      "x-ae-space": {exported_at:new Date().toISOString(), from:src, from_version:L.version, changes:ch, receipts_head:head, publish:"human commits this file"}};
+    const b = new Blob([JSON.stringify(out, null, 2)], {type:"application/json"}), a = Object.assign(document.createElement("a"), {href:URL.createObjectURL(b), download:fn});
+    document.body.append(a); a.click(); a.remove(); } if (chain) chain.add("space.export", {changes:diffCount(), count:A.length}); say(T[lang].exp, "idle"); };
 $("#rst").onclick = () => propose({kind:"reset"});
 
 /* ---------- agent: intents, hold to decide ---------- */
@@ -353,7 +371,7 @@ function render(){ const t = T[lang]; document.documentElement.lang = lang; f.se
 $("#lang").onclick = () => { lang = {es:"en", en:"pt", pt:"es"}[lang]; render(); };
 $("#theme").onclick = () => { const d = document.documentElement; d.dataset.theme = d.dataset.theme === "day" ? "" : "day"; try { localStorage.pc_term_theme = d.dataset.theme || "night"; } catch(_){} };
 try { if (localStorage.pc_term_theme === "day") document.documentElement.dataset.theme = "day"; } catch(_){}
-function describe(){ return {type:"ae.space/0.1", authority:"HUMAN://ROOT", src:SRC, live_version:LIVE && LIVE.version, count:A.length, draft_changes:diffCount(),
+function describe(){ return {type:"ae.space/0.1", authority:"HUMAN://ROOT", src:SRC, src_institute:SRC_I, live_version:LIVE_Y && LIVE_Y.version, institute_version:LIVE_I && LIVE_I.version, estates:{yael:A.filter(x => x.estate === "yael").length, institute:A.filter(x => x.estate === "institute").length}, body:"one", count:A.length, draft_changes:diffCount(),
   w_deg:Math.round(wDeg), axes:{x:"category ordinal", y:"item ordinal", z:"depth", "æ":META.authority_axis}, selected: sel >= 0 ? A[sel] : null, pending: pending && {kind:pending.kind, id:pending.n && pending.n.id},
   face: f.describe ? f.describe() : null, receipts: chain ? {chain:"ae-space", n:chain.length, head:chain.head()} : null,
   rules:["screen only","edits are a local draft; publishing is a human commit","opening and resetting need a 1 s human hold"]}; }
