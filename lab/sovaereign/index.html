@@ -1,0 +1,467 @@
+<!doctype html>
+<html lang="es" data-theme="dark" data-lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>soværeign</title>
+    <meta name="robots" content="noindex" />
+    <!-- fonts vendored (Geist, Geist Mono, Fraunces · SIL OFL 1.1, see fonts/OFL-*.txt): no CDN -->
+    <link rel="stylesheet" href="fonts.css" />
+    <style>picture.hero__pic{display:contents}</style>
+    <link rel="stylesheet" href="hark.css" />
+    <link rel="stylesheet" href="hark-hero.css" />
+    <style>
+      /* Always-night palette (requested departure). */
+      :root {
+        color-scheme: dark;
+        --fill-primary-on: #03060b;
+        --fill-tertiary: #0b1422;
+        --hero-surface: #03060b;
+        --x-gold: #f2c46d;
+        --x-cyan: #55e7ff;
+        --x-teal: #2fd3b5;
+        --x-green: #4ade80;
+        --x-amber: #ffad33;
+        --x-red: #ff5a5f;
+        --x-ink-on: #03060b;
+        --x-serif: "Fraunces", Georgia, "Times New Roman", serif;
+        --x-mono: "Geist Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+      }
+      .theme-btn { display: none !important; }
+      :root[data-lang="es"] body [lang="en"],
+      :root[data-lang="en"] body [lang="es"] { display: none !important; }
+      h1, h2, h3 { font-family: var(--x-serif); font-weight: 400; }
+      .hero__eyebrow, .head__eyebrow { font-family: var(--x-mono); letter-spacing: 0.04em; }
+
+      .x-top {
+        position: sticky; top: 0; z-index: 50;
+        display: flex; align-items: center; justify-content: space-between; gap: 12px;
+        padding: 6px var(--gutter);
+        background: rgb(3 6 11 / 0.72);
+        -webkit-backdrop-filter: var(--hark-blur); backdrop-filter: var(--hark-blur);
+        border-bottom: 1px solid var(--stroke-secondary);
+      }
+      .x-brand { font: var(--type-heading); font-family: var(--x-serif); color: var(--x-gold); text-decoration: none; display: inline-flex; align-items: center; min-height: var(--tap); }
+      .x-seg { display: inline-flex; padding: 2px; border: 1px solid var(--stroke-primary); border-radius: var(--r-pill); }
+      .x-seg button {
+        min-width: var(--tap); min-height: var(--tap); padding: 0 14px;
+        border: 0; border-radius: var(--r-pill); background: transparent;
+        color: var(--text-secondary); font: var(--type-label); font-family: var(--x-mono); cursor: pointer;
+      }
+      .x-seg button[aria-pressed="true"] { background: var(--x-gold); color: var(--x-ink-on); }
+
+      .x-controls { display: grid; gap: 18px; }
+      .x-controls--row { grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); column-gap: 24px; }
+      .x-field { display: grid; gap: 2px; }
+      .x-field__row { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
+      .x-field label, .x-field__label { font: var(--type-label); }
+      .x-field output { font: var(--type-heading); font-family: var(--x-mono); font-variant-numeric: tabular-nums; }
+      .x-field small { color: var(--text-secondary); }
+      .x-field input[type="range"] { width: 100%; height: var(--tap); margin: 0; accent-color: var(--x-gold); cursor: pointer; }
+      .x-field[data-p="R"] input { accent-color: var(--x-cyan); }
+      .x-field[data-p="D"] input { accent-color: var(--x-teal); }
+      .x-field[data-p="S"] output { color: var(--x-gold); }
+      .x-field[data-p="R"] output { color: var(--x-cyan); }
+      .x-field[data-p="D"] output { color: var(--x-teal); }
+      .x-seg--k button[aria-pressed="true"] { background: var(--x-green); }
+
+      .x-meter { display: grid; gap: 20px; padding: 20px; border-radius: var(--r-l); background: var(--fill-tertiary); border: 1px solid var(--stroke-secondary); }
+      .x-overall { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+      .x-overall__fig { font: var(--type-display); font-family: var(--x-serif); font-size: clamp(48px, 12vw, 72px); line-height: 1; font-variant-numeric: tabular-nums; color: var(--x-amber); }
+      .x-overall__fig.is-full { color: var(--x-green); }
+      .x-overall__label { font: var(--type-small); color: var(--text-secondary); font-family: var(--x-mono); }
+      .x-pillars { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+      .x-pillar { display: grid; gap: 6px; text-align: center; }
+      .x-pillar__track {
+        position: relative; height: 180px; border-radius: var(--r-m); overflow: hidden;
+        background: var(--fill-primary-on); border: 1px solid var(--stroke-primary);
+      }
+      .x-pillar__fill {
+        position: absolute; left: 0; right: 0; bottom: 0; height: 0;
+        background: var(--c); box-shadow: 0 0 24px var(--c);
+        transition: height var(--dur-draw, 400ms) var(--ease-out), background var(--dur-quick) ease;
+      }
+      .x-pillar__goal { position: absolute; left: 0; right: 0; top: 0; border-top: 1px dashed var(--stroke-primary); }
+      .x-pillar.is-weak .x-pillar__track { border-color: var(--x-amber); box-shadow: 0 0 0 2px var(--x-amber); }
+      .x-pillar.is-weak .x-pillar__fill { background: var(--x-amber); box-shadow: 0 0 24px var(--x-amber); }
+      .x-pillar__letter { font: var(--type-title); font-family: var(--x-serif); line-height: 1; color: var(--c); }
+      .x-pillar.is-weak .x-pillar__letter { color: var(--x-amber); }
+      .x-pillar__val { font: var(--type-label); font-family: var(--x-mono); font-variant-numeric: tabular-nums; }
+      .x-pillar__name { font: var(--type-caption); color: var(--text-secondary); }
+      .x-verdict { display: grid; gap: 4px; padding-top: 4px; border-top: 1px solid var(--stroke-secondary); }
+      .x-verdict__line { font: var(--type-body-strong); font-size: var(--size-prose); padding-top: 12px; }
+      .x-verdict__tip { font: var(--type-body); color: var(--text-secondary); }
+      .x-verdict.is-weak .x-verdict__line { color: var(--x-amber); }
+      .x-verdict.is-free .x-verdict__line { color: var(--x-green); }
+
+      .x-badge {
+        display: inline-flex; align-items: center; gap: 8px; min-height: var(--tap); padding: 0 18px;
+        border-radius: var(--r-pill); border: 1px solid currentColor;
+        font: var(--type-label); font-family: var(--x-mono); letter-spacing: 0.04em;
+      }
+      .x-badge::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: currentColor; box-shadow: 0 0 10px currentColor; }
+      .x-badge[data-state="tool"] { color: var(--x-green); }
+      .x-badge[data-state="thin"] { color: var(--x-amber); }
+      .x-badge[data-state="trap"] { color: var(--x-red); }
+      .x-result { display: grid; gap: 12px; padding: 20px; border-radius: var(--r-l); background: var(--fill-tertiary); border: 1px solid var(--stroke-secondary); }
+      .x-result__why { font: var(--type-body); color: var(--text-secondary); }
+
+      .x-emoji { font-size: 40px; line-height: 1; }
+      .x-mono { font-family: var(--x-mono); }
+      .x-logo-block { display: grid; justify-items: center; gap: 10px; text-align: center; width: 100%; }
+      .x-logo { width: min(240px, 70%); height: auto; }
+      .x-logo-block p { font: var(--type-caption); font-family: var(--x-mono); letter-spacing: 0.06em; color: var(--text-secondary); }
+    </style>
+  </head>
+  <body>
+<div id="ae-lab" style="position:relative;z-index:2147483647;display:flex;gap:14px;justify-content:center;flex-wrap:wrap;font:700 10px/1 ui-monospace,monospace;letter-spacing:.16em;padding:5px 8px;background:#B4FF2E;color:#050516"><span>LAB · soværeign</span><a style="color:#050516" href="../humanos/">humanos</a><a style="color:#050516" href="../">lab/</a><a style="color:#050516" href="../ae.json">ae.json</a></div>
+    <div class="page" id="top">
+      <div class="x-top">
+        <a class="x-brand" href="#top">soværeign</a>
+        <div class="x-seg" role="group" aria-label="Idioma / Language">
+          <button type="button" data-lang-btn="es" aria-pressed="true">ES</button>
+          <button type="button" data-lang-btn="en" aria-pressed="false">EN</button>
+        </div>
+      </div>
+      <main class="main">
+        <section class="hero">
+          <picture class="hero__pic"><source type="image/webp" srcset="sov-hero.webp" /><img class="hero__img" src="sov-hero.jpg" width="1376" height="768" decoding="async" alt="Cuatro pilares de vidrio encadenados, uno más corto en ámbar; una llave æ en lo alto / Four chained glass pillars, one shorter in amber; an æ key on top" /></picture>
+          <div class="hero__copy">
+            <p class="hero__eyebrow">&gt;_ æææ:// · <span lang="es">SOBERANÍA FINANCIERA</span><span lang="en">FINANCIAL SOVEREIGNTY</span></p>
+            <h1>soværeign</h1>
+            <p class="hero__sub"><span lang="es">Que ninguna decisión ajena pueda apagar tu vida.</span><span lang="en">No one else's decision can switch your life off.</span></p>
+            <p class="hero__meta"><span lang="es">Matemática ilustrativa, no es consejo de inversión.</span><span lang="en">Illustrative math, not investment advice.</span></p>
+          </div>
+          <aside class="callout" aria-label="Siguiente paso / Next step">
+            <p class="callout__head"><span lang="es">Siguiente paso</span><span lang="en">Next step</span></p>
+            <p class="callout__lead">
+              <span lang="es"><strong>Cuatro números miden tu soberanía.</strong> Vales lo que el más débil. Mueve los controles y encuentra tu eslabón débil.</span>
+              <span lang="en"><strong>Four numbers measure your sovereignty.</strong> You are only as sovereign as the weakest. Move the sliders and find your weakest link.</span>
+            </p>
+            <a class="btn" href="#medidor"><span lang="es">Ir al medidor</span><span lang="en">Go to the meter</span></a>
+          </aside>
+        </section>
+
+        <section class="section" id="axiomas">
+          <div class="head">
+            <p class="head__eyebrow">01 · <span lang="es">CUATRO AXIOMAS</span><span lang="en">FOUR AXIOMS</span></p>
+            <h2><span lang="es">Cuatro reglas que no cambian.</span><span lang="en">Four rules that do not change.</span></h2>
+          </div>
+          <div class="cards">
+            <div>
+              <h3><span lang="es">Identidad</span><span lang="en">Identity</span></h3>
+              <p><span lang="es">Cada mes: lo que entra − lo que sale = el cambio en tus reservas.</span><span lang="en">Every month: money in − money out = change in your reserves.</span></p>
+            </div>
+            <div>
+              <h3><span lang="es">Dos fuentes</span><span lang="en">Two sources</span></h3>
+              <p><span lang="es">Tu tiempo (trabajo) o tus activos. El trabajo se detiene cuando tú te detienes.</span><span lang="en">Your time (work) or your assets. Work stops when you stop.</span></p>
+            </div>
+            <div>
+              <h3><span lang="es">Dependencia</span><span lang="en">Dependence</span></h3>
+              <p><span lang="es">Si alguien (jefe, banco, plataforma) puede cortar tu ingreso, tiene autoridad sobre ti.</span><span lang="en">If one party (boss, bank, platform) can cut your income, they hold authority over you.</span></p>
+            </div>
+            <div>
+              <h3><span lang="es">Eslabón débil</span><span lang="en">Weakest link</span></h3>
+              <p><span lang="es">Un sistema es tan soberano como su punto más frágil.</span><span lang="en">A system is only as sovereign as its most fragile point.</span></p>
+            </div>
+          </div>
+        </section>
+
+        <section class="section" id="medidor">
+          <div class="head">
+            <p class="head__eyebrow">02 · <span lang="es">EL MEDIDOR</span><span lang="en">THE SOVEREIGNTY METER</span></p>
+            <h2><span lang="es">Tu soberanía es tu pilar más bajo, no el promedio.</span><span lang="en">Your sovereignty is your lowest pillar, not the average.</span></h2>
+            <p class="head__sub"><span lang="es">Cada pilar se llena de 0 a su meta.</span><span lang="en">Each pillar fills from 0 to its goal.</span></p>
+          </div>
+          <div class="links" role="group" aria-label="Ejemplos / Presets">
+            <button type="button" class="btn" data-preset="example"><span lang="es">Ejemplo</span><span lang="en">Example</span></button>
+            <button type="button" class="btn" data-preset="free"><span lang="es">Libre</span><span lang="en">Free</span></button>
+            <button type="button" class="btn" data-preset="keys"><span lang="es">Llaves ajenas</span><span lang="en">Someone else's keys</span></button>
+          </div>
+          <div class="pair">
+            <div class="x-controls">
+              <div class="x-field">
+                <div class="x-field__row"><label for="m-exp"><span lang="es">Gastos al mes</span><span lang="en">Monthly expenses</span></label><output id="o-exp" for="m-exp"></output></div>
+                <input type="range" id="m-exp" min="500" max="20000" step="100" value="3000" />
+              </div>
+              <div class="x-field" data-p="S">
+                <div class="x-field__row"><label for="m-ast"><span lang="es">Flujo de activos al mes</span><span lang="en">Monthly cash flow from assets</span></label><output id="o-ast" for="m-ast"></output></div>
+                <input type="range" id="m-ast" min="0" max="20000" step="100" value="1800" />
+              </div>
+              <div class="x-field" data-p="R">
+                <div class="x-field__row"><label for="m-res"><span lang="es">Reservas</span><span lang="en">Reserves</span></label><output id="o-res" for="m-res"></output></div>
+                <input type="range" id="m-res" min="0" max="200000" step="1000" value="12000" />
+              </div>
+              <div class="x-field" data-p="D">
+                <div class="x-field__row"><label for="m-d"><span lang="es">Mayor fuente de ingreso</span><span lang="en">Largest single income source</span></label><output id="o-d" for="m-d"></output></div>
+                <small><span lang="es">% de tu ingreso total</span><span lang="en">% of total income</span></small>
+                <input type="range" id="m-d" min="10" max="100" step="1" value="80" />
+              </div>
+              <div class="x-field">
+                <p class="x-field__label" id="k-label"><span lang="es">¿Quién tiene tus llaves y registros?</span><span lang="en">Who holds your keys and records?</span></p>
+                <div class="x-seg x-seg--k" role="group" aria-labelledby="k-label">
+                  <button type="button" data-k="me" aria-pressed="true"><span lang="es">Yo</span><span lang="en">Me</span></button>
+                  <button type="button" data-k="other" aria-pressed="false"><span lang="es">Otro</span><span lang="en">Someone else</span></button>
+                </div>
+              </div>
+            </div>
+            <div class="x-meter" aria-live="polite">
+              <div class="x-overall">
+                <span class="x-overall__label"><span lang="es">SOBERANÍA = MÍN(S, R, D, K)</span><span lang="en">SOVEREIGNTY = MIN(S, R, D, K)</span></span>
+                <span class="x-overall__fig" id="overall">60%</span>
+              </div>
+              <div class="x-pillars" id="pillars"></div>
+              <div class="x-verdict" id="verdict">
+                <p class="x-verdict__line" id="verdict-line"></p>
+                <p class="x-verdict__tip" id="verdict-tip"></p>
+              </div>
+            </div>
+          </div>
+          <p class="fineprint">
+            <span lang="es">S = flujo de activos ÷ gastos (meta ≥ 1). R = reservas ÷ gastos, en meses (meta ≥ 6). D = mayor fuente (meta ≤ 50%, puntaje = mín(1, 0.5 ÷ D)). K = sí o no. Metas ilustrativas.</span>
+            <span lang="en">S = asset cash flow ÷ expenses (goal ≥ 1). R = reserves ÷ expenses, in months (goal ≥ 6). D = largest-source share (goal ≤ 50%, score = min(1, 0.5 ÷ D)). K = yes or no. Illustrative goals.</span>
+          </p>
+        </section>
+
+        <section class="section" id="deuda">
+          <div class="head">
+            <p class="head__eyebrow">03 · <span lang="es">LA DEUDA DESDE AQUÍ</span><span lang="en">DEBT, FROM HERE</span></p>
+            <h2><span lang="es">La deuda es flujo futuro que tomas hoy.</span><span lang="en">Debt is future cash flow you take today.</span></h2>
+          </div>
+          <div class="prose">
+            <p><span lang="es">Suma soberanía solo si el activo la paga solo (rendimiento &gt; interés), con colchón (DSCR ≥ 1.25, ilustrativo), y el riesgo cae donde puedes sobrevivirlo (tasa fija, sin recurso). Si no, le entrega tu K al banco.</span><span lang="en">It adds sovereignty only if the asset pays it on its own (yield &gt; interest), with a cushion (DSCR ≥ 1.25, illustrative), and the risk falls where you can survive it (fixed rate, non-recourse). Otherwise it hands your K to the bank.</span></p>
+          </div>
+          <div class="x-controls x-controls--row">
+            <div class="x-field" data-p="R">
+              <div class="x-field__row"><label for="d-r"><span lang="es">Tasa de interés</span><span lang="en">Interest rate</span></label><output id="o-r" for="d-r"></output></div>
+              <input type="range" id="d-r" min="2" max="20" step="0.5" value="5" />
+            </div>
+            <div class="x-field" data-p="S">
+              <div class="x-field__row"><label for="d-y"><span lang="es">Rendimiento en efectivo</span><span lang="en">Cash yield</span></label><output id="o-y" for="d-y"></output></div>
+              <input type="range" id="d-y" min="2" max="12" step="0.5" value="7" />
+            </div>
+            <div class="x-field" data-p="D">
+              <div class="x-field__row"><label for="d-l"><span lang="es">Apalancamiento</span><span lang="en">Leverage</span></label><output id="o-l" for="d-l"></output></div>
+              <input type="range" id="d-l" min="0" max="95" step="1" value="75" />
+            </div>
+          </div>
+          <div class="x-result" aria-live="polite">
+            <p><span class="x-badge" id="badge" data-state="tool"></span></p>
+            <p class="x-result__why" id="badge-why"></p>
+            <section class="stats">
+              <div class="stat"><span class="stat__fig" id="d-cf"></span><span class="stat__label"><span lang="es">Flujo al año</span><span lang="en">Yearly cash flow</span></span></div>
+              <div class="stat"><span class="stat__fig" id="d-coc"></span><span class="stat__label"><span lang="es">Retorno sobre tu efectivo</span><span lang="en">Cash-on-cash</span></span></div>
+              <div class="stat"><span class="stat__fig" id="d-dscr"></span><span class="stat__label">DSCR</span></div>
+            </section>
+          </div>
+          <p class="fineprint">
+            <span lang="es">Propiedad ilustrativa de $1,000,000. Flujo = y × 1,000,000 − r × (L × 1,000,000). Retorno = (y − r·L) ÷ (1 − L). DSCR = y ÷ (r·L).</span>
+            <span lang="en">Illustrative $1,000,000 property. Cash flow = y × 1,000,000 − r × (L × 1,000,000). Cash-on-cash = (y − r·L) ÷ (1 − L). DSCR = y ÷ (r·L).</span>
+          </p>
+        </section>
+
+        <section class="section" id="tiempo">
+          <div class="head">
+            <p class="head__eyebrow">04 · <span lang="es">EL TIEMPO</span><span lang="en">TIME</span></p>
+            <h2><span lang="es">El efectivo guardado pierde contra la inflación.</span><span lang="en">Cash reserves lose to inflation.</span></h2>
+            <p class="head__sub"><span lang="es">A largo plazo, la soberanía necesita rendimiento real positivo: rendimiento − inflación.</span><span lang="en">Long-run sovereignty needs a positive real yield: yield − inflation.</span></p>
+          </div>
+          <div class="x-controls x-controls--row">
+            <div class="x-field" data-p="S">
+              <div class="x-field__row"><label for="t-y"><span lang="es">Rendimiento</span><span lang="en">Yield</span></label><output id="o-ty" for="t-y"></output></div>
+              <input type="range" id="t-y" min="0" max="12" step="0.5" value="4" />
+            </div>
+            <div class="x-field" data-p="R">
+              <div class="x-field__row"><label for="t-i"><span lang="es">Inflación</span><span lang="en">Inflation</span></label><output id="o-ti" for="t-i"></output></div>
+              <input type="range" id="t-i" min="0" max="15" step="0.5" value="3" />
+            </div>
+          </div>
+          <section class="stats" aria-live="polite">
+            <div class="stat"><span class="stat__fig" id="t-real"></span><span class="stat__label"><span lang="es">Rendimiento real</span><span lang="en">Real yield</span></span></div>
+            <div class="stat"><span class="stat__fig" id="t-inv"></span><span class="stat__label"><span lang="es">$10,000 invertidos, poder de compra en 10 años</span><span lang="en">$10,000 invested, buying power in 10 years</span></span></div>
+            <div class="stat"><span class="stat__fig" id="t-cash"></span><span class="stat__label"><span lang="es">$10,000 en efectivo, poder de compra en 10 años</span><span lang="en">$10,000 in cash, buying power in 10 years</span></span></div>
+          </section>
+        </section>
+
+        <section class="section" id="llave">
+          <div class="head">
+            <p class="head__eyebrow">05 · <span lang="es">LA LLAVE ES TUYA</span><span lang="en">THE KEY IS YOURS</span></p>
+            <h2><span lang="es">K es HUMAN://ROOT aplicado al dinero.</span><span lang="en">K is HUMAN://ROOT applied to money.</span></h2>
+          </div>
+          <div class="pair">
+            <div class="prose">
+              <p><span lang="es">La autoridad solo nace de tu propio gesto, en tu propio dispositivo.</span><span lang="en">Authority is minted only by your own gesture on your own device.</span></p>
+              <p><span lang="es">Los agentes pueden llevar contexto, pero nunca tus llaves.</span><span lang="en">Agents can carry context but never your keys.</span></p>
+            </div>
+            <aside class="callout" aria-label="HUMAN://ROOT">
+              <p class="callout__head x-mono">HUMAN://ROOT</p>
+              <p class="callout__lead"><span lang="es"><strong>El contexto puede viajar.</strong> La autoridad se queda contigo.</span><span lang="en"><strong>Context can travel.</strong> Authority stays with you.</span></p>
+            </aside>
+          </div>
+        </section>
+
+        <section class="section" id="pequenos">
+          <div class="head">
+            <p class="head__eyebrow">06 · <span lang="es">PARA LOS PEQUEÑOS</span><span lang="en">FOR LITTLE ONES</span></p>
+            <h2><span lang="es">Tres cosas para recordar.</span><span lang="en">Three things to remember.</span></h2>
+          </div>
+          <div class="cards">
+            <div><p class="x-emoji" aria-hidden="true">🟢</p><h3><span lang="es">Que entre más de lo que sale.</span><span lang="en">More in than out.</span></h3></div>
+            <div><p class="x-emoji" aria-hidden="true">🫙</p><h3><span lang="es">Guarda para los días malos.</span><span lang="en">Save for rainy days.</span></h3></div>
+            <div><p class="x-emoji" aria-hidden="true">🔑</p><h3><span lang="es">Las llaves son tuyas.</span><span lang="en">The keys are yours.</span></h3></div>
+          </div>
+        </section>
+      </main>
+      <footer class="foot">
+        <div class="x-logo-block">
+          <img class="x-logo" src="ae-neon-logo.png" alt="æ" />
+          <p>CONTEXT CAN TRAVEL · AUTHORITY STAYS WITH YOU</p>
+          <p>HUMAN://ROOT · æ makes us original</p>
+          <p><span lang="es">Matemática ilustrativa, no es consejo de inversión.</span><span lang="en">Illustrative math, not investment advice.</span></p>
+        </div>
+      </footer>
+    </div>
+    <script src="hark.js"></script>
+    <script>
+      (function () {
+        var root = document.documentElement;
+        root.setAttribute("data-theme", "dark");
+        var lang = "es";
+        function T(es, en) { return lang === "es" ? es : en; }
+        function $(id) { return document.getElementById(id); }
+        function money(n) { return "$" + Math.round(Math.abs(n)).toLocaleString("en-US"); }
+        function signed(n, s) { return (n > 0 ? "+" : n < 0 ? "−" : "") + s; }
+
+        /* Meter */
+        var st = { exp: 3000, ast: 1800, res: 12000, d: 80, k: true };
+        var presets = {
+          example: { exp: 3000, ast: 1800, res: 12000, d: 80, k: true },
+          free: { exp: 3000, ast: 3600, res: 24000, d: 40, k: true },
+          keys: { exp: 3000, ast: 1800, res: 12000, d: 80, k: false }
+        };
+        var P = [
+          { id: "S", c: "var(--x-gold)", es: "Activos", en: "Assets", tipEs: "construye activos que te paguen", tipEn: "build assets that pay you" },
+          { id: "R", c: "var(--x-cyan)", es: "Reservas", en: "Reserves", tipEs: "ahorra meses de colchón", tipEn: "save months of cushion" },
+          { id: "D", c: "var(--x-teal)", es: "Dependencia", en: "Dependence", tipEs: "suma una segunda fuente de ingreso", tipEn: "add a second source of income" },
+          { id: "K", c: "var(--x-green)", es: "Llaves", en: "Keys", tipEs: "ten tus propias llaves y registros", tipEn: "hold your own keys and records" }
+        ];
+        var pillarsEl = $("pillars");
+        P.forEach(function (p) {
+          var d = document.createElement("div");
+          d.className = "x-pillar";
+          d.style.setProperty("--c", p.c);
+          d.innerHTML = '<div class="x-pillar__track"><div class="x-pillar__fill"></div><div class="x-pillar__goal"></div></div>' +
+            '<span class="x-pillar__letter">' + p.id + '</span><span class="x-pillar__val"></span><span class="x-pillar__name"></span>';
+          pillarsEl.appendChild(d);
+          p.el = d;
+        });
+        var inputs = { exp: $("m-exp"), ast: $("m-ast"), res: $("m-res"), d: $("m-d") };
+        Object.keys(inputs).forEach(function (k) {
+          inputs[k].addEventListener("input", function () { st[k] = +this.value; renderMeter(); });
+        });
+        document.querySelectorAll("[data-k]").forEach(function (b) {
+          b.addEventListener("click", function () { st.k = b.getAttribute("data-k") === "me"; renderMeter(); });
+        });
+        document.querySelectorAll("[data-preset]").forEach(function (b) {
+          b.addEventListener("click", function () {
+            var p = presets[b.getAttribute("data-preset")];
+            for (var k in p) st[k] = p[k];
+            Object.keys(inputs).forEach(function (k) { inputs[k].value = st[k]; });
+            renderMeter();
+          });
+        });
+        function renderMeter() {
+          $("o-exp").textContent = money(st.exp);
+          $("o-ast").textContent = money(st.ast);
+          $("o-res").textContent = money(st.res);
+          $("o-d").textContent = st.d + "%";
+          document.querySelectorAll("[data-k]").forEach(function (b) {
+            b.setAttribute("aria-pressed", String((b.getAttribute("data-k") === "me") === st.k));
+          });
+          var S = st.ast / st.exp, R = st.res / st.exp, D = st.d / 100;
+          var scores = [Math.min(1, S), Math.min(1, R / 6), Math.min(1, 0.5 / D), st.k ? 1 : 0];
+          var vals = [S.toFixed(2) + "×", R.toFixed(1) + " " + T("meses", "mo"), st.d + "%", st.k ? T("Sí", "Yes") : "No"];
+          var min = Math.min.apply(null, scores), weak = scores.indexOf(min);
+          P.forEach(function (p, i) {
+            p.el.querySelector(".x-pillar__fill").style.height = (scores[i] * 100) + "%";
+            p.el.querySelector(".x-pillar__val").textContent = vals[i];
+            p.el.querySelector(".x-pillar__name").textContent = T(p.es, p.en) + " · " + Math.round(scores[i] * 100) + "%";
+            p.el.classList.toggle("is-weak", min < 1 && i === weak);
+          });
+          var fig = $("overall");
+          fig.textContent = Math.round(min * 100) + "%";
+          fig.classList.toggle("is-full", min >= 1);
+          var v = $("verdict");
+          v.classList.toggle("is-weak", min < 1);
+          v.classList.toggle("is-free", min >= 1);
+          if (!st.k) {
+            $("verdict-line").textContent = T("Sin tus llaves no es soberanía.", "Without your keys, it is not sovereignty.");
+            $("verdict-tip").textContent = T("Primer paso: ", "First step: ") + T(P[3].tipEs, P[3].tipEn) + ".";
+          } else if (min >= 1) {
+            $("verdict-line").textContent = T("Pasas los cuatro pilares.", "All four pillars pass.");
+            $("verdict-tip").textContent = T("Ninguna decisión ajena puede apagar tu vida en estas cuentas.", "On these numbers, no one else's decision can switch your life off.");
+          } else {
+            var w = P[weak];
+            $("verdict-line").textContent = T("Tu eslabón débil: ", "Your weakest link: ") + w.id + " · " + T(w.es, w.en) + " (" + Math.round(min * 100) + "%)";
+            $("verdict-tip").textContent = T("Primer paso: ", "First step: ") + T(w.tipEs, w.tipEn) + ".";
+          }
+        }
+
+        /* Debt */
+        var dr = $("d-r"), dy = $("d-y"), dl = $("d-l");
+        [dr, dy, dl].forEach(function (el) { el.addEventListener("input", renderDebt); });
+        function renderDebt() {
+          var r = +dr.value / 100, y = +dy.value / 100, L = +dl.value / 100, V = 1000000;
+          $("o-r").textContent = (+dr.value).toFixed(1) + "%";
+          $("o-y").textContent = (+dy.value).toFixed(1) + "%";
+          $("o-l").textContent = dl.value + "%";
+          var cf = y * V - r * (L * V);
+          var coc = (y - r * L) / (1 - L);
+          var dscr = L > 0 ? y / (r * L) : Infinity;
+          cf = Math.round(cf);
+          $("d-cf").textContent = signed(cf, money(cf));
+          var cocP = Math.round(coc * 1000) / 10;
+          $("d-coc").textContent = (cocP < 0 ? "−" : "") + Math.abs(cocP).toFixed(1) + "%";
+          $("d-dscr").textContent = isFinite(dscr) ? dscr.toFixed(2) : T("sin deuda", "no debt");
+          var state = cf < 0 ? "trap" : (cf > 0 && dscr >= 1.25 ? "tool" : "thin");
+          var b = $("badge");
+          b.setAttribute("data-state", state);
+          b.textContent = { tool: T("HERRAMIENTA", "TOOL"), thin: T("AL LÍMITE", "THIN"), trap: T("TRAMPA", "TRAP") }[state];
+          $("badge-why").textContent = {
+            tool: T("El activo paga la deuda solo, con colchón.", "The asset pays the debt on its own, with a cushion."),
+            thin: T("Paga, pero sin colchón: un mal año y decide el banco.", "It pays, but with no cushion: one bad year and the bank decides."),
+            trap: T("Tú pagas la diferencia cada año: tu K pasa al banco.", "You cover the gap every year: your K goes to the bank.")
+          }[state];
+        }
+
+        /* Time */
+        var ty = $("t-y"), ti = $("t-i");
+        [ty, ti].forEach(function (el) { el.addEventListener("input", renderTime); });
+        function renderTime() {
+          var y = +ty.value, i = +ti.value, real = y - i;
+          $("o-ty").textContent = y.toFixed(1) + "%";
+          $("o-ti").textContent = i.toFixed(1) + "%";
+          $("t-real").textContent = signed(real, Math.abs(real).toFixed(1) + "%");
+          $("t-real").style.color = real > 0 ? "var(--x-green)" : real < 0 ? "var(--x-red)" : "";
+          $("t-inv").textContent = money(10000 * Math.pow((1 + y / 100) / (1 + i / 100), 10));
+          $("t-cash").textContent = money(10000 / Math.pow(1 + i / 100, 10));
+        }
+
+        /* Language */
+        function setLang(l) {
+          lang = l;
+          root.setAttribute("data-lang", l);
+          root.lang = l;
+          document.querySelectorAll("[data-lang-btn]").forEach(function (b) {
+            b.setAttribute("aria-pressed", String(b.getAttribute("data-lang-btn") === l));
+          });
+          renderMeter(); renderDebt(); renderTime();
+        }
+        document.querySelectorAll("[data-lang-btn]").forEach(function (b) {
+          b.addEventListener("click", function () { setLang(b.getAttribute("data-lang-btn")); });
+        });
+        setLang("es");
+      })();
+    </script>
+  </body>
+</html>
