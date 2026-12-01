@@ -55,7 +55,7 @@ let adapterInfo="sin WebGPU";
  if(!navigator.gpu){$('gpu').innerHTML='<span class="warn">Este navegador no expone WebGPU.</span>';$('go').disabled=true;return}
  const a=await navigator.gpu.requestAdapter();
  if(!a){$('gpu').innerHTML='<span class="warn">No hay adaptador WebGPU.</span>';$('go').disabled=true;return}
- const i=a.info||{};adapterInfo=[i.vendor,i.architecture,i.device,i.description].filter(Boolean).join(' · ')||'adaptador WebGPU';
+ const i=a.info||{};adapterInfo=[...new Set([i.vendor,i.architecture,i.device,i.description].filter(Boolean))].join(' · ')||'adaptador WebGPU';
  $('gpu').textContent=adapterInfo;
 })();
 // deterministic inputs
