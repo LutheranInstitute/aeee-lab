@@ -72,7 +72,7 @@ function render(){
   if (!E) return;
   const c = E.counts || {};
   $("#peekt").textContent = t.peek(c.surfaces, E.generated);
-  $("#nums").replaceChildren(...[c.surfaces, E.atlas_count ?? c.atlas, c.vertical, c.films, fmt(c.bytes || 0), c.subdirs].map((v, i) => el("div", {}, [el("b", {textContent: v ?? "–"}), el("span", {textContent: t.n[i]})])));
+  $("#nums").replaceChildren(...[c.surfaces, c.atlas ?? E.atlas_count, c.vertical, c.films, fmt(c.bytes || 0), c.subdirs].map((v, i) => el("div", {}, [el("b", {textContent: v ?? "–"}), el("span", {textContent: t.n[i]})])));
   const at = E.surfaces.filter(x => x.atlas).sort((a, b) => String(a.coord).localeCompare(String(b.coord), undefined, {numeric:true}));
   $("#atlas").replaceChildren(...at.map(x => el("a", {href: BASE + x.url}, [el("i", {textContent: x.coord}), el("span", {textContent: x.title}), el("small", {textContent: " · " + x.last_commit})])));
   table();
