@@ -1,0 +1,97 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex"><meta name="theme-color" content="#07090c">
+<title>>_æ://#opensourceware · homebase v2 · LAB</title>
+<meta name="description" content="LAB prototype of the next myaelmendez.github.io: Asimov OS as the 9:16 front door, the estate read live from estate.json below. Not deployed to the homebase.">
+<style>
+:root{--bg:#07090c;--fg:#e8f6f8;--mute:#8aa3a8;--line:#1d2a30;--c:#00f3ff;--gold:#ffcf5a;--card:#0c1216}
+[data-theme=day]{--bg:#f4efe4;--fg:#111;--mute:#5d5a52;--line:#d8cfbd;--c:#007c86;--gold:#9a6a00;--card:#ece5d6}
+*{box-sizing:border-box}html{scroll-behavior:smooth}@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.45 ui-monospace,Menlo,monospace}
+a{color:var(--c)}button,input{font:inherit;color:var(--fg);background:transparent;border:1px solid var(--line);border-radius:12px;min-height:44px;min-width:44px;padding:0 12px}
+#door{height:calc(100dvh - 52px);display:flex;justify-content:center;background:#000}
+#door iframe{border:0;height:100%;width:100%;max-width:calc((100dvh - 52px) * 9 / 16);display:block;background:var(--bg)}
+#peek{height:52px;display:flex;align-items:center;justify-content:center;gap:10px;border-top:1px solid var(--line);border-bottom:1px solid var(--line);color:var(--mute);font-size:12px;width:100%;border-radius:0;background:var(--bg);cursor:pointer}
+#peek b{color:var(--c);font-weight:400}
+main{max-width:760px;margin:0 auto;padding:22px 14px 60px}
+h1{font-size:clamp(22px,7vw,36px);line-height:1.1;margin:8px 0 6px;letter-spacing:-.02em}h2{font-size:15px;margin:34px 0 8px;color:var(--c);font-weight:600;text-transform:uppercase;letter-spacing:.06em}
+.mute{color:var(--mute)}.rule{border-left:3px solid var(--gold);padding:6px 10px;margin:14px 0;font-size:13px}
+.nums{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:14px 0}.nums div{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 8px}
+.nums b{display:block;font-size:20px}.nums span{font-size:11px;color:var(--mute)}
+#atlas{display:grid;grid-template-columns:1fr;gap:6px}@media(min-width:620px){#atlas{grid-template-columns:1fr 1fr}}
+#atlas a{display:block;text-decoration:none;color:var(--fg);background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px;min-height:44px}
+#atlas a i{font-style:normal;color:var(--gold);font-size:11px;display:block}#atlas a small{color:var(--mute);font-size:11px}
+.row{display:flex;gap:6px;align-items:center;flex-wrap:wrap}#q{flex:1;min-width:0;font-size:16px}
+table{width:100%;border-collapse:collapse;font-size:11.5px;margin-top:8px}td,th{border-bottom:1px solid var(--line);padding:6px 4px;text-align:left;vertical-align:top}
+td:nth-child(2),td:nth-child(3){white-space:nowrap;color:var(--mute)}tr.gold td:first-child a{color:var(--gold)}
+td a{word-break:break-all}
+footer{max-width:760px;margin:0 auto;padding:0 14px 40px;font-size:11px;color:var(--mute)}
+</style></head><body>
+<section id="door"><iframe id="os" title="asimov os" allow="microphone; autoplay"
+ src="../face/asimov/os/?embed=1&estate=https%3A%2F%2Fmyaelmendez.github.io%2Festate.json"></iframe></section>
+<button id="peek" aria-label="estate"><b>↓</b><span id="peekt">the estate · leyendo estate.json…</span></button>
+<main id="estate">
+ <div class="mute" style="font-size:12px">LAB · prototype homebase v2 · not deployed to myaelmendez.github.io</div>
+ <h1>>_æ://#opensourceware</h1>
+ <p id="lead"></p>
+ <div class="rule" id="rule"></div>
+ <div class="nums" id="nums"></div>
+ <h2 id="h_atlas"></h2><p class="mute" id="p_atlas" style="font-size:12px"></p><div id="atlas"></div>
+ <h2 id="h_all"></h2>
+ <div class="row"><input id="q" type="search" autocomplete="off"><button id="lang">ES</button><button id="theme" aria-label="tema">☾</button></div>
+ <table><thead><tr><th id="th1"></th><th id="th2"></th><th id="th3"></th></tr></thead><tbody id="tb"></tbody></table>
+ <p><button id="more" hidden></button></p>
+ <h2 id="h_src"></h2>
+ <p><a id="src_e" href="https://myaelmendez.github.io/estate.json">estate.json</a> · <a href="https://myaelmendez.github.io/">myaelmendez.github.io</a> · <a href="https://github.com/MYaelMendez/MYaelMendez.github.io">repo</a> · <a href="../face/asimov/os/">asimov os</a></p>
+</main>
+<footer>HUMAN://ROOT · authority not transferable · the agent proposes, you hold to decide · Asimov 1 © Menlo Research · CERN-OHL-S-2.0 · voz tiny-voca-latam (GPL-3.0)</footer>
+<script>
+"use strict";
+const $ = s => document.querySelector(s), SRC = "https://myaelmendez.github.io/estate.json", BASE = "https://myaelmendez.github.io";
+const T = {
+ es:{peek:(n,g)=>`el estado · ${n} superficies · generado ${g}`, lead:"Una persona, muchos agentes, cada acción con recibo. Arriba, Asimov: escríbele o háblale y te abre cualquier superficie con tu toque.",
+     rule:"La regla: cada número de esta página se lee de estate.json, generado desde el repositorio. Nada se escribe a mano.",
+     n:["superficies","atlas","verticales 9:16","películas","bytes","carpetas"], h_atlas:"el atlas", p_atlas:"Una coordenada no es un juicio de calidad: es la promesa de que la superficie responde en esa dirección.",
+     h_all:"todo el estado", q:"filtra: asimov, tiny, privateclient…", th:["superficie","bytes","commit"], more:n=>`ver ${n} más`, h_src:"recibos y fuente", err:"no pude leer estate.json"},
+ en:{peek:(n,g)=>`the estate · ${n} surfaces · generated ${g}`, lead:"One person, many agents, every action receipted. Up top, Asimov: type or talk, and he opens any surface on your hold.",
+     rule:"The rule: every number on this page is read from estate.json, generated from the repository. Nothing is typed.",
+     n:["surfaces","atlas","9:16 verticals","films","bytes","subdirs"], h_atlas:"the atlas", p_atlas:"A coordinate is not a claim of quality. It is a promise that the surface is reachable at that address.",
+     h_all:"the whole estate", q:"filter: asimov, tiny, privateclient…", th:["surface","bytes","commit"], more:n=>`show ${n} more`, h_src:"receipts & source", err:"couldn't read estate.json"},
+ pt:{peek:(n,g)=>`o estado · ${n} superfícies · gerado ${g}`, lead:"Uma pessoa, muitos agentes, cada ação com recibo. Em cima, Asimov: escreva ou fale, e ele abre qualquer superfície com o seu toque.",
+     rule:"A regra: cada número desta página é lido do estate.json, gerado a partir do repositório. Nada é digitado.",
+     n:["superfícies","atlas","verticais 9:16","filmes","bytes","pastas"], h_atlas:"o atlas", p_atlas:"Uma coordenada não é um juízo de qualidade: é a promessa de que a superfície responde nesse endereço.",
+     h_all:"todo o estado", q:"filtrar: asimov, tiny, privateclient…", th:["superfície","bytes","commit"], more:n=>`ver mais ${n}`, h_src:"recibos e fonte", err:"não consegui ler estate.json"}
+};
+let lang = "es", E = null, shown = 60;
+const fmt = n => n >= 1e6 ? (n / 1e6).toFixed(1) + " MB" : n >= 1e3 ? Math.round(n / 1e3) + " KB" : n + " B";
+const el = (tag, props = {}, kids = []) => { const e = Object.assign(document.createElement(tag), props); e.append(...kids); return e; };
+function render(){
+  const t = T[lang]; document.documentElement.lang = lang; $("#lang").textContent = lang.toUpperCase();
+  $("#lead").textContent = t.lead; $("#rule").textContent = t.rule; $("#h_atlas").textContent = t.h_atlas; $("#p_atlas").textContent = t.p_atlas;
+  $("#h_all").textContent = t.h_all; $("#q").placeholder = t.q; [1,2,3].forEach(i => $("#th" + i).textContent = t.th[i - 1]); $("#h_src").textContent = t.h_src;
+  if (!E) return;
+  const c = E.counts || {};
+  $("#peekt").textContent = t.peek(c.surfaces, E.generated);
+  $("#nums").replaceChildren(...[c.surfaces, E.atlas_count ?? c.atlas, c.vertical, c.films, fmt(c.bytes || 0), c.subdirs].map((v, i) => el("div", {}, [el("b", {textContent: v ?? "–"}), el("span", {textContent: t.n[i]})])));
+  const at = E.surfaces.filter(x => x.atlas).sort((a, b) => String(a.coord).localeCompare(String(b.coord), undefined, {numeric:true}));
+  $("#atlas").replaceChildren(...at.map(x => el("a", {href: BASE + x.url}, [el("i", {textContent: x.coord}), el("span", {textContent: x.title}), el("small", {textContent: " · " + x.last_commit})])));
+  table();
+}
+function table(){
+  const t = T[lang], qq = $("#q").value.trim().toLowerCase();
+  const rows = E.surfaces.filter(x => !qq || (x.url + " " + x.title + " " + x.category).toLowerCase().includes(qq));
+  $("#tb").replaceChildren(...rows.slice(0, shown).map(x => { const tr = el("tr", {className: x.atlas ? "gold" : ""}, [
+    el("td", {}, [el("a", {href: BASE + x.url, textContent: x.url}), el("div", {className: "mute", textContent: x.title || ""})]),
+    el("td", {textContent: fmt(x.bytes)}), el("td", {textContent: x.last_commit || ""})]); return tr; }));
+  const left = rows.length - shown; $("#more").hidden = left <= 0; if (left > 0) $("#more").textContent = t.more(Math.min(left, 60));
+}
+$("#more").onclick = () => { shown += 60; table(); };
+$("#q").addEventListener("input", () => { shown = 60; table(); });
+$("#peek").onclick = () => $("#estate").scrollIntoView();
+$("#lang").onclick = () => { lang = {es:"en", en:"pt", pt:"es"}[lang]; render(); };
+$("#theme").onclick = () => { const d = document.documentElement; d.dataset.theme = d.dataset.theme === "day" ? "" : "day"; try { localStorage.pc_term_theme = d.dataset.theme || "night"; } catch(_){} };
+try { if (localStorage.pc_term_theme === "day") document.documentElement.dataset.theme = "day"; } catch(_){}
+addEventListener("message", e => { if (e.source === $("#os").contentWindow && e.data && e.data.type === "ae.os/scroll") $("#estate").scrollIntoView(); });
+render();
+fetch(SRC, {cache: "no-store"}).then(r => r.json()).then(j => { E = j; render(); }).catch(() => { $("#peekt").textContent = T[lang].err; });
+</script></body></html>
