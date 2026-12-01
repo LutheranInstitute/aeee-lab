@@ -48,6 +48,7 @@ asimov-face{--af-size:min(82vw,40dvh,46dvh)}
 #agentout{position:absolute;inset:44px 8px 8px 8px;background:var(--bg);border:1px solid var(--c);border-radius:12px;padding:10px;font-size:11px;white-space:pre-wrap;overflow:auto;display:none;z-index:6;margin:0}
 #agentout.on{display:block}
 footer{font-size:9.5px;color:var(--mute);text-align:center;padding-top:4px;line-height:1.4}footer a{color:inherit}
+.embed footer{display:none}.embed #os{width:100vw!important;border:0!important}
 @media (prefers-reduced-motion:reduce){#holdbtn i{transition:none}}
 </style></head><body>
 <div id="os" data-state="idle">
@@ -82,7 +83,7 @@ const APPS = [
  {id:"verify",  ico:"🧾", url:LAB+"shared/verify.html", n:{es:"verificar",en:"verify",pt:"verificar"}, d:{es:"verifica una cadena de recibos",en:"verify a receipt chain",pt:"verifique uma cadeia de recibos"}, re:/(verifica|verify|cadena|chain)/i}
 ];
 const T = {
- es:{ready:"listo", hold:"mantén para abrir", ask:a=>`¿Abro ${a}? Mantén el botón para aprobar.`, open:a=>`Abriendo ${a}.`, cancel:"Cancelado. No abrí nada.",
+ es:{estate:n=>`El estado tiene ${n} superficies, leídas en vivo de estate.json. Dime cuál abro.`, ready:"listo", hold:"mantén para abrir", ask:a=>`¿Abro ${a}? Mantén el botón para aprobar.`, open:a=>`Abriendo ${a}.`, cancel:"Cancelado. No abrí nada.",
      hi:"Hola. Soy Asimov. Escríbeme o háblame; yo propongo, tú decides.", what:"Soy una cara en pantalla: escucho, hablo y propongo. Nunca muevo un robot ni abro nada sin tu toque.",
      sleep:"Me duermo. Toca o escríbeme para despertar.", wake:"Aquí estoy.", sig:"Este es el recibo número dos, firmado con Ed25519 y ML-DSA-65. Verifícalo sin conexión.",
      help:"No lo sé todavía. Puedo abrir: nodo, Agent Connect, la guía, el cuerpo 3D, la voz o verificar recibos.", place:"escribe o di: abre nodo",
@@ -90,7 +91,7 @@ const T = {
      v_off:"voz apagada · texto", v_es:"voz æ-M1 · tiny-voca-latam", v_en:"voz tiny-voca M2", v_web:"voz del navegador",
      shT:"Voz", shEs:"Español: nuestra tiny-voca-latam. Asimov habla con æ-M1, voz de novo que no es de nadie. Se descarga al tocar (~22 MB) y corre en tu teléfono.",
      shEn:"Inglés: tiny-voca. Portugués: voz del navegador, con aviso.", esen:"activar voz en español · 22 MB", esload:"cargando y verificando…", esok:"lista", eserr:"no cargó · reintentar"},
- en:{ready:"ready", hold:"hold to open", ask:a=>`Open ${a}? Hold the button to approve.`, open:a=>`Opening ${a}.`, cancel:"Cancelled. Nothing opened.",
+ en:{estate:n=>`The estate has ${n} surfaces, read live from estate.json. Tell me which to open.`, ready:"ready", hold:"hold to open", ask:a=>`Open ${a}? Hold the button to approve.`, open:a=>`Opening ${a}.`, cancel:"Cancelled. Nothing opened.",
      hi:"Hi. I'm Asimov. Type or talk to me; I propose, you decide.", what:"I'm a face on a screen: I listen, speak and propose. I never move a robot or open anything without your hold.",
      sleep:"Going to sleep. Tap or type to wake me.", wake:"I'm here.", sig:"This is receipt number two, signed with Ed25519 and ML-DSA-65. Verify it offline.",
      help:"I don't know that yet. I can open: node, Agent Connect, the walker, the 3D body, the voice, or verify receipts.", place:"type or say: open node",
@@ -98,7 +99,7 @@ const T = {
      v_off:"voice off · text", v_es:"voice æ-M1 · tiny-voca-latam", v_en:"voice tiny-voca M2", v_web:"browser voice",
      shT:"Voice", shEs:"Spanish: our tiny-voca-latam. Asimov speaks with æ-M1, a de novo voice that belongs to no one. Downloads on tap (~22 MB), runs on your phone.",
      shEn:"English: tiny-voca. Portuguese: browser voice, labelled.", esen:"enable Spanish voice · 22 MB", esload:"loading and verifying…", esok:"ready", eserr:"didn't load · retry"},
- pt:{ready:"pronto", hold:"segure para abrir", ask:a=>`Abro ${a}? Segure o botão para aprovar.`, open:a=>`Abrindo ${a}.`, cancel:"Cancelado. Não abri nada.",
+ pt:{estate:n=>`O estado tem ${n} superfícies, lidas ao vivo do estate.json. Diga qual abro.`, ready:"pronto", hold:"segure para abrir", ask:a=>`Abro ${a}? Segure o botão para aprovar.`, open:a=>`Abrindo ${a}.`, cancel:"Cancelado. Não abri nada.",
      hi:"Olá. Sou Asimov. Escreva ou fale comigo; eu proponho, você decide.", what:"Sou um rosto na tela: escuto, falo e proponho. Nunca movo um robô nem abro nada sem o seu toque.",
      sleep:"Vou dormir. Toque ou escreva para me acordar.", wake:"Estou aqui.", sig:"Este é o recibo número dois, assinado com Ed25519 e ML-DSA-65. Verifique offline.",
      help:"Ainda não sei. Posso abrir: nó, Agent Connect, o guia, o corpo 3D, a voz ou verificar recibos.", place:"escreva ou diga: abre nó",
@@ -109,6 +110,8 @@ const T = {
 };
 const SPEECH_LANG = {es:"es-MX", en:"en-US", pt:"pt-BR"};
 let lang = "es", pendingApp = null;
+const q = new URLSearchParams(location.search), EMBED = q.has("embed") && window.top !== window;
+if (EMBED) document.documentElement.classList.add("embed");
 const chain = window.AE_RECEIPTS ? AE_RECEIPTS.open("asimov-os") : null;
 const ES = window.AE_VOICE_ES, V = window.AE_VOICE;
 
@@ -149,10 +152,31 @@ async function handle(raw){
   if (/(qu[eé] eres|what are you|o que (é|e) voc[eê])/.test(s)) return say(t.what, "idle");
   if (/(recibo|firma|receipt|signature|assinatura)/.test(s) && !/verific|verify/.test(s)) {
     f.setAttribute("receipt", "https://privateclient.ai/r/8234434ddb29"); return say(t.sig, "approved"); }
-  const app = APPS.find(a => a.re.test(s));
+  if (ESTATE && /(estate|estado|patrimonio|atlas|homebase|casa)/.test(s)) { if (EMBED) parent.postMessage({type:"ae.os/scroll", to:"estate"}, "*"); return say(t.estate(ESTATE.n), "idle"); }
+  const app = APPS.find(a => a.re.test(s)) || estateMatch(s);
   if (app) return propose(app);
   if (/^(hola|hi|hello|hey|olá|ola|buenas)\b/.test(s)) return say(t.hi, "idle");
   return say(t.help, "idle");
+}
+
+/* ---------- estate (read live from estate.json; nothing typed) ---------- */
+let ESTATE = null;
+const STOP = new Set("abre abrir open the una uno los las del para with from that this sovereign · • — | æ:// æ://".split(" "));
+const toks = x => String(x).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").split(/[^a-z0-9æ]+/).filter(w => w.length > 2 && !STOP.has(w));
+function estateMatch(s){
+  if (!ESTATE) return null; const q = toks(s); if (!q.length) return null; let best = null, bs = 0;
+  for (const x of ESTATE.atlas) { const sc = q.filter(w => x.t.includes(w)).length; if (sc > bs) { bs = sc; best = x; } }
+  if (!best || bs < 1) return null;
+  const title = best.title.split(/[|•—·]/)[0].trim().slice(0, 40) || best.url;
+  return {id:"estate:" + best.url, ico:"◈", url:ESTATE.base + best.url.replace(/^\//, ""), n:{es:title, en:title, pt:title},
+          d:{es:`${best.coord} · ${best.last_commit}`, en:`${best.coord} · ${best.last_commit}`, pt:`${best.coord} · ${best.last_commit}`}};
+}
+async function loadEstate(url){
+  try { const r = await fetch(url, {cache:"no-store"}); const j = await r.json(); const base = new URL("./", url).href;
+    const atlas = (j.surfaces || []).filter(x => x.atlas).map(x => ({...x, t: toks(x.title + " " + x.url).join(" ")}));
+    ESTATE = {base, n:(j.counts || {}).surfaces || (j.surfaces || []).length, generated:j.generated, atlas};
+    if (chain) chain.add("os.estate", {url, surfaces:ESTATE.n, atlas:atlas.length, generated:j.generated});
+  } catch(e){ ESTATE = null; }
 }
 
 /* ---------- hold to open (human stays root) ---------- */
@@ -180,7 +204,7 @@ async function approve(){
   holdT = 0; const app = pendingApp; pendingApp = null; $("#hold").classList.remove("on"); $("#holdbtn i").style.width = "0";
   const rc = chain ? await chain.add("os.open", {app:app.id, url:app.url, hold_ms:HOLD_MS, decided_by:"HUMAN://ROOT"}) : null;
   f.setState("approved"); $("#cap").textContent = T[lang].open(name(app)) + (rc ? ` · #${rc.i} ${rc.sha256.slice(0, 8)}` : "");
-  setTimeout(() => { location.href = app.url; }, 700);
+  setTimeout(() => { try { (EMBED ? window.top : window).location.href = app.url; } catch(_){ location.href = app.url; } }, 700);
 }
 $("#holdbtn").addEventListener("pointerdown", holdStart);
 ["pointerup","pointerleave","pointercancel"].forEach(ev => $("#holdbtn").addEventListener(ev, holdEnd));
@@ -258,7 +282,7 @@ if (V) V.subscribe(e => { if (e.type !== "level") status(); });
 $("#lang").onclick = () => { lang = {es:"en", en:"pt", pt:"es"}[lang]; cancelHold(true); render(); $("#cap").textContent = ""; };
 $("#theme").onclick = () => { const d = document.documentElement; d.dataset.theme = d.dataset.theme === "day" ? "" : "day"; try { localStorage.pc_term_theme = d.dataset.theme || "night"; } catch(_){} };
 try { if (localStorage.pc_term_theme === "day") document.documentElement.dataset.theme = "day"; } catch(_){}
-function describe(){ return {type:"ae.os/0.1", authority:"HUMAN://ROOT", lang, face: f.describe ? f.describe() : {state:f.state}, voice: voiceMode(),
+function describe(){ return {type:"ae.os/0.1", embed:EMBED, estate: ESTATE && {surfaces:ESTATE.n, atlas:ESTATE.atlas.length, generated:ESTATE.generated}, authority:"HUMAN://ROOT", lang, face: f.describe ? f.describe() : {state:f.state}, voice: voiceMode(),
   pending: pendingApp && pendingApp.id, apps: APPS.map(a => ({id:a.id, url:a.url, needs:"human hold " + HOLD_MS + " ms"})),
   receipts: chain ? {chain:"asimov-os", n:chain.length, head:chain.head()} : null, rules:["screen only","agents propose, humans hold to decide","no network for intents"]}; }
 $("#agent").onclick = e => { const on = e.currentTarget.getAttribute("aria-pressed") !== "true"; e.currentTarget.setAttribute("aria-pressed", on); $("#agentout").classList.toggle("on", on); };
@@ -267,9 +291,9 @@ f.addEventListener("asimov-face", status);
 f.addEventListener("click", () => { if (f.state === "sleep") say(T[lang].wake, "idle"); });
 window.ASIMOV_OS = Object.freeze({describe, say: s => say(String(s), "idle"), input: s => handle(s), propose: id => { const a = APPS.find(x => x.id === id); return a ? (propose(a), true) : false; }, APPS});
 
-const q = new URLSearchParams(location.search);
 if (q.get("lang") && T[q.get("lang")]) lang = q.get("lang");
 render(); drawLog();
+if (q.get("estate")) loadEstate(q.get("estate"));
 if (q.has("agent")) $("#agent").click();
 setTimeout(() => say(T[lang].hi, "idle"), 400);
 </script></body></html>
