@@ -16,7 +16,7 @@ input{flex:1;min-width:0;padding:0 12px;font-size:16px}
 .stage{display:flex;justify-content:center;position:sticky;top:0;z-index:2;background:var(--bg);padding:4px 0}asimov-face{--af-size:min(88vw,44dvh,520px)}
 .states{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.states button{font-size:12px;padding:0 6px}
 .row{display:flex;gap:6px;flex-wrap:wrap}.note{color:var(--mute);font-size:12px;margin:0}
-#voice{border:1px solid var(--line);border-radius:12px;padding:8px}
+#voice,#voicees{border:1px solid var(--line);border-radius:12px;padding:8px}#voicees{align-items:center}#esv button{font-size:12px;padding:0 8px}
 pre{white-space:pre-wrap;word-break:break-word;font-size:11.5px;border:1px solid var(--line);border-radius:12px;padding:10px;margin:0;display:none}
 pre.on{display:block}footer{color:var(--mute);font-size:11px;line-height:1.5}footer a{color:inherit}
 @media (min-width:760px) and (min-aspect-ratio:4/3){main{display:grid;grid-template-columns:1fr 1fr;align-items:start;max-width:1100px}header,footer{grid-column:1/-1}.stage{grid-row:span 5;position:static}asimov-face{--af-size:min(46vw,70dvh,520px)}}
@@ -26,17 +26,21 @@ pre.on{display:block}footer{color:var(--mute);font-size:11px;line-height:1.5}foo
 <div class="stage"><asimov-face id="f" lang="es"></asimov-face></div>
 <div class="states" id="states"></div>
 <div class="row"><input id="txt" value="Tú escribes. Yo reviso. Tú apruebas." aria-label="texto"><button id="say">▶ <span data-l="say">hablar</span></button></div>
+<div id="voicees" class="row"><button id="esen" type="button">🔊 <span id="esenl">activar voz</span></button><span class="row" id="esv" hidden></span></div>
+<p class="note" id="esnote"></p>
 <div id="voice"></div>
 <div class="row"><button id="sig">🧾 <span data-l="sig">recibo firmado #2</span></button></div>
 <p class="note" data-l="sign_note">Firmas Ed25519 + ML-DSA-65 del nodo privateclient.ai. La página las muestra; no las verifica. Verifícalas sin conexión con pc-sig-verify.py.</p>
 <pre id="agentout"></pre>
 <footer>El agente propone. El humano comprueba y decide. Solo pantalla: nunca mueve un robot.<br>
 Modelo: Asimov 1 © Menlo Research · CERN-OHL-S-2.0 · <a href="https://github.com/menloresearch/asimov-1">github.com/menloresearch/asimov-1</a> (renders del modelo sin modificar)<br>
-Voice: tiny-voca by n4ze3m (Apache-2.0) · dizione · packaged by MYaelMendez/tiny-voca</footer>
+Voz (español): <a href="https://github.com/LutheranInstitute/tiny-voca-latam">tiny-voca-latam</a> (GPL-3.0) · voces de novo æ-M1 (Asimov) / æ-F1 (humano), sintéticas, de nadie · base tiny-voca-es (marcosmaceo, Apache-2.0) · eSpeak NG 1.52.0 (GPL-3.0)<br>
+Voice (English): tiny-voca by n4ze3m (Apache-2.0) · dizione · packaged by MYaelMendez/tiny-voca · Asimov speaks M2</footer>
 </main>
 <script src="asimov-face.js"></script>
 <script src="../../shared/ae-receipts.js"></script>
 <script src="../../shared/ae-voice.js"></script>
+<script src="../../shared/ae-voice-es.js"></script>
 <script>
 const f = document.getElementById("f"), $ = s => document.querySelector(s);
 const T = {
@@ -55,6 +59,7 @@ function render(){
   for (const s of ASIMOV_FACE.states) { const b = document.createElement("button"); b.textContent = T[lang].st[s]; b.setAttribute("aria-pressed", f.state === s);
     b.onclick = () => { f.removeAttribute("label"); f.setState(s); render(); }; box.append(b); }
   if (window.AE_VOICE) AE_VOICE.setLang(lang);
+  try { esRender(); } catch(_){}
 }
 $("#lang").onclick = () => { lang = {es:"en", en:"pt", pt:"es"}[lang]; $("#txt").value = T[lang].text; render(); };
 $("#theme").onclick = () => { const d = document.documentElement; d.dataset.theme = d.dataset.theme === "day" ? "" : "day"; try { localStorage.pc_term_theme = d.dataset.theme || "night"; } catch(_){} };
@@ -62,7 +67,35 @@ try { if (localStorage.pc_term_theme === "day") document.documentElement.dataset
 $("#agent").onclick = e => { const on = e.currentTarget.getAttribute("aria-pressed") !== "true"; e.currentTarget.setAttribute("aria-pressed", on); $("#agentout").classList.toggle("on", on); };
 setInterval(() => { if ($("#agentout").classList.contains("on")) $("#agentout").textContent = JSON.stringify(f.describe(), null, 1); }, 400);
 f.addEventListener("asimov-face", render);
-if (window.AE_VOICE) { AE_VOICE.mount($("#voice"), {lang}); AE_VOICE.bindWalker(f); } else $("#voice").remove();
+if (window.AE_VOICE) { AE_VOICE.mount($("#voice"), {lang}); AE_VOICE.bindWalker(f); if (AE_VOICE.status().voice !== "M2") AE_VOICE.setVoice("M2"); } else $("#voice").remove();
+/* Spanish: our tiny-voca-latam, Asimov = æ-M1. English stays on tiny-voca (M2). Portuguese: browser voice, labelled. */
+const ES = window.AE_VOICE_ES, ESL = {
+ es:{en:"activar voz · tiny-voca-latam · "+(ES?ES.SIZE_MB:22)+" MB", load:"cargando y verificando…", ready:"voz lista · en tu dispositivo", err:"no cargó; queda la voz del navegador",
+     note:"Español con nuestra tiny-voca-latam: Asimov habla con æ-M1, voz de novo que no es de nadie. Base entrenada en Madrid con pronunciación latinoamericana (seseo, yeísmo). Descarga solo al tocar; cada línea deja un recibo."},
+ en:{en:"enable Spanish voice · tiny-voca-latam · "+(ES?ES.SIZE_MB:22)+" MB", load:"loading and verifying…", ready:"Spanish voice ready · on your device", err:"didn't load; browser voice stays",
+     note:"In Spanish Asimov speaks with our tiny-voca-latam de novo voice æ-M1. English uses tiny-voca M2."},
+ pt:{en:"ativar voz em espanhol · tiny-voca-latam · "+(ES?ES.SIZE_MB:22)+" MB", load:"carregando e verificando…", ready:"voz em espanhol pronta", err:"não carregou; fica a voz do navegador",
+     note:"Em português soa a voz do navegador (rotulado). Nossa tiny-voca-latam fala só espanhol."}};
+function esRender(){
+  if (!ES) { $("#voicees").remove(); $("#esnote").remove(); return; }
+  const st = ES.status(), t = ESL[lang], ready = st.state === "ready";
+  $("#esen").hidden = ready; $("#esen").disabled = st.state === "loading";
+  $("#esenl").textContent = st.state === "loading" ? t.load + (st.progress && st.progress.progress != null ? " " + Math.round(st.progress.progress * 100) + "%" : "") : st.state === "error" ? t.err : t.en;
+  const v = $("#esv"); v.hidden = !ready;
+  if (ready) { v.innerHTML = ""; const lab = document.createElement("small"); lab.textContent = t.ready; v.append(lab);
+    for (const k of ["æ-M1","æ-F1","M2","F2"]) { if (!(st.info.voices || []).includes(k)) continue;
+      const b = document.createElement("button"); b.type = "button"; b.textContent = k; b.title = ES.VOICES[k].role; b.setAttribute("aria-pressed", st.voice === k);
+      b.onclick = () => { ES.setVoice(k); esRender(); }; v.append(b); } }
+  $("#esnote").textContent = t.note;
+}
+if (ES) {
+  ES.subscribe(e => { if (e.type !== "level") esRender(); });
+  $("#esen").onclick = () => ES.enable().catch(() => {});
+  const base = f.speaker;   // AE_VOICE hook (English + labelled fallback)
+  f.speaker = (text, l) => (l || lang) === "es" && ES.isReady()
+    ? ES.speak(text, {source: "asimov-face", onLevel: (lv, r, end) => end ? f.speaking(false) : f.speaking(true, lv, r)})
+    : (typeof base === "function" ? base(text, l) : null);
+}
 $("#say").onclick = async () => {
   const text = $("#txt").value.trim(); if (!text) return;
   const r = await f.say(text, lang);
