@@ -1,0 +1,275 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex"><meta name="theme-color" content="#07090c">
+<title>asimov os · ae.os/0.1 · LAB</title>
+<meta name="description" content="A 9:16 robot shell around the canonical Asimov face: voice out, mic and keyboard in, hold-to-open launcher, receipts as the system log. LAB demo, screen only.">
+<style>
+:root{--bg:#07090c;--fg:#e8f6f8;--mute:#8aa3a8;--line:#1d2a30;--c:#00f3ff;--amb:#ffb020;--ok:#3ddc84;--bad:#ff4d4d;--card:#0c1216}
+[data-theme=day]{--bg:#f4efe4;--fg:#111;--mute:#5d5a52;--line:#d8cfbd;--c:#007c86;--card:#ece5d6}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:#000;color:var(--fg);font:15px/1.35 ui-monospace,Menlo,monospace;overscroll-behavior:none}
+body{display:flex;justify-content:center;align-items:center}
+#os{position:relative;width:100vw;height:100dvh;background:var(--bg);display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto auto auto auto;overflow:hidden;
+  padding:env(safe-area-inset-top) 12px calc(10px + env(safe-area-inset-bottom))}
+@media (min-aspect-ratio:10/16){#os{width:calc(100dvh * 9 / 16);border-left:1px solid var(--line);border-right:1px solid var(--line)}}
+button,input{font:inherit;color:var(--fg);background:transparent;border:1px solid var(--line);border-radius:12px;min-height:44px;min-width:44px}
+button{cursor:pointer;padding:0 10px}button[aria-pressed=true]{border-color:var(--c);box-shadow:inset 0 0 0 2px var(--c)}
+input{flex:1;min-width:0;padding:0 12px;font-size:16px}
+#os>*{min-width:0}
+/* status bar */
+#bar{display:flex;align-items:center;gap:6px;padding:6px 0;font-size:11.5px;color:var(--mute)}
+#bar .dot{width:8px;height:8px;border-radius:50%;background:var(--c);flex:none}
+#bar .grow{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#bar button{min-height:36px;min-width:44px;padding:0 6px;font-size:12px;border-radius:10px}
+/* face */
+#stage{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:0}
+asimov-face{--af-size:min(82vw,40dvh,46dvh)}
+#cap{min-height:2.8em;max-width:100%;text-align:center;font-size:14px;padding:4px 6px;color:var(--fg)}
+#cap small{display:block;color:var(--mute);font-size:11px}
+/* hold */
+#hold{display:none;gap:8px;padding:6px 0}#hold.on{display:flex}
+#holdbtn{flex:1;position:relative;overflow:hidden;border-color:var(--amb);color:var(--fg);min-height:56px;font-weight:600;touch-action:none;user-select:none;-webkit-user-select:none}
+#holdbtn i{position:absolute;left:0;top:0;bottom:0;width:0;background:color-mix(in srgb,var(--amb) 35%,transparent)}
+#holdbtn span{position:relative}
+/* dock */
+#dock{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;padding:6px 0}
+#dock button{min-height:58px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:11.5px;background:var(--card)}
+#dock b{font-size:18px;font-weight:400}
+/* log */
+#log{border-top:1px solid var(--line);padding:4px 0;font-size:10.5px;color:var(--mute);max-height:64px;overflow:auto}
+#log.big{max-height:38dvh}#log div{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.6}
+#log .k{color:var(--c)}
+/* input */
+#in{display:flex;gap:6px;padding-top:6px}
+#mic[aria-pressed=true]{border-color:var(--bad);box-shadow:inset 0 0 0 2px var(--bad)}
+/* sheet */
+#sheet{position:absolute;inset:auto 0 0 0;background:var(--bg);border-top:1px solid var(--c);padding:12px 12px calc(14px + env(safe-area-inset-bottom));display:none;z-index:5;max-height:70%;overflow:auto}
+#sheet.on{display:block}#sheet p{font-size:12px;color:var(--mute);margin:8px 0}#sheet .row{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+#agentout{position:absolute;inset:44px 8px 8px 8px;background:var(--bg);border:1px solid var(--c);border-radius:12px;padding:10px;font-size:11px;white-space:pre-wrap;overflow:auto;display:none;z-index:6;margin:0}
+#agentout.on{display:block}
+footer{font-size:9.5px;color:var(--mute);text-align:center;padding-top:4px;line-height:1.4}footer a{color:inherit}
+@media (prefers-reduced-motion:reduce){#holdbtn i{transition:none}}
+</style></head><body>
+<div id="os" data-state="idle">
+<div id="bar"><span class="dot" id="dot"></span><span class="grow" id="st">asimov os · listo</span>
+ <button id="vbtn" aria-label="voz">🔇</button><button id="lang" aria-label="idioma">ES</button><button id="theme" aria-label="tema">☾</button><button id="agent" aria-pressed="false" aria-label="agent">🤖</button></div>
+<div id="stage"><asimov-face id="f" lang="es"></asimov-face><div id="cap" aria-live="polite"></div></div>
+<div id="hold"><button id="holdbtn"><i></i><span id="holdl">mantén para abrir</span></button><button id="nohold" aria-label="cancelar">✕</button></div>
+<div id="dock"></div>
+<div id="log" role="log" aria-label="recibos"></div>
+<div id="in"><button id="mic" aria-pressed="false" aria-label="micrófono">🎙</button><input id="txt" enterkeyhint="send" autocomplete="off" aria-label="escribe"><button id="send" aria-label="enviar">↵</button></div>
+<footer>LAB · DEMO · solo pantalla: nunca mueve un robot. El agente propone; tú mantienes para decidir.<br>
+Asimov 1 © Menlo Research · CERN-OHL-S-2.0 · voz <a href="https://github.com/LutheranInstitute/tiny-voca-latam">tiny-voca-latam</a> æ-M1 (GPL-3.0) · tiny-voca (Apache-2.0)</footer>
+<div id="sheet" role="dialog" aria-label="voz"><div class="row"><b id="shT">Voz</b><span style="flex:1"></span><button id="shx" aria-label="cerrar">✕</button></div>
+ <p id="shEs"></p><div class="row"><button id="esen"></button><span class="row" id="esv"></span></div>
+ <p id="shEn"></p><div id="voice"></div></div>
+<pre id="agentout"></pre>
+</div>
+<script src="../asimov-face.js"></script>
+<script src="../../../shared/ae-receipts.js"></script>
+<script src="../../../shared/ae-voice.js"></script>
+<script src="../../../shared/ae-voice-es.js"></script>
+<script>
+"use strict";
+const $ = s => document.querySelector(s), f = $("#f"), OS = $("#os");
+const LAB = "https://lutheraninstitute.github.io/aeee-lab/lab/";
+const APPS = [
+ {id:"nodo",    ico:"⬡", url:"https://privateclient.ai/nodo", n:{es:"nodo",en:"node",pt:"nó"}, d:{es:"pc://nodo: un kernel WebGPU en tu teléfono, con recibo",en:"pc://nodo: a WebGPU kernel on your phone, with a receipt",pt:"pc://nodo: um kernel WebGPU no seu telefone, com recibo"}, re:/\b(nodo|node|nó|kernel|webgpu)\b/i},
+ {id:"connect", ico:"⇄", url:"https://privateclient.ai/mcp/connect", n:{es:"Agent Connect",en:"Agent Connect",pt:"Agent Connect"}, d:{es:"conecta tu agente por MCP",en:"connect your agent over MCP",pt:"conecte seu agente via MCP"}, re:/(agent\s*connect|conectar?|connect|mcp|agente)/i},
+ {id:"walker",  ico:"🚶", url:LAB+"asimov/walk/", n:{es:"guía",en:"walker",pt:"guia"}, d:{es:"Asimov camina por la página y te guía",en:"Asimov walks the page and guides you",pt:"Asimov anda pela página e te guia"}, re:/(walker|camina|guía|guia|walk|tour)/i},
+ {id:"body",    ico:"🦾", url:LAB+"asimov/", n:{es:"cuerpo 3D",en:"3D body",pt:"corpo 3D"}, d:{es:"el CAD completo de Asimov 1 en 3D",en:"the full Asimov 1 CAD in 3D",pt:"o CAD completo do Asimov 1 em 3D"}, re:/(3d|cuerpo|body|corpo|cad|urdf)/i},
+ {id:"voz",     ico:"🎙", url:"https://lutheraninstitute.github.io/tiny-voca-latam/", n:{es:"voz",en:"voice",pt:"voz"}, d:{es:"tiny-voca-latam: nuestra voz abierta",en:"tiny-voca-latam: our open voice",pt:"tiny-voca-latam: nossa voz aberta"}, re:/(tiny|voca|voz|voice|grabar|record)/i},
+ {id:"verify",  ico:"🧾", url:LAB+"shared/verify.html", n:{es:"verificar",en:"verify",pt:"verificar"}, d:{es:"verifica una cadena de recibos",en:"verify a receipt chain",pt:"verifique uma cadeia de recibos"}, re:/(verifica|verify|cadena|chain)/i}
+];
+const T = {
+ es:{ready:"listo", hold:"mantén para abrir", ask:a=>`¿Abro ${a}? Mantén el botón para aprobar.`, open:a=>`Abriendo ${a}.`, cancel:"Cancelado. No abrí nada.",
+     hi:"Hola. Soy Asimov. Escríbeme o háblame; yo propongo, tú decides.", what:"Soy una cara en pantalla: escucho, hablo y propongo. Nunca muevo un robot ni abro nada sin tu toque.",
+     sleep:"Me duermo. Toca o escríbeme para despertar.", wake:"Aquí estoy.", sig:"Este es el recibo número dos, firmado con Ed25519 y ML-DSA-65. Verifícalo sin conexión.",
+     help:"No lo sé todavía. Puedo abrir: nodo, Agent Connect, la guía, el cuerpo 3D, la voz o verificar recibos.", place:"escribe o di: abre nodo",
+     mic_na:"Tu navegador no tiene dictado.", mic_note:"dictado del sistema · puede pasar por el servidor de tu teléfono", receipts:"recibos",
+     v_off:"voz apagada · texto", v_es:"voz æ-M1 · tiny-voca-latam", v_en:"voz tiny-voca M2", v_web:"voz del navegador",
+     shT:"Voz", shEs:"Español: nuestra tiny-voca-latam. Asimov habla con æ-M1, voz de novo que no es de nadie. Se descarga al tocar (~22 MB) y corre en tu teléfono.",
+     shEn:"Inglés: tiny-voca. Portugués: voz del navegador, con aviso.", esen:"activar voz en español · 22 MB", esload:"cargando y verificando…", esok:"lista", eserr:"no cargó · reintentar"},
+ en:{ready:"ready", hold:"hold to open", ask:a=>`Open ${a}? Hold the button to approve.`, open:a=>`Opening ${a}.`, cancel:"Cancelled. Nothing opened.",
+     hi:"Hi. I'm Asimov. Type or talk to me; I propose, you decide.", what:"I'm a face on a screen: I listen, speak and propose. I never move a robot or open anything without your hold.",
+     sleep:"Going to sleep. Tap or type to wake me.", wake:"I'm here.", sig:"This is receipt number two, signed with Ed25519 and ML-DSA-65. Verify it offline.",
+     help:"I don't know that yet. I can open: node, Agent Connect, the walker, the 3D body, the voice, or verify receipts.", place:"type or say: open node",
+     mic_na:"Your browser has no dictation.", mic_note:"system dictation · may go through your phone's server", receipts:"receipts",
+     v_off:"voice off · text", v_es:"voice æ-M1 · tiny-voca-latam", v_en:"voice tiny-voca M2", v_web:"browser voice",
+     shT:"Voice", shEs:"Spanish: our tiny-voca-latam. Asimov speaks with æ-M1, a de novo voice that belongs to no one. Downloads on tap (~22 MB), runs on your phone.",
+     shEn:"English: tiny-voca. Portuguese: browser voice, labelled.", esen:"enable Spanish voice · 22 MB", esload:"loading and verifying…", esok:"ready", eserr:"didn't load · retry"},
+ pt:{ready:"pronto", hold:"segure para abrir", ask:a=>`Abro ${a}? Segure o botão para aprovar.`, open:a=>`Abrindo ${a}.`, cancel:"Cancelado. Não abri nada.",
+     hi:"Olá. Sou Asimov. Escreva ou fale comigo; eu proponho, você decide.", what:"Sou um rosto na tela: escuto, falo e proponho. Nunca movo um robô nem abro nada sem o seu toque.",
+     sleep:"Vou dormir. Toque ou escreva para me acordar.", wake:"Estou aqui.", sig:"Este é o recibo número dois, assinado com Ed25519 e ML-DSA-65. Verifique offline.",
+     help:"Ainda não sei. Posso abrir: nó, Agent Connect, o guia, o corpo 3D, a voz ou verificar recibos.", place:"escreva ou diga: abre nó",
+     mic_na:"Seu navegador não tem ditado.", mic_note:"ditado do sistema · pode passar pelo servidor do telefone", receipts:"recibos",
+     v_off:"voz desligada · texto", v_es:"voz æ-M1 · tiny-voca-latam", v_en:"voz tiny-voca M2", v_web:"voz do navegador",
+     shT:"Voz", shEs:"Espanhol: nossa tiny-voca-latam (æ-M1). Baixa ao tocar (~22 MB).", shEn:"Português: voz do navegador, com aviso. Inglês: tiny-voca.",
+     esen:"ativar voz em espanhol · 22 MB", esload:"carregando e verificando…", esok:"pronta", eserr:"não carregou · tentar de novo"}
+};
+const SPEECH_LANG = {es:"es-MX", en:"en-US", pt:"pt-BR"};
+let lang = "es", pendingApp = null;
+const chain = window.AE_RECEIPTS ? AE_RECEIPTS.open("asimov-os") : null;
+const ES = window.AE_VOICE_ES, V = window.AE_VOICE;
+
+/* ---------- voice out ---------- */
+if (V) { V.mount($("#voice"), {lang, credit:false}); V.bindWalker(f); if (V.status().voice !== "M2") V.setVoice("M2"); }
+const baseSpeaker = f.speaker;
+f.speaker = (text, l) => (l || lang) === "es" && ES && ES.isReady()
+  ? ES.speak(text, {source:"asimov-os", onLevel:(lv, r, end) => end ? f.speaking(false) : f.speaking(true, lv, r)})
+  : (typeof baseSpeaker === "function" ? baseSpeaker(text, l) : null);
+function voiceMode(){
+  if (lang === "es" && ES && ES.isReady()) return "es";
+  if (V && V.isOn()) return lang === "en" && V.isReady() ? "en" : "web";
+  return "off";
+}
+async function say(text, state){
+  const t = T[lang]; $("#cap").innerHTML = ""; $("#cap").textContent = text;
+  const r = voiceMode() === "off" ? null : await f.say(text, lang);
+  if (!r || r.ok === false) {                       // text-only mouth, labelled
+    const n = Math.min(60, text.split(/\s+/).length * 3); let k = 0;
+    await new Promise(res => { const tick = () => { if (k++ >= n) { f.speaking(false); return res(); }
+      f.speaking(true, 0.3 + 0.6 * Math.abs(Math.sin(k * 1.3)), 0); setTimeout(tick, 90); }; tick(); });
+  }
+  if (state) f.setState(state);
+  status();
+}
+
+/* ---------- intents (local, no network) ---------- */
+const name = a => a.n[lang];
+async function handle(raw){
+  const text = String(raw || "").trim(); if (!text) return;
+  const t = T[lang]; cancelHold(true);
+  if (chain) chain.add("os.input", {lang, chars:text.length, via: handle.via || "keyboard"});
+  handle.via = null;
+  f.setState("thinking"); await new Promise(r => setTimeout(r, 380));
+  const s = text.toLowerCase();
+  if (/(duerme|dormir|sleep|dorme)/.test(s)) return say(t.sleep, "sleep");
+  if (/(despierta|wake|acorda)/.test(s)) return say(t.wake, "idle");
+  if (/(qu[eé] eres|what are you|o que (é|e) voc[eê])/.test(s)) return say(t.what, "idle");
+  if (/(recibo|firma|receipt|signature|assinatura)/.test(s) && !/verific|verify/.test(s)) {
+    f.setAttribute("receipt", "https://privateclient.ai/r/8234434ddb29"); return say(t.sig, "approved"); }
+  const app = APPS.find(a => a.re.test(s));
+  if (app) return propose(app);
+  if (/^(hola|hi|hello|hey|olá|ola|buenas)\b/.test(s)) return say(t.hi, "idle");
+  return say(t.help, "idle");
+}
+
+/* ---------- hold to open (human stays root) ---------- */
+let holdT = 0, holdRaf = 0;
+const HOLD_MS = 1000;
+function propose(app){
+  pendingApp = app; const t = T[lang];
+  $("#holdl").textContent = `${t.hold} · ${name(app)}`; $("#hold").classList.add("on");
+  if (chain) chain.add("os.propose", {app:app.id, url:app.url});
+  say(t.ask(name(app)) , "awaiting_approval").then(() => { $("#cap").insertAdjacentHTML("beforeend", "<small></small>"); $("#cap small").textContent = app.d[lang]; });
+}
+function cancelHold(silent){
+  cancelAnimationFrame(holdRaf); holdT = 0; $("#holdbtn i").style.width = "0";
+  if (!pendingApp) return; const app = pendingApp; pendingApp = null; $("#hold").classList.remove("on");
+  if (!silent) { if (chain) chain.add("os.refuse", {app:app.id}); say(T[lang].cancel, "refused").then(() => setTimeout(() => f.state === "refused" && f.setState("idle"), 1200)); }
+}
+function holdStart(e){
+  e.preventDefault(); if (!pendingApp) return; holdT = performance.now();
+  const step = () => { if (!holdT) return; const p = Math.min(1, (performance.now() - holdT) / HOLD_MS);
+    $("#holdbtn i").style.width = (p * 100) + "%"; if (p >= 1) return approve(); holdRaf = requestAnimationFrame(step); };
+  step();
+}
+function holdEnd(){ if (holdT && pendingApp) { holdT = 0; cancelAnimationFrame(holdRaf); $("#holdbtn i").style.width = "0"; } }
+async function approve(){
+  holdT = 0; const app = pendingApp; pendingApp = null; $("#hold").classList.remove("on"); $("#holdbtn i").style.width = "0";
+  const rc = chain ? await chain.add("os.open", {app:app.id, url:app.url, hold_ms:HOLD_MS, decided_by:"HUMAN://ROOT"}) : null;
+  f.setState("approved"); $("#cap").textContent = T[lang].open(name(app)) + (rc ? ` · #${rc.i} ${rc.sha256.slice(0, 8)}` : "");
+  setTimeout(() => { location.href = app.url; }, 700);
+}
+$("#holdbtn").addEventListener("pointerdown", holdStart);
+["pointerup","pointerleave","pointercancel"].forEach(ev => $("#holdbtn").addEventListener(ev, holdEnd));
+$("#holdbtn").addEventListener("keydown", e => { if ((e.key === " " || e.key === "Enter") && !e.repeat) holdStart(e); });
+$("#holdbtn").addEventListener("keyup", holdEnd);
+$("#nohold").onclick = () => cancelHold(false);
+
+/* ---------- dock ---------- */
+function dock(){
+  const d = $("#dock"); d.innerHTML = "";
+  for (const a of APPS) { const b = document.createElement("button"); b.innerHTML = `<b></b><span></span>`;
+    b.querySelector("b").textContent = a.ico; b.querySelector("span").textContent = name(a); b.title = a.d[lang];
+    b.onclick = () => { handle.via = "dock"; if (chain) chain.add("os.input", {lang, via:"dock", app:a.id}); propose(a); }; d.append(b); }
+}
+
+/* ---------- mic in ---------- */
+const SR = window.SpeechRecognition || window.webkitSpeechRecognition; let rec = null;
+$("#mic").onclick = () => {
+  const t = T[lang];
+  if (!SR) { $("#cap").textContent = t.mic_na; return; }
+  if (rec) { rec.stop(); return; }
+  rec = new SR(); rec.lang = SPEECH_LANG[lang]; rec.interimResults = true; rec.maxAlternatives = 1;
+  $("#mic").setAttribute("aria-pressed", "true"); f.setState("listening"); $("#cap").innerHTML = `<small></small>`; $("#cap small").textContent = t.mic_note;
+  let final = "";
+  rec.onresult = e => { let s = ""; for (const r of e.results) { s += r[0].transcript; if (r.isFinal) final = s; } $("#txt").value = s; };
+  rec.onerror = () => {};
+  rec.onend = () => { rec = null; $("#mic").setAttribute("aria-pressed", "false"); const s = (final || $("#txt").value).trim();
+    if (s) { handle.via = "mic"; $("#txt").value = ""; handle(s); } else f.setState("idle"); };
+  try { rec.start(); } catch(_){ rec = null; $("#mic").setAttribute("aria-pressed", "false"); f.setState("idle"); }
+};
+$("#send").onclick = () => { const s = $("#txt").value; $("#txt").value = ""; handle(s); };
+$("#txt").addEventListener("keydown", e => { if (e.key === "Enter") $("#send").click(); });
+$("#txt").addEventListener("focus", () => { if (f.state === "sleep" || f.state === "idle") f.setState("listening"); });
+$("#txt").addEventListener("blur", () => { if (f.state === "listening" && !rec) f.setState("idle"); });
+
+/* ---------- log ---------- */
+const LOG = [];
+function logAdd(r){ if (!r) return; LOG.push(r); if (LOG.length > 60) LOG.shift(); drawLog(); }
+function drawLog(){
+  const el = $("#log"); el.innerHTML = "";
+  for (const r of LOG.slice(-30).reverse()) { const d = document.createElement("div");
+    const k = document.createElement("span"); k.className = "k"; k.textContent = r.kind;
+    d.append(`${r.time.slice(11, 19)} `, k, ` ${r.chain}#${r.i} ${r.sha256.slice(0, 10)} ${r.data && (r.data.app || r.data.voice || r.data.via || "") || ""}`); el.append(d); }
+  status();
+}
+if (chain) chain.list().slice(-20).forEach(r => LOG.push(r));
+addEventListener("ae-receipt", e => logAdd(e.detail));
+$("#log").onclick = () => $("#log").classList.toggle("big");
+
+/* ---------- status bar, sheet, lang, theme, agent ---------- */
+const COL = {idle:"var(--c)", listening:"var(--c)", speaking:"var(--c)", thinking:"#9ad8ff", awaiting_approval:"var(--amb)", approved:"var(--ok)", refused:"var(--bad)", error:"var(--bad)", sleep:"#3a7f88"};
+function status(){
+  const t = T[lang], m = voiceMode(), st = f.state || "idle";
+  OS.dataset.state = st; $("#dot").style.background = COL[st] || "var(--c)";
+  const vt = {es:t.v_es, en:t.v_en, web:t.v_web, off:t.v_off}[m];
+  $("#st").textContent = `${st.replace("_", " ")} · ${vt} · ${LOG.length} ${t.receipts}`;
+  $("#vbtn").textContent = m === "off" ? "🔇" : "🔊";
+  $("#esen").hidden = !ES || (ES && ES.isReady());
+  if (ES) { const s = ES.status(); $("#esen").disabled = s.state === "loading";
+    $("#esen").textContent = s.state === "loading" ? t.esload + (s.progress && s.progress.progress != null ? " " + Math.round(s.progress.progress * 100) + "%" : "") : s.state === "error" ? t.eserr : "🔊 " + t.esen;
+    const v = $("#esv"); v.innerHTML = "";
+    if (s.state === "ready") for (const k of ["æ-M1","æ-F1","M2","F2"]) { if (!(s.info.voices || []).includes(k)) continue;
+      const b = document.createElement("button"); b.textContent = k; b.title = ES.VOICES[k].role; b.setAttribute("aria-pressed", s.voice === k);
+      b.onclick = () => { ES.setVoice(k); status(); }; v.append(b); } }
+}
+function render(){
+  const t = T[lang]; document.documentElement.lang = lang; f.setAttribute("lang", lang); $("#lang").textContent = lang.toUpperCase();
+  $("#txt").placeholder = t.place; $("#shT").textContent = t.shT; $("#shEs").textContent = t.shEs; $("#shEn").textContent = t.shEn;
+  if (V) V.setLang(lang); dock(); status();
+}
+$("#vbtn").onclick = () => $("#sheet").classList.toggle("on");
+$("#shx").onclick = () => $("#sheet").classList.remove("on");
+if (ES) { $("#esen").onclick = () => ES.enable().catch(() => {}); ES.subscribe(e => { if (e.type !== "level") status(); }); }
+if (V) V.subscribe(e => { if (e.type !== "level") status(); });
+$("#lang").onclick = () => { lang = {es:"en", en:"pt", pt:"es"}[lang]; cancelHold(true); render(); $("#cap").textContent = ""; };
+$("#theme").onclick = () => { const d = document.documentElement; d.dataset.theme = d.dataset.theme === "day" ? "" : "day"; try { localStorage.pc_term_theme = d.dataset.theme || "night"; } catch(_){} };
+try { if (localStorage.pc_term_theme === "day") document.documentElement.dataset.theme = "day"; } catch(_){}
+function describe(){ return {type:"ae.os/0.1", authority:"HUMAN://ROOT", lang, face: f.describe ? f.describe() : {state:f.state}, voice: voiceMode(),
+  pending: pendingApp && pendingApp.id, apps: APPS.map(a => ({id:a.id, url:a.url, needs:"human hold " + HOLD_MS + " ms"})),
+  receipts: chain ? {chain:"asimov-os", n:chain.length, head:chain.head()} : null, rules:["screen only","agents propose, humans hold to decide","no network for intents"]}; }
+$("#agent").onclick = e => { const on = e.currentTarget.getAttribute("aria-pressed") !== "true"; e.currentTarget.setAttribute("aria-pressed", on); $("#agentout").classList.toggle("on", on); };
+setInterval(() => { if ($("#agentout").classList.contains("on")) $("#agentout").textContent = JSON.stringify(describe(), null, 1); }, 400);
+f.addEventListener("asimov-face", status);
+f.addEventListener("click", () => { if (f.state === "sleep") say(T[lang].wake, "idle"); });
+window.ASIMOV_OS = Object.freeze({describe, say: s => say(String(s), "idle"), input: s => handle(s), propose: id => { const a = APPS.find(x => x.id === id); return a ? (propose(a), true) : false; }, APPS});
+
+const q = new URLSearchParams(location.search);
+if (q.get("lang") && T[q.get("lang")]) lang = q.get("lang");
+render(); drawLog();
+if (q.has("agent")) $("#agent").click();
+setTimeout(() => say(T[lang].hi, "idle"), 400);
+</script></body></html>
