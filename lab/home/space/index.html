@@ -1,0 +1,367 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex"><meta name="theme-color" content="#05070a">
+<title>æ://space · 4D · ae.space/0.1 · LAB</title>
+<meta name="description" content="The æ:// estate as a 9:16 agentic environment in raw WebGL2: every surface at x:y:z:æ from ae-atlas.json, a slider that rotates through the authority axis, Asimov as the HUD, every edit receipted. LAB, editable draft, human publishes.">
+<style>
+:root{--bg:#05070a;--fg:#e8f6f8;--mute:#86a0a6;--line:#1b272d;--c:#00f3ff;--amb:#ffb020;--ok:#3ddc84;--bad:#ff4d6d;--card:rgba(10,16,20,.86)}
+[data-theme=day]{--bg:#f4efe4;--fg:#111;--mute:#5d5a52;--line:#d6ccb9;--c:#007c86;--card:rgba(244,239,228,.9)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:#000;color:var(--fg);font:14px/1.35 ui-monospace,Menlo,monospace;overscroll-behavior:none;overflow:hidden}
+body{display:flex;justify-content:center}
+#app{position:relative;width:100vw;height:100dvh;background:var(--bg);overflow:hidden}
+@media (min-aspect-ratio:10/16){#app{width:calc(100dvh * 9 / 16);border-left:1px solid var(--line);border-right:1px solid var(--line)}}
+#gl,#lbl{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}#lbl{pointer-events:none}
+button,input,select,textarea{font:inherit;color:var(--fg);background:var(--card);border:1px solid var(--line);border-radius:12px;min-height:44px;min-width:44px}
+button{cursor:pointer;padding:0 10px}button[aria-pressed=true]{border-color:var(--c);box-shadow:inset 0 0 0 2px var(--c)}
+input,select,textarea{padding:0 10px;font-size:16px;min-width:0}textarea{padding:8px 10px;min-height:64px;resize:vertical;width:100%}
+.hud{position:absolute;left:0;right:0;padding:0 10px;z-index:2}
+#top{top:0;padding-top:calc(6px + env(safe-area-inset-top))}
+#bar{display:flex;gap:6px;align-items:center;font-size:11px;color:var(--mute)}
+#bar .grow{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#bar button{min-height:36px;font-size:12px;padding:0 6px;border-radius:10px}
+#dot{width:8px;height:8px;border-radius:50%;background:var(--c);flex:none}
+#head{display:flex;gap:8px;align-items:center;margin-top:6px}
+asimov-face{--af-size:min(30vw,17dvh);flex:none}
+#cap{flex:1;min-width:0;font-size:13px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px 10px;min-height:44px}
+#cap small{display:block;color:var(--mute);font-size:11px;margin-top:2px}
+#bottom{bottom:0;padding-bottom:calc(8px + env(safe-area-inset-bottom))}
+#hold{display:none;gap:6px;margin-bottom:6px}#hold.on{display:flex}
+#holdbtn{flex:1;position:relative;overflow:hidden;border-color:var(--amb);min-height:54px;font-weight:600;touch-action:none;user-select:none;-webkit-user-select:none}
+#holdbtn i{position:absolute;left:0;top:0;bottom:0;width:0;background:color-mix(in srgb,var(--amb) 35%,transparent)}#holdbtn span{position:relative}
+#tools{display:flex;gap:6px;align-items:center;margin-bottom:6px}
+#w{flex:1;accent-color:var(--c);min-height:44px}
+#wl{font-size:11px;color:var(--mute);min-width:52px;text-align:right}
+#in{display:flex;gap:6px}#txt{flex:1}
+#legend{position:absolute;right:10px;z-index:2;font-size:10px;color:var(--mute);text-align:right;line-height:1.5;pointer-events:none}
+#legend i{display:inline-block;width:8px;height:8px;margin-left:4px;vertical-align:middle}
+#sheet{position:absolute;left:0;right:0;bottom:0;z-index:4;background:var(--bg);border-top:1px solid var(--c);padding:10px 12px calc(12px + env(safe-area-inset-bottom));max-height:64%;overflow:auto;display:none}
+#sheet.on{display:block}
+#sheet .row{display:flex;gap:6px;align-items:center;margin:6px 0}#sheet label{font-size:11px;color:var(--mute);min-width:42px}
+#sheet .g4{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}#sheet .g4 input{width:100%;text-align:center}
+#sheet .row input,#sheet .row select{flex:1}
+#sheet h3{margin:0;font-size:14px;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#sheet p{font-size:11px;color:var(--mute);margin:6px 0}
+#agentout{position:absolute;inset:60px 8px 120px 8px;z-index:5;background:var(--bg);border:1px solid var(--c);border-radius:12px;padding:10px;font-size:10.5px;white-space:pre-wrap;overflow:auto;display:none;margin:0}#agentout.on{display:block}
+#foot{font-size:9px;color:var(--mute);text-align:center;margin-top:5px;line-height:1.35}
+#nogl{position:absolute;inset:40% 20px auto;z-index:3;text-align:center;display:none}
+</style></head><body>
+<div id="app">
+<canvas id="gl"></canvas><canvas id="lbl"></canvas>
+<div id="nogl"></div>
+<div class="hud" id="top">
+ <div id="bar"><span id="dot"></span><span class="grow" id="st">æ://space</span>
+  <button id="vbtn" aria-label="voz">🔇</button><button id="lang" aria-label="idioma">ES</button><button id="theme" aria-label="tema">☾</button><button id="agent" aria-pressed="false" aria-label="agent">🤖</button></div>
+ <div id="head"><asimov-face id="f" lang="es"></asimov-face><div id="cap" aria-live="polite"></div></div>
+</div>
+<div id="legend"></div>
+<div class="hud" id="bottom">
+ <div id="hold"><button id="holdbtn"><i></i><span id="holdl"></span></button><button id="nohold" aria-label="cancelar">✕</button></div>
+ <div id="tools"><button id="spin" aria-pressed="true" aria-label="4D">⟳</button><input id="w" type="range" min="0" max="90" value="0" aria-label="æ"><span id="wl">æ 0°</span>
+  <button id="add" aria-label="añadir">＋</button><button id="exp" aria-label="exportar">⤓</button><button id="rst" aria-label="restaurar">↺</button></div>
+ <div id="in"><button id="mic" aria-pressed="false" aria-label="micrófono">🎙</button><input id="txt" enterkeyhint="send" autocomplete="off" aria-label="escribe"><button id="send" aria-label="enviar">↵</button></div>
+ <div id="foot"></div>
+</div>
+<div id="sheet" role="dialog">
+ <div class="row"><h3 id="sh_t"></h3><button id="sh_open"></button><button id="sh_x" aria-label="cerrar">✕</button></div>
+ <div class="row"><label>name</label><input id="e_name"></div>
+ <div class="row"><label>url</label><input id="e_url"></div>
+ <div class="row"><label>cat</label><select id="e_cat"></select></div>
+ <div class="g4"><input id="e_x" inputmode="numeric" aria-label="x"><input id="e_y" inputmode="numeric" aria-label="y"><input id="e_z" inputmode="numeric" aria-label="z"><input id="e_a" inputmode="numeric" aria-label="æ"></div>
+ <p id="e_axes">x · y · z · æ</p>
+ <textarea id="e_desc" aria-label="desc"></textarea>
+ <div class="row"><button id="e_save" style="flex:1"></button><button id="e_del"></button></div>
+ <p id="e_note"></p>
+</div>
+<pre id="agentout"></pre>
+</div>
+<script src="../../face/asimov/asimov-face.js"></script>
+<script src="../../shared/ae-receipts.js"></script>
+<script src="../../shared/ae-voice-es.js"></script>
+<script>
+"use strict";
+const $ = s => document.querySelector(s), f = $("#f"), APP = $("#app");
+const SRC = "https://myaelmendez.github.io/ae-atlas.json", BASE = "https://myaelmendez.github.io", DRAFT = "ae.space.draft";
+const AUTH_COL = [[0,0.95,1],[0.24,0.86,0.52],[1,0.69,0.13],[1,0.3,0.43]];
+const T = {
+ es:{hi:"Este es tu estado en cuatro dimensiones. Toca una superficie para editarla, o dime: abre, ve a, edita.", load:"leyendo ae-atlas.json…", err:"no pude leer ae-atlas.json",
+   st:(n,d,w)=>`${n} superficies · ${d ? d + " cambios en borrador" : "en vivo"} · æ ${w}°`, auth:["público","publicado","operador","custodia"],
+   ask:a=>`¿Abro ${a}? Mantén para aprobar.`, hold:a=>`mantén para abrir · ${a}`, open:a=>`Abriendo ${a}.`, cancel:"Cancelado. No abrí nada.",
+   go:a=>`Aquí está ${a}.`, edit:a=>`Editando ${a}. Tus cambios quedan en borrador, con recibo.`, none:"No encuentro esa superficie. Prueba con su nombre: tinyffmpeg, vault, hermes…",
+   help:"Puedo abrir, ir a o editar cualquier superficie, y rotar el eje æ. Escribe: abre vault, ve a tiny, edita fleet, rota.", rot:"Rotando hacia el eje de autoridad.",
+   saved:(a,i,h)=>`Guardado en borrador: ${a} · recibo #${i} ${h}`, del:a=>`${a} quitado del borrador.`, added:"Nueva superficie en borrador. Dale nombre y coordenadas.",
+   save:"guardar en borrador", delete:"quitar", openb:"abrir", place:"escribe: abre vault · ve a tiny · edita fleet",
+   note:"Borrador local en este navegador. Publicar es humano: exporta ae-atlas.json y haz commit tú.", exp:"Exportado ae-atlas.json con tus cambios y la cabeza de recibos.",
+   rst:"¿Volver al atlas en vivo? Mantén para borrar el borrador.", rsthold:"mantén para borrar el borrador", rstok:"Borrador borrado. Atlas en vivo.",
+   foot:"LAB · solo pantalla · el agente propone, tú mantienes para decidir · Asimov 1 © Menlo Research · CERN-OHL-S-2.0 · voz tiny-voca-latam (GPL-3.0)",
+   nogl:"Tu navegador no tiene WebGL2.", mic:"dictado del sistema · puede pasar por el servidor de tu teléfono", axes:"x categoría · y ítem · z profundidad · æ autoridad"},
+ en:{hi:"This is your estate in four dimensions. Tap a surface to edit it, or tell me: open, go to, edit.", load:"reading ae-atlas.json…", err:"couldn't read ae-atlas.json",
+   st:(n,d,w)=>`${n} surfaces · ${d ? d + " draft changes" : "live"} · æ ${w}°`, auth:["public","published","operator","custody"],
+   ask:a=>`Open ${a}? Hold to approve.`, hold:a=>`hold to open · ${a}`, open:a=>`Opening ${a}.`, cancel:"Cancelled. Nothing opened.",
+   go:a=>`Here's ${a}.`, edit:a=>`Editing ${a}. Your changes stay in draft, with a receipt.`, none:"I can't find that surface. Try its name: tinyffmpeg, vault, hermes…",
+   help:"I can open, go to or edit any surface, and rotate the æ axis. Type: open vault, go to tiny, edit fleet, rotate.", rot:"Rotating toward the authority axis.",
+   saved:(a,i,h)=>`Saved to draft: ${a} · receipt #${i} ${h}`, del:a=>`${a} removed from the draft.`, added:"New surface in draft. Give it a name and coordinates.",
+   save:"save to draft", delete:"remove", openb:"open", place:"type: open vault · go to tiny · edit fleet",
+   note:"Local draft in this browser. Publishing is human: export ae-atlas.json and commit it yourself.", exp:"Exported ae-atlas.json with your changes and the receipt head.",
+   rst:"Back to the live atlas? Hold to erase the draft.", rsthold:"hold to erase the draft", rstok:"Draft erased. Live atlas.",
+   foot:"LAB · screen only · the agent proposes, you hold to decide · Asimov 1 © Menlo Research · CERN-OHL-S-2.0 · voice tiny-voca-latam (GPL-3.0)",
+   nogl:"Your browser has no WebGL2.", mic:"system dictation · may go through your phone's server", axes:"x category · y item · z depth · æ authority"},
+ pt:{hi:"Este é o seu estado em quatro dimensões. Toque numa superfície para editá-la, ou diga: abre, vai para, edita.", load:"lendo ae-atlas.json…", err:"não consegui ler ae-atlas.json",
+   st:(n,d,w)=>`${n} superfícies · ${d ? d + " mudanças em rascunho" : "ao vivo"} · æ ${w}°`, auth:["público","publicado","operador","custódia"],
+   ask:a=>`Abro ${a}? Segure para aprovar.`, hold:a=>`segure para abrir · ${a}`, open:a=>`Abrindo ${a}.`, cancel:"Cancelado. Não abri nada.",
+   go:a=>`Aqui está ${a}.`, edit:a=>`Editando ${a}. Suas mudanças ficam em rascunho, com recibo.`, none:"Não encontro essa superfície. Tente pelo nome: tinyffmpeg, vault, hermes…",
+   help:"Posso abrir, ir para ou editar qualquer superfície, e girar o eixo æ. Escreva: abre vault, vai para tiny, edita fleet, gira.", rot:"Girando para o eixo de autoridade.",
+   saved:(a,i,h)=>`Salvo em rascunho: ${a} · recibo #${i} ${h}`, del:a=>`${a} removido do rascunho.`, added:"Nova superfície em rascunho. Dê nome e coordenadas.",
+   save:"salvar em rascunho", delete:"remover", openb:"abrir", place:"escreva: abre vault · vai para tiny · edita fleet",
+   note:"Rascunho local neste navegador. Publicar é humano: exporte ae-atlas.json e faça o commit você.", exp:"Exportado ae-atlas.json com suas mudanças e a cabeça de recibos.",
+   rst:"Voltar ao atlas ao vivo? Segure para apagar o rascunho.", rsthold:"segure para apagar o rascunho", rstok:"Rascunho apagado. Atlas ao vivo.",
+   foot:"LAB · só tela · o agente propõe, você segura para decidir · Asimov 1 © Menlo Research · CERN-OHL-S-2.0 · voz tiny-voca-latam (GPL-3.0)",
+   nogl:"Seu navegador não tem WebGL2.", mic:"ditado do sistema · pode passar pelo servidor do telefone", axes:"x categoria · y item · z profundidade · æ autoridade"}
+};
+const q = new URLSearchParams(location.search);
+let lang = T[q.get("lang")] ? q.get("lang") : "es";
+const chain = window.AE_RECEIPTS ? AE_RECEIPTS.open("ae-space") : null, ES = window.AE_VOICE_ES;
+const RM = matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+/* ---------- data: live atlas + local draft ---------- */
+let LIVE = null, A = [], META = {}, sel = -1, hot = -1;
+const clone = o => JSON.parse(JSON.stringify(o));
+function diffCount(){ if (!LIVE) return 0; const L = new Map(LIVE.addresses.map(x => [x.id, JSON.stringify(x)])), D = new Map(A.map(x => [x.id, JSON.stringify(x)])); let n = 0;
+  for (const [k, v] of D) if (L.get(k) !== v) n++; for (const k of L.keys()) if (!D.has(k)) n++; return n; }
+function saveDraft(){ try { if (diffCount()) localStorage.setItem(DRAFT, JSON.stringify(A)); else localStorage.removeItem(DRAFT); } catch(_){} }
+async function load(){
+  $("#cap").textContent = T[lang].load;
+  try { const r = await fetch(SRC, {cache:"no-store"}); LIVE = await r.json(); }
+  catch(e){ $("#cap").textContent = T[lang].err; f.setState("error"); return; }
+  META = {name:LIVE.name, version:LIVE.version, categories:LIVE.categories || [], authority_axis:LIVE.authority_axis || {}};
+  let d = null; try { d = JSON.parse(localStorage.getItem(DRAFT) || "null"); } catch(_){}
+  A = Array.isArray(d) ? d : clone(LIVE.addresses);
+  if (chain) chain.add("space.load", {src:SRC, version:LIVE.version, count:LIVE.addresses.length, draft:Array.isArray(d)});
+  cats(); status(); say(T[lang].hi, "idle");
+}
+
+/* ---------- WebGL2 ---------- */
+const cv = $("#gl"), lc = $("#lbl"), lx = lc.getContext("2d");
+const gl = cv.getContext("webgl2", {antialias:true, alpha:false, premultipliedAlpha:false});
+let W = 1, H = 1, DPR = 1;
+function sh(type, src){ const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s); if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(s)); return s; }
+function prog(vs, fs){ const p = gl.createProgram(); gl.attachShader(p, sh(gl.VERTEX_SHADER, vs)); gl.attachShader(p, sh(gl.FRAGMENT_SHADER, fs)); gl.linkProgram(p); if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(p)); return p; }
+let PP, PL, bufP, bufL, vaoP, vaoL, nP = 0, nL = 0;
+if (gl) {
+  PP = prog(`#version 300 es
+  layout(location=0) in vec3 p; layout(location=1) in vec4 c; layout(location=2) in float s;
+  uniform mat4 M; uniform float dpr; out vec4 vc; out float vs;
+  void main(){ gl_Position = M * vec4(p,1.); float d = gl_Position.w; gl_PointSize = clamp(s * dpr * 150. / d, 5.*dpr, 56.*dpr); vc = c; vs = s; }`,
+  `#version 300 es
+  precision mediump float; in vec4 vc; in float vs; out vec4 o;
+  void main(){ vec2 q = abs(gl_PointCoord * 2. - 1.); float m = max(q.x, q.y);
+    float body = step(m, .62), rim = step(.74, m) * step(m, .9), glow = (1. - smoothstep(.6, 1., m)) * .35;
+    float a = max(max(body * .95, rim), glow) * vc.a; if (a < .02) discard; o = vec4(mix(vc.rgb, vec3(1.), body * step(1.5, vs) * .25), a); }`);
+  PL = prog(`#version 300 es
+  layout(location=0) in vec3 p; layout(location=1) in vec4 c; uniform mat4 M; out vec4 vc; void main(){ gl_Position = M * vec4(p,1.); vc = c; }`,
+  `#version 300 es
+  precision mediump float; in vec4 vc; out vec4 o; void main(){ o = vc; }`);
+  bufP = gl.createBuffer(); bufL = gl.createBuffer(); vaoP = gl.createVertexArray(); vaoL = gl.createVertexArray();
+  gl.bindVertexArray(vaoP); gl.bindBuffer(gl.ARRAY_BUFFER, bufP);
+  gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 3, gl.FLOAT, false, 32, 0);
+  gl.enableVertexAttribArray(1); gl.vertexAttribPointer(1, 4, gl.FLOAT, false, 32, 12);
+  gl.enableVertexAttribArray(2); gl.vertexAttribPointer(2, 1, gl.FLOAT, false, 32, 28);
+  gl.bindVertexArray(vaoL); gl.bindBuffer(gl.ARRAY_BUFFER, bufL);
+  gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 3, gl.FLOAT, false, 28, 0);
+  gl.enableVertexAttribArray(1); gl.vertexAttribPointer(1, 4, gl.FLOAT, false, 28, 12);
+  gl.bindVertexArray(null);
+  gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
+} else { $("#nogl").style.display = "block"; }
+
+/* 4D → 3D: x=category, y=item, z=depth, æ=authority. The slider rotates the z–æ plane: z' = z·cosθ + æ·sinθ. */
+let wDeg = 0, wTarget = null;
+const K = 1.0;
+function pos(n){ const th = wDeg * Math.PI / 180, zz = (+n.z || 0) * 2.2, aa = (+n.a || 0) * 2.2;
+  return [((+n.x || 0) - 8.5) * K, (+n.y || 0) * K * 0.9 - 4, zz * Math.cos(th) + aa * Math.sin(th)]; }
+/* camera */
+let yaw = -0.35, pitch = 0.2, dist = 27, target = [0, 1.5, 1.5], flyTo = null, auto = !RM;
+const mul = (a, b) => { const o = new Array(16); for (let i = 0; i < 4; i++) for (let j = 0; j < 4; j++) { let s = 0; for (let k = 0; k < 4; k++) s += a[k * 4 + j] * b[i * 4 + k]; o[i * 4 + j] = s; } return o; };
+function persp(fy, asp, n, fa){ const t = 1 / Math.tan(fy / 2); return [t / asp,0,0,0, 0,t,0,0, 0,0,(fa + n) / (n - fa),-1, 0,0,2 * fa * n / (n - fa),0]; }
+function look(e, c){ const z = norm(sub(e, c)), x = norm(cross([0,1,0], z)), y = cross(z, x);
+  return [x[0],y[0],z[0],0, x[1],y[1],z[1],0, x[2],y[2],z[2],0, -dot(x,e),-dot(y,e),-dot(z,e),1]; }
+const sub = (a, b) => [a[0]-b[0], a[1]-b[1], a[2]-b[2]], dot = (a, b) => a[0]*b[0]+a[1]*b[1]+a[2]*b[2];
+const cross = (a, b) => [a[1]*b[2]-a[2]*b[1], a[2]*b[0]-a[0]*b[2], a[0]*b[1]-a[1]*b[0]], norm = a => { const l = Math.hypot(...a) || 1; return [a[0]/l, a[1]/l, a[2]/l]; };
+let MVP = null;
+function eye(){ return [target[0] + dist * Math.cos(pitch) * Math.sin(yaw), target[1] + dist * Math.sin(pitch), target[2] + dist * Math.cos(pitch) * Math.cos(yaw)]; }
+function project(p){ const m = MVP; const x = m[0]*p[0]+m[4]*p[1]+m[8]*p[2]+m[12], y = m[1]*p[0]+m[5]*p[1]+m[9]*p[2]+m[13], w = m[3]*p[0]+m[7]*p[1]+m[11]*p[2]+m[15];
+  return w <= 0.1 ? null : [(x / w * 0.5 + 0.5) * W, (1 - (y / w * 0.5 + 0.5)) * H, w]; }
+function resize(){ DPR = Math.min(2, devicePixelRatio || 1); const r = APP.getBoundingClientRect(); W = r.width; H = r.height;
+  for (const c of [cv, lc]) { c.width = Math.round(W * DPR); c.height = Math.round(H * DPR); } lx.setTransform(DPR, 0, 0, DPR, 0, 0); }
+addEventListener("resize", resize);
+
+function build(){
+  const pts = [], ln = [];
+  const L = (a, b, c) => ln.push(...a, ...c, ...b, ...c);
+  const day = document.documentElement.dataset.theme === "day";
+  const grid = day ? [0,0,0,.12] : [0,.95,1,.09], spine = day ? [0,.3,.35,.35] : [0,.95,1,.28];
+  for (let x = 0; x <= 17; x++) L(pos({x, y:-0.6, z:0, a:0}), pos({x, y:-0.6, z:0, a:3}), grid);           // floor across æ
+  for (let a = 0; a <= 3; a++) L(pos({x:0, y:-0.6, z:0, a}), pos({x:17, y:-0.6, z:0, a}), a ? grid : spine);
+  const cols = new Map();
+  A.forEach((n, i) => { const k = n.x + ":" + n.z + ":" + n.a; const c = cols.get(k) || {n, top:0}; c.top = Math.max(c.top, +n.y || 0); cols.set(k, c);
+    const col = AUTH_COL[Math.max(0, Math.min(3, +n.a || 0))];
+    const s = i === sel ? 2.2 : i === hot ? 1.7 : 1.15; pts.push(...pos(n), ...col, i === sel || sel < 0 ? 1 : .55, s); });
+  for (const c of cols.values()) L(pos({...c.n, y:-0.6}), pos({...c.n, y:c.top}), spine);                     // category spines
+  if (sel >= 0) { const n = A[sel]; L(pos({...n, y:-0.6}), pos(n), [1,.69,.13,.9]); }
+  gl.bindBuffer(gl.ARRAY_BUFFER, bufP); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(pts), gl.DYNAMIC_DRAW); nP = pts.length / 8;
+  gl.bindBuffer(gl.ARRAY_BUFFER, bufL); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(ln), gl.DYNAMIC_DRAW); nL = ln.length / 7;
+}
+let last = performance.now();
+function frame(now){
+  const dt = Math.min(0.05, (now - last) / 1000); last = now;
+  if (wTarget != null) { const d = wTarget - wDeg; wDeg += Math.sign(d) * Math.min(Math.abs(d), 60 * dt); if (Math.abs(d) < 0.5) { wDeg = wTarget; wTarget = null; } syncW(); }
+  else if (auto && $("#spin").getAttribute("aria-pressed") === "true" && !drag) { yaw += dt * 0.08; }
+  if (flyTo) { for (let i = 0; i < 3; i++) target[i] += (flyTo[i] - target[i]) * Math.min(1, dt * 4); dist += (14 - dist) * Math.min(1, dt * 3);
+    if (Math.hypot(...sub(flyTo, target)) < 0.02) flyTo = null; }
+  if (gl) {
+    gl.viewport(0, 0, cv.width, cv.height);
+    const day = document.documentElement.dataset.theme === "day"; gl.clearColor(day ? .957 : .02, day ? .937 : .027, day ? .894 : .04, 1); gl.clear(gl.COLOR_BUFFER_BIT);
+    MVP = mul(persp(0.9, W / H, 0.1, 200), look(eye(), target));
+    build();
+    gl.useProgram(PL); gl.uniformMatrix4fv(gl.getUniformLocation(PL, "M"), false, MVP); gl.bindVertexArray(vaoL); gl.drawArrays(gl.LINES, 0, nL);
+    gl.useProgram(PP); gl.uniformMatrix4fv(gl.getUniformLocation(PP, "M"), false, MVP); gl.uniform1f(gl.getUniformLocation(PP, "dpr"), DPR);
+    gl.bindVertexArray(vaoP); gl.drawArrays(gl.POINTS, 0, nP); gl.bindVertexArray(null);
+    labels();
+  }
+  requestAnimationFrame(frame);
+}
+function labels(){
+  lx.clearRect(0, 0, W, H); const day = document.documentElement.dataset.theme === "day";
+  const P = A.map((n, i) => ({i, n, p: project(pos(n))})).filter(o => o.p).sort((a, b) => b.p[2] - a.p[2]);
+  const near = new Set(P.slice(-14).map(o => o.i));
+  lx.textBaseline = "middle";
+  for (const o of P) { if (!(near.has(o.i) || o.i === sel || o.i === hot)) continue;
+    const big = o.i === sel; lx.font = (big ? "600 12px " : "10px ") + "ui-monospace,Menlo,monospace";
+    const t = (o.n.name || o.n.id) + (big ? `  x${o.n.x}:y${o.n.y}:z${o.n.z}:æ${o.n.a}` : "");
+    lx.fillStyle = day ? "rgba(0,0,0," + (big ? .95 : .6) + ")" : "rgba(220,250,255," + (big ? 1 : .62) + ")"; const tw = lx.measureText(t).width, right = o.p[0] + 12 + tw > W - 6;
+    lx.fillText(t, right ? o.p[0] - 12 - tw : o.p[0] + 12, o.p[1]); }
+  const ax = [["x", {x:17.5, y:-0.6, z:0, a:0}], ["y", {x:0, y:11.5, z:0, a:0}], ["æ", {x:0, y:-0.6, z:0, a:3.4}], ["z", {x:0, y:-0.6, z:1.6, a:0}]];
+  lx.font = "600 11px ui-monospace,Menlo,monospace"; lx.fillStyle = day ? "#9a6a00" : "#ffcf5a";
+  for (const [k, n] of ax) { const p = project(pos(n)); if (p) lx.fillText(k, p[0], p[1]); }
+}
+
+/* ---------- touch: orbit, pinch, tap ---------- */
+const ptrs = new Map(); let drag = false, moved = 0, pinch0 = 0;
+cv.addEventListener("pointerdown", e => { cv.setPointerCapture(e.pointerId); ptrs.set(e.pointerId, [e.clientX, e.clientY]); drag = true; moved = 0; if (ptrs.size === 2) { const [a, b] = [...ptrs.values()]; pinch0 = Math.hypot(a[0]-b[0], a[1]-b[1]); } });
+cv.addEventListener("pointermove", e => { if (!ptrs.has(e.pointerId)) { hover(e); return; } const pr = ptrs.get(e.pointerId), dx = e.clientX - pr[0], dy = e.clientY - pr[1]; ptrs.set(e.pointerId, [e.clientX, e.clientY]);
+  if (ptrs.size === 1) { yaw -= dx * 0.008; pitch = Math.max(-1.2, Math.min(1.35, pitch + dy * 0.006)); moved += Math.abs(dx) + Math.abs(dy); }
+  else if (ptrs.size === 2) { const [a, b] = [...ptrs.values()], d = Math.hypot(a[0]-b[0], a[1]-b[1]); if (pinch0) dist = Math.max(6, Math.min(60, dist * pinch0 / d)); pinch0 = d; moved += 99; } });
+const up = e => { if (!ptrs.has(e.pointerId)) return; ptrs.delete(e.pointerId); if (!ptrs.size) { drag = false; if (moved < 8) tap(e); } };
+cv.addEventListener("pointerup", up); cv.addEventListener("pointercancel", up);
+cv.addEventListener("wheel", e => { e.preventDefault(); dist = Math.max(6, Math.min(60, dist * (1 + e.deltaY * 0.001))); }, {passive:false});
+function pick(e){ const r = APP.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top; let b = -1, bd = 30;
+  A.forEach((n, i) => { const p = project(pos(n)); if (!p) return; const d = Math.hypot(p[0] - x, p[1] - y); if (d < bd) { bd = d; b = i; } }); return b; }
+function hover(e){ if (e.pointerType === "mouse") hot = pick(e); }
+function tap(e){ const i = pick(e); if (i >= 0) { select(i); openSheet(i); } else { sel = -1; closeSheet(); } }
+function select(i){ sel = i; flyTo = pos(A[i]); $("#spin").setAttribute("aria-pressed", "false"); }
+
+/* ---------- inspector (human edits → draft + receipt) ---------- */
+function cats(){ $("#e_cat").replaceChildren(...META.categories.map(c => Object.assign(document.createElement("option"), {value:c, textContent:c}))); }
+function openSheet(i){ const n = A[i], t = T[lang]; $("#sh_t").textContent = `${n.name || n.id}`;
+  $("#e_name").value = n.name || ""; $("#e_url").value = n.url || ""; $("#e_cat").value = n.cat || ""; $("#e_desc").value = n.desc || "";
+  ["x","y","z","a"].forEach(k => $("#e_" + k).value = n[k] ?? 0); $("#sheet").classList.add("on"); $("#e_note").textContent = t.note; $("#e_axes").textContent = t.axes; }
+function closeSheet(){ $("#sheet").classList.remove("on"); }
+$("#sh_x").onclick = () => { closeSheet(); sel = -1; };
+$("#sh_open").onclick = () => { if (sel >= 0) propose({kind:"open", n:A[sel]}); closeSheet(); };
+$("#e_save").onclick = async () => { if (sel < 0) return; const n = A[sel], before = clone(n);
+  n.name = $("#e_name").value.trim() || n.id; n.url = $("#e_url").value.trim(); n.cat = $("#e_cat").value; n.desc = $("#e_desc").value;
+  for (const k of ["x","y","z","a"]) { const v = parseInt($("#e_" + k).value, 10); n[k] = Number.isFinite(v) ? (k === "a" ? Math.max(0, Math.min(3, v)) : v) : 0; }
+  const ch = {}; for (const k of Object.keys(n)) if (JSON.stringify(n[k]) !== JSON.stringify(before[k])) ch[k] = [before[k], n[k]];
+  saveDraft(); const r = chain ? await chain.add("space.edit", {id:n.id, changes:ch, by:"HUMAN://ROOT"}) : null;
+  flyTo = pos(n); status(); say(T[lang].saved(n.name, r ? r.i : "–", r ? r.sha256.slice(0, 8) : ""), "approved"); closeSheet(); };
+$("#e_del").onclick = async () => { if (sel < 0) return; const n = A.splice(sel, 1)[0]; sel = -1; saveDraft();
+  if (chain) await chain.add("space.remove", {id:n.id, was:n, by:"HUMAN://ROOT"}); status(); say(T[lang].del(n.name || n.id), "idle"); closeSheet(); };
+$("#add").onclick = async () => { const id = "new-" + Date.now().toString(36), n = {id, name:id, url:"/", cat:META.categories[0] || "demo", x:0, y:0, z:0, a:0, desc:"", access:"read"};
+  A.push(n); saveDraft(); if (chain) await chain.add("space.add", {id, by:"HUMAN://ROOT"}); select(A.length - 1); openSheet(A.length - 1); status(); say(T[lang].added, "idle"); };
+$("#exp").onclick = async () => { const out = {...clone(LIVE || {}), addresses:A, count:A.length,
+    version: LIVE ? LIVE.version.replace(/(\d+)$/, m => String(+m + 1)) + "-draft" : "draft",
+    "x-ae-space": {exported_at:new Date().toISOString(), from:SRC, from_version:LIVE && LIVE.version, changes:diffCount(), receipts_head: chain ? chain.head() : null, publish:"human commits this file"}};
+  const b = new Blob([JSON.stringify(out, null, 2)], {type:"application/json"}), a = Object.assign(document.createElement("a"), {href:URL.createObjectURL(b), download:"ae-atlas.json"});
+  document.body.append(a); a.click(); a.remove(); if (chain) chain.add("space.export", {changes:diffCount(), count:A.length}); say(T[lang].exp, "idle"); };
+$("#rst").onclick = () => propose({kind:"reset"});
+
+/* ---------- agent: intents, hold to decide ---------- */
+const STOP = new Set("abre abrir open the una uno los las del para with from that this edita edit editar ve vai go to a al el la de para".split(" "));
+const toks = x => String(x).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").split(/[^a-z0-9æ]+/).filter(w => w.length > 1 && !STOP.has(w));
+function find(s){ const qq = toks(s); if (!qq.length) return -1; let b = -1, bs = 0;
+  A.forEach((n, i) => { const hay = toks(n.id + " " + n.name + " " + n.url + " " + n.cat).join(" "); const sc = qq.reduce((t, w) => t + (hay.includes(w) ? (hay.split(" ").includes(w) ? 2 : 1) : 0), 0); if (sc > bs) { bs = sc; b = i; } });
+  return b; }
+let pending = null, holdT = 0, holdRaf = 0; const HOLD_MS = 1000;
+function propose(p){ pending = p; const t = T[lang];
+  $("#holdl").textContent = p.kind === "reset" ? t.rsthold : t.hold(p.n.name || p.n.id); $("#hold").classList.add("on");
+  if (chain) chain.add("space.propose", {kind:p.kind, id:p.n && p.n.id});
+  say(p.kind === "reset" ? t.rst : t.ask(p.n.name || p.n.id), "awaiting_approval"); }
+function cancelHold(silent){ cancelAnimationFrame(holdRaf); holdT = 0; $("#holdbtn i").style.width = "0"; if (!pending) return; const p = pending; pending = null; $("#hold").classList.remove("on");
+  if (!silent) { if (chain) chain.add("space.refuse", {kind:p.kind, id:p.n && p.n.id}); say(T[lang].cancel, "refused"); } }
+function holdStart(e){ e.preventDefault(); if (!pending) return; holdT = performance.now();
+  const step = () => { if (!holdT) return; const pr = Math.min(1, (performance.now() - holdT) / HOLD_MS); $("#holdbtn i").style.width = pr * 100 + "%"; if (pr >= 1) return approve(); holdRaf = requestAnimationFrame(step); }; step(); }
+function holdEnd(){ if (holdT && pending) { holdT = 0; cancelAnimationFrame(holdRaf); $("#holdbtn i").style.width = "0"; } }
+async function approve(){ holdT = 0; const p = pending; pending = null; $("#hold").classList.remove("on"); $("#holdbtn i").style.width = "0";
+  if (p.kind === "reset") { try { localStorage.removeItem(DRAFT); } catch(_){} A = clone(LIVE.addresses); sel = -1; if (chain) await chain.add("space.reset", {by:"HUMAN://ROOT"}); status(); return say(T[lang].rstok, "approved"); }
+  const url = /^https?:/.test(p.n.url) ? p.n.url : BASE + (p.n.url || "/");
+  const r = chain ? await chain.add("space.open", {id:p.n.id, url, hold_ms:HOLD_MS, decided_by:"HUMAN://ROOT"}) : null;
+  f.setState("approved"); $("#cap").textContent = T[lang].open(p.n.name || p.n.id) + (r ? ` · #${r.i} ${r.sha256.slice(0, 8)}` : "");
+  setTimeout(() => { location.href = url; }, 700); }
+$("#holdbtn").addEventListener("pointerdown", holdStart); ["pointerup","pointerleave","pointercancel"].forEach(ev => $("#holdbtn").addEventListener(ev, holdEnd));
+$("#holdbtn").addEventListener("keydown", e => { if ((e.key === " " || e.key === "Enter") && !e.repeat) holdStart(e); }); $("#holdbtn").addEventListener("keyup", holdEnd);
+$("#nohold").onclick = () => cancelHold(false);
+
+async function handle(raw){
+  const s = String(raw || "").trim().toLowerCase(); if (!s) return; const t = T[lang]; cancelHold(true);
+  if (chain) chain.add("space.input", {lang, chars:s.length});
+  f.setState("thinking"); await new Promise(r => setTimeout(r, 300));
+  if (/(rota|rotate|gira|4d|cuarta|fourth|autoridad|authority)/.test(s)) { wTarget = wDeg < 45 ? 90 : 0; return say(t.rot, "idle"); }
+  if (/(ayuda|help|ajuda|qu[eé] puedes)/.test(s)) return say(t.help, "idle");
+  const i = find(s); if (i < 0) return say(t.none, "idle");
+  const n = A[i];
+  if (/^(edita|edit|editar)\b/.test(s)) { select(i); openSheet(i); return say(t.edit(n.name || n.id), "idle"); }
+  if (/^(ve a|ve|go|vai|ir|muestra|show|mostra)\b/.test(s)) { select(i); return say(t.go(n.name || n.id), "idle"); }
+  select(i); return propose({kind:"open", n});
+}
+$("#send").onclick = () => { const v = $("#txt").value; $("#txt").value = ""; handle(v); };
+$("#txt").addEventListener("keydown", e => { if (e.key === "Enter") $("#send").click(); });
+const SR = window.SpeechRecognition || window.webkitSpeechRecognition; let rec = null;
+$("#mic").onclick = () => { if (!SR) return; if (rec) return rec.stop();
+  rec = new SR(); rec.lang = {es:"es-MX", en:"en-US", pt:"pt-BR"}[lang]; rec.interimResults = true; let fin = "";
+  $("#mic").setAttribute("aria-pressed", "true"); f.setState("listening"); $("#cap").textContent = T[lang].mic;
+  rec.onresult = e => { let x = ""; for (const r of e.results) { x += r[0].transcript; if (r.isFinal) fin = x; } $("#txt").value = x; };
+  rec.onend = () => { rec = null; $("#mic").setAttribute("aria-pressed", "false"); const x = (fin || $("#txt").value).trim(); $("#txt").value = ""; x ? handle(x) : f.setState("idle"); };
+  try { rec.start(); } catch(_){ rec = null; $("#mic").setAttribute("aria-pressed", "false"); } };
+
+/* ---------- voice + caption ---------- */
+f.speaker = (text, l) => (l || lang) === "es" && ES && ES.isReady() ? ES.speak(text, {source:"ae-space", onLevel:(lv, r, end) => end ? f.speaking(false) : f.speaking(true, lv, r)}) : null;
+async function say(text, state){ $("#cap").textContent = text; const r = ES && ES.isReady() && lang === "es" ? await f.say(text, lang) : null;
+  if (!r || r.ok === false) { let k = 0, n = Math.min(48, text.split(/\s+/).length * 3); await new Promise(res => { const tk = () => { if (k++ >= n) { f.speaking(false); return res(); } f.speaking(true, .3 + .6 * Math.abs(Math.sin(k * 1.3)), 0); setTimeout(tk, 85); }; tk(); }); }
+  if (state) f.setState(state); status(); }
+$("#vbtn").onclick = () => { if (!ES) return; if (ES.isReady()) return; $("#vbtn").textContent = "…"; ES.enable().then(() => status()).catch(() => { $("#vbtn").textContent = "🔇"; }); };
+
+/* ---------- status, theme, lang, agent ---------- */
+function syncW(){ $("#w").value = Math.round(wDeg); $("#wl").textContent = "æ " + Math.round(wDeg) + "°"; }
+$("#w").addEventListener("input", e => { wTarget = null; wDeg = +e.target.value; syncW(); status(); });
+$("#w").addEventListener("change", () => { if (chain) chain.add("space.rotate", {w_deg:Math.round(wDeg)}); });
+$("#spin").onclick = e => e.currentTarget.setAttribute("aria-pressed", e.currentTarget.getAttribute("aria-pressed") !== "true");
+const SC = {idle:"var(--c)", thinking:"#9ad8ff", awaiting_approval:"var(--amb)", approved:"var(--ok)", refused:"var(--bad)", error:"var(--bad)", listening:"var(--c)", speaking:"var(--c)", sleep:"#3a7f88"};
+function status(){ const t = T[lang]; $("#st").textContent = t.st(A.length, diffCount(), Math.round(wDeg)); $("#dot").style.background = SC[f.state] || "var(--c)";
+  $("#vbtn").textContent = ES && ES.isReady() ? "🔊" : "🔇";
+  $("#legend").style.top = ($("#top").getBoundingClientRect().height + 6) + "px";
+  $("#legend").innerHTML = ""; t.auth.forEach((a, k) => { const d = document.createElement("div"); d.textContent = `æ${k} ${a}`; const i = document.createElement("i"); i.style.background = `rgb(${AUTH_COL[k].map(v => v * 255 | 0)})`; d.append(i); $("#legend").append(d); }); }
+function render(){ const t = T[lang]; document.documentElement.lang = lang; f.setAttribute("lang", lang); $("#lang").textContent = lang.toUpperCase();
+  $("#txt").placeholder = t.place; $("#foot").textContent = t.foot; $("#e_save").textContent = t.save; $("#e_del").textContent = t.delete; $("#sh_open").textContent = t.openb; $("#nogl").textContent = t.nogl; status(); }
+$("#lang").onclick = () => { lang = {es:"en", en:"pt", pt:"es"}[lang]; render(); };
+$("#theme").onclick = () => { const d = document.documentElement; d.dataset.theme = d.dataset.theme === "day" ? "" : "day"; try { localStorage.pc_term_theme = d.dataset.theme || "night"; } catch(_){} };
+try { if (localStorage.pc_term_theme === "day") document.documentElement.dataset.theme = "day"; } catch(_){}
+function describe(){ return {type:"ae.space/0.1", authority:"HUMAN://ROOT", src:SRC, live_version:LIVE && LIVE.version, count:A.length, draft_changes:diffCount(),
+  w_deg:Math.round(wDeg), axes:{x:"category ordinal", y:"item ordinal", z:"depth", "æ":META.authority_axis}, selected: sel >= 0 ? A[sel] : null, pending: pending && {kind:pending.kind, id:pending.n && pending.n.id},
+  face: f.describe ? f.describe() : null, receipts: chain ? {chain:"ae-space", n:chain.length, head:chain.head()} : null,
+  rules:["screen only","edits are a local draft; publishing is a human commit","opening and resetting need a 1 s human hold"]}; }
+$("#agent").onclick = e => { const on = e.currentTarget.getAttribute("aria-pressed") !== "true"; e.currentTarget.setAttribute("aria-pressed", on); $("#agentout").classList.toggle("on", on); };
+setInterval(() => { if ($("#agentout").classList.contains("on")) $("#agentout").textContent = JSON.stringify(describe(), null, 1); }, 500);
+f.addEventListener("asimov-face", status);
+window.AE_SPACE = Object.freeze({describe, input:handle, select:id => { const i = A.findIndex(n => n.id === id); if (i >= 0) select(i); return i >= 0; }, rotate:d => { wTarget = Math.max(0, Math.min(90, +d)); }});
+
+resize(); render(); if (q.has("agent")) $("#agent").click(); if (q.get("w")) { wDeg = Math.max(0, Math.min(90, +q.get("w"))); syncW(); }
+requestAnimationFrame(frame); load();
+</script></body></html>
