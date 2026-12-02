@@ -1,0 +1,11 @@
+{
+  "_note": "Single source of truth for affiliate links used across this site. Forks may keep these to credit upstream, or replace them with their own partner IDs.",
+  "doola": {
+    "name": "doola",
+    "url": "https://partnersps.doola.com/hhsoqhb23250"
+  },
+  "nous": {
+    "name": "Nous Research Portal",
+    "url": "https://portal.nousresearch.com/r/yael"
+  }
+}
