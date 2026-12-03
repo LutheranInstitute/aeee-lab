@@ -20,7 +20,9 @@
     "gospel_agent": "https://lutheraninstitute.github.io/bookstores/lab/gospel/agent/llms.txt",
     "opc": "https://lutheraninstitute.github.io/aeee-lab/lab/opc/",
     "agentic_environments": "https://lutheraninstitute.github.io/aeee-lab/lab/env/",
-    "codae_mail": "https://lutheraninstitute.github.io/aeee-lab/lab/codae-mail/"
+    "codae_mail": "https://lutheraninstitute.github.io/aeee-lab/lab/codae-mail/",
+    "humanos": "https://lutheraninstitute.github.io/aeee-lab/lab/humanos/",
+    "sovaereign": "https://lutheraninstitute.github.io/aeee-lab/lab/sovaereign/"
   },
   "checkout": "none",
   "authority": {
@@ -58,6 +60,24 @@
         "Nous Portal (referral)",
         "Hark Pro class"
       ],
+      "status": "lab"
+    },
+    "humanos": {
+      "path": "lab/humanos/",
+      "address": ">_æ://#opensourceware · humanos",
+      "audience": "people first (es); the agent layer kept below",
+      "reads": "https://myaelmendez.github.io/estate.json (live, never copied)",
+      "source": "MYaelMendez/MYaelMendez.github.io@gh-pages index.html (2026-12-01)",
+      "copy": "draft, pending Yæl",
+      "status": "lab"
+    },
+    "sovaereign": {
+      "path": "lab/sovaereign/",
+      "address": "soværeign · S·R·D·K",
+      "audience": "anyone measuring financial sovereignty (es/en)",
+      "note": "illustrative math, not investment advice; no affiliate links; no CDN (fonts vendored, OFL)",
+      "tests": "node --test tests/*.test.mjs",
+      "source": "soværeign/0 commit 1d53e3f",
       "status": "lab"
     }
   },
