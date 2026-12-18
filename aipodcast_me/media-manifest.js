@@ -2,12 +2,12 @@
 const MEDIA = {
   "brand": "aipodcast.me",
   "hub": "AI PODCAST HQ · MEDIA",
-  "generated": "2026-10-05",
-  "video_count": 12,
+  "generated": "2026-12-13T08:15:16Z",
+  "video_count": 18,
   "audio_count": 4,
-  "total_video_mb": 150.0,
+  "total_video_mb": 193.24,
   "total_audio_mb": 2.84,
-  "all_pass": true,
+  "all_pass": false,
   "videos": [
     {
       "file": "storyboards.mp4",
@@ -251,6 +251,163 @@ const MEDIA = {
       "width": 1920,
       "height": 1080,
       "fps": 30
+    },
+    {
+      "file": "robot-env.mp4",
+      "title": "robot:// — three bodies, ONE MuJoCo world, 9:16",
+      "source": "Every robot in the estate in one physics world, one camera, one trace. Not three panels.",
+      "pipeline": "MuJoCo (mj_step) + tinyCUDA CuPy raster (no OpenGL)",
+      "date": "2026-11-22",
+      "kind": "robot",
+      "where": "aipodcast_me",
+      "duration_s": 4.0,
+      "size_mb": 1.55,
+      "width": 720,
+      "height": 1280,
+      "fps": 24.0,
+      "frames": 96,
+      "spec": "spec-robot-env.json",
+      "receipt_sha256": "91cdcd342b9b1abd",
+      "vision": {
+        "calidad": "PASS",
+        "luminancia": 43.7,
+        "contraste": 43.98,
+        "movimiento": 1.216,
+        "frames_negros": 0,
+        "receipt": "968f73796a64b3a2e84a581ab4cd12ec0279ea5b3ee1a738e873fc03166d6e0f"
+      }
+    },
+    {
+      "file": "host-performs-916.mp4",
+      "title": "wætz:// — THE HOST PERFORMS",
+      "source": "the real Menlo Asimov-1 CAD atlas (hash-sealed), nine states",
+      "pipeline": "PIL -> h264_nvenc -> SupervisorVideo",
+      "date": "2026-11-24",
+      "kind": "capability",
+      "where": "root",
+      "duration_s": 10.0,
+      "size_mb": 3.04,
+      "width": 720,
+      "height": 1280,
+      "fps": 24,
+      "frames": 240,
+      "vision": {
+        "calidad": "PASS",
+        "luminancia_media": 28.45,
+        "contraste_medio": 45.68,
+        "movimiento_medio": 13.357,
+        "frames_negros": "0 / 12"
+      },
+      "receipt": "C:/æ/github-pages/aipodcast_me/host-performs-916.receipt.json"
+    },
+    {
+      "file": "fleet-performs.mp4",
+      "title": "robot:// — THE FLEET PERFORMS",
+      "source": "The substrate existed (one world, one address space, one gate) but the bodies did not move. This is the film where they perform — and every pose comes from a trace, never from a keyframe.",
+      "pipeline": "one MuJoCo world (shared MjSpec) + tinyCUDA CuPy raster; poses SET from traces",
+      "date": "2026-11-24",
+      "kind": "robot",
+      "where": "aipodcast_me",
+      "duration_s": 11.0,
+      "size_mb": 2.5,
+      "width": 720,
+      "height": 1280,
+      "fps": 24.0,
+      "frames": 264,
+      "spec": "spec-fleet-performs.json",
+      "receipt_sha256": "8c0e649cc8a56600",
+      "vision": {
+        "calidad": "PASS",
+        "luminancia": 41.17,
+        "contraste": 26.77,
+        "movimiento": 8.839,
+        "frames_negros": 0,
+        "receipt": "57c016cfd5d8c49733090124338acb13113321eda3ec2dee612e5ef9980a6350"
+      }
+    },
+    {
+      "file": "rtx-raster-explainer-916.mp4",
+      "title": "NATIVE RASTER — the RTX path without OpenGL",
+      "source": "PIL motion graphics from a measured CUDA torus probe; 24-frame orbit; 2852 frames at 24 fps; 720×1280.",
+      "pipeline": "PIL → NVENC (H.264) + AAC · tinycudavideo seam gate · SupervisorVideo receipt",
+      "date": "2026-12-11",
+      "kind": "pipeline",
+      "where": "aipodcast_me",
+      "duration_s": 118.833,
+      "size_mb": 21.0,
+      "width": 720,
+      "height": 1280,
+      "fps": 24.0,
+      "frames": 2852,
+      "bitrate_mbps": 1.41,
+      "spec": "spec-rtx-raster-explainer.json",
+      "receipt_sha256": "4dce0ee7cff0b54892",
+      "receipt": "rtx-raster-explainer-916.receipt.json",
+      "page": "rtx-raster-explainer.html",
+      "vision": {
+        "calidad": "PASS",
+        "luminancia": 29.43,
+        "contraste": 31.75,
+        "movimiento": 2.835,
+        "frames_negros": 0,
+        "receipt": "a4f738682f245af04a4f138d60e5985169208f345de4f78ed068ac0cb209f774",
+        "ledger_hash": "4dce0ee7cff0b548923af7951deabcaf16a1ff8bee7a4f507323a4be2eb3849b",
+        "sha256": "1212885b4cfd907527c4820b40e56369a6a88aafbe07c1c33ff0bac1b51a3c54"
+      }
+    },
+    {
+      "file": "boeing-747-400-studio-12s.mp4",
+      "title": "747 — THE OTHER STUDIO",
+      "source": "A 12-second studio film for the 747: ground/title, takeoff, flight, and approach. One camera, one continuous world, no compositing panels.",
+      "pipeline": "Three.js scene → frames → h264_nvenc → SupervisorVideo gate",
+      "date": "2026-12-13",
+      "kind": "robot",
+      "where": "aipodcast_me",
+      "duration_s": 12.0,
+      "size_mb": 10.12,
+      "width": 1920,
+      "height": 1080,
+      "fps": 24.0,
+      "frames": 288,
+      "spec": "spec-boeing-747-400-studio.json",
+      "receipt_sha256": "1604c29b49bb1c05",
+      "vision": {
+        "calidad": "PASS",
+        "luminancia": 126.25,
+        "contraste": 26.48,
+        "movimiento": 12.813,
+        "frames_negros": 0,
+        "receipt": "b786420382ffcc9a1aa8618c135823d295d6a07ebc3de96cd45655cc28ac5d17"
+      }
+    },
+    {
+      "file": "latam-voca-latam-90.mp4",
+      "title": "TINY VOCA LATAM — 90",
+      "source": "Deterministic tiny-voca voice plan → fixed-mix/pitch de novo cast → PIL renderer → NVENC encode → SupervisorVideo gate",
+      "pipeline": "det_voice → fixed mix/pitch → PIL → h264_nvenc → AAC → vidæo.py verify",
+      "date": "2026-12-13",
+      "kind": "pipeline",
+      "where": "aipodcast_me",
+      "duration_s": 90.0,
+      "size_mb": 5.07,
+      "width": 720,
+      "height": 1280,
+      "fps": 24.0,
+      "frames": 2160,
+      "bitrate_mbps": 0.5,
+      "spec": "spec.json",
+      "receipt_sha256": "3e8b75ff41a82f",
+      "receipt": "latam-voca-latam-90.receipt.json",
+      "page": "latam-voca-latam-90.html",
+      "vision": {
+        "calidad": "PASS",
+        "luminancia": 30.5,
+        "contraste": 37.73,
+        "movimiento": 1.734,
+        "frames_negros": 0,
+        "receipt": "35fe56da3314400d85ed7cf22152381e6e52bb785faa5c77b8c93423dbbfc14b",
+        "sha256": "3e8b75ff41a82fe8190eec1143314ae6ea12ba0b84ca323dd48fc9ea4f55b54a"
+      }
     }
   ],
   "audio": [
@@ -296,5 +453,14 @@ const MEDIA = {
       "sample_rate": "24000"
     }
   ],
-  "episodes": 1
+  "episodes": 1,
+  "gated_count": 13,
+  "ungated_count": 5,
+  "ungated": [
+    "cuda-mcp2.mp4",
+    "fleet-waves-development.mp4",
+    "holomesh.mp4",
+    "markets-radar-timestamp.mp4",
+    "markets-radar.mp4"
+  ]
 };

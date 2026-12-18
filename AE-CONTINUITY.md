@@ -3873,6 +3873,28 @@ and Blender (review sheet only). Plugin `blender` remains disabled behind the
 unrelated `config_backends` admission error; Blender 5.3.0 + add-on v1.0.3 are
 installed and hash-verified but `blender.exe` is not on `PATH`.
 
+## 2026-11-24 — kænbæn 9:16 (single column)
+
+**Built.** `agents/kanban_mobile.py` reads `kanban-unified.json` read-only and
+emits `github-pages/kanban-mobile.html`. Five desktop lanes become scrollable
+chips; 466 cards become one thumb-scrollable stack; opening a card or
+`OPEN CONTROLS` reveals a bottom sheet with native status, evidence, source
+toggles and the content hash. No DB writes, no network calls, no external fonts.
+The desktop board now cross-links it (`9:16 MOBILE →`).
+
+**Measured.** 540×960; `ALL 466` chip = 466 DOM cards; `VERIFY` filter → 9
+cards; turning `tiny` off inside VERIFY → 2; card detail opens with
+`irl:audit:cuda-blueprint`; controls sheet shows `d8d0ab0f…` (that snapshot).
+After a concurrent writer grew Hermes to 466 cards, regenerated both surfaces:
+new content `6569c57aa0c39e3d`, `--check` OK.
+
+**Verdict drift is honest.** `fanin.py` moved from BLOCKED to **PASS**
+(`b30c966fff805a69`) because other agents resolved the flaky doctors — the gate
+did not change. `truth.json` was regenerated to match.
+
+**Remaining.** Not pushed; these are local github-pages artifacts. Blender's
+9:16 review sheet is still unbuilt.
+
 ## 102. pet: la transparencia ya estaba en el atlas; el fallo era la ruta (2026-11-24)
 
 **Medido antes de tocar nada:** `picoasimov-atlas.webp` es **1536×1872 con 91% de píxeles
@@ -4174,3 +4196,142 @@ elige a qué puerta hablas, no concede nada.
 Ahora el caret es solo `>_` y el campo completa. Verificado tras el fix.
 
 **No implementado:** que estos sigilos ejecuten algo. Hoy resuelven *identidad y ruta*, no acción.
+
+
+## 2026-12-05 · Plæyr top-of-home banner
+
+**Intent:** Add a compact, expandable Plæyr entry beneath the three existing home tickers without displacing the Asimov hero, console, film, estate explorer, or the OpenAI Site.
+
+- Destination: `gh-pages/index.html`, additive `<details id="plaeyr-banner">` before `<div class="core">`.
+- Player: existing `CommandPrompt/plaeyr` Hugging Face Space; loads on expansion only and unloads on collapse. An external full-player link, Institute cinema link, and film provenance link remain available without embedding.
+- Film: public experimental Film 19 at `https://lutheraninstitute.github.io/molt-photos/experiments/plaeyr-film19/film19.mp4`. Its public bytes were verified previously (SHA-256 `0b2afa1d7d1e58295e4d5cf6746addaeee276133ddb6a5ac82116336e793fc56`). The film remains unapproved by the principal.
+- Saved source commit: `2b9cd494462c0089126cec173e70986ae990022d` (branch `gh-pages`).
+- Verified source read-back: banner markup, lazy iframe wiring, unload-on-close, existing `heroPet`, original `moh-masterpiece-916.mp4`, console and three tickers present.
+- GitHub Pages run `47568383478` was `in_progress` at inspection; public homepage returned the **previous** page (the banner was absent). Deployment and embedded browser interactions were not yet verified at this checkpoint.
+- This change does not touch the independent OpenAI Site or transfer session authority. It is a homepage access point to a separate existing player.
+
+## 2026-12-06 · PÆGER GREEN homepage theme candidate
+
+- Surface: GitHub Pages root `index.html`, based on `gh-pages` revision `0926adf6f1990f4a77890a8c48a81bdff3b3aea7`; fetched baseline matched the live HTML.
+- The theme picker retains Night (default) and Day, and adds the optional PÆGER GREEN preset with Holomesh LCD stops `#C7E397` and `#A8C57B` at 130°, ink `#1A321B` and border/shadow color `#68894E`. Theme selection stays in the browser and is independent of white-label identity.
+- Checks: JavaScript selection, stored preference, invalid/blocked storage fallback and theme-color metadata checked with Node. Browser rendering and post-deployment checks remain pending. No deployment or provider action performed.
+- Owner approval: “Publish the theme.” Scope: PÆGER GREEN on the GitHub Pages homepage only.
+
+## 2026-12-06 · Live æ://space on the GitHub Pages homepage
+
+- Surface: root `index.html`, based on `8c5c1843585562578cf2186452be6b7203bb49cd`. Owner: “This should be integrated into our homepage and seeks to stay up to date”.
+- Reuses the public Institute `aeee-lab/lab/home/space/` deployment as the sole embed and full-screen destination. The homepage does not mirror atlas data or pin a release. The upstream code fetches the Yæl and Institute atlas files without caching. There is no chat synchronization or new authority.
+- The frame mounts only on open and unmounts on collapse. The separate full-screen link works without JS. No private Studio atlas, local draft, or uploaded zip is included. Mobile/WebGL performance depends on the upstream app and the device.
+- Source and mount/unmount logic checked before publication. Pages and interaction verification are separate from this commit.
+
+## 2026-12-07 · Intentional first line and Faithful Cushion
+
+- Add one public read-only intent: `æ:///ver/filmreel-001`. The share URL loads the existing homepage with `#intent=ver/filmreel-001`, shows the allowlisted æ TV CH 23 destination, and performs no auto-navigation or provider execution. Existing console, theme, estate, ticker and GitHub TV stay independent.
+- Faithful Cushion: collapsed by default and silent until a play gesture. Matthew 6:9–13 in German (Lutherbibel 1912) and the five languages already in the æ selector (EN, ES, PT, FR, 中文); each language's own public-domain edition and eSpeak NG recording are identified in `assets/faithful-cushion/prayers.json`. Native controls, static transcript, stop and reduced-motion support. No voice or tracking requests at runtime.
+- Preview checks: Chrome started all six local MP3s unmuted on Recite; unknown command was rejected and the exact command resolved without leaving the homepage. Existing site dependencies outside the preview are unchanged. iPhone playback of this new rail is not yet attested.
+## 2026-12-11 · TEKNIUM / the agent that builds itself
+
+- Surface: `ae-tv/teknium-001/` (new), linked from `ae-tv/index.html` and `ae-tv/canales.json` (27 channels).
+- Film: `film.mp4` — 1080×1920, 24 fps, 240 frames, 10.0s, H.264/yuv420p, no audio; 1,124,759 bytes; SHA-256 `ce9ffcdca5cc370e8f3b1b85d54470e612a047ce448a5cd5b273a711cfcb0507`.
+- WebM fallback: `film.webm` — VP9, 1080×1920, 24 fps, 240 frames, 10.0s, 441,630 bytes.
+- Gate: PASS — luminance 24.93, contrast 11.87, motion 1.28, black frames 0.0% (12/12 sampled).
+- Exposure repair: first render was refused 12/12 black (luminance 9.13). The background was lifted to `#0E1522 → #1A2436`; the same gate then passed. The gate threshold was not changed.
+- Fleet: fixed `storyboard.json`/`copy.json`; `render.py` and `index.html` built in parallel; `seal.py` ran the gate on the shipped MP4 and wrote the receipts, poster, OG card, and README. QR decodes to `https://myaelmendez.github.io/ae-tv/teknium-001/`.
+- Local page check: the receipt panel renders `GATE PASS — RECEIPT VERIFIED`, the SHA, 24.93 / 11.87 / 1.28, 240/240 frames, 10s, and 1,124,759 bytes. The preview and Playwright runtimes did not decode the video (readyState 0 / fallback text), so playback is not claimed in those runtimes; the container and gate are verified.
+- Deploy: via `kanban_push.py` to `gh-pages`; the pushed commit is the deploy receipt. Live URL follows GitHub Pages/CDN lag.
+- Not superseded: VÆWPORT 003, VÆWPORT 002, the front door, and the rest of the estate are unchanged by this entry.
+
+## 2026-12-11 · VÆWPORT 003 — Hermes Desktop published
+
+- Surface: `ae-tv/vaewport-003/` (new), linked from `ae-tv/index.html` and `ae-tv/canales.json`.
+- Film: `film.mp4` — 1080×1920, 24 fps, 240 frames, 10.0s, H.264/yuv420p, no audio; SHA-256 `0416a878f6547b75ceae2bde08a54eda338e05af1e88d8b818b12a041b88a8c8`.
+- Gate: PASS — luminance 21.16, contrast 27.64, motion 2.773, black frames 0.0%.
+- Local verification: the page loaded `film.mp4` in Electron/Chromium; duration 10.0, advanced currentTime, readyState 4, poster correct. Page QR decodes to `https://myaelmendez.github.io/ae-tv/vaewport-003/`. `surface-receipt.json` covers 13 shipped files.
+- Deploy: via `kanban_push.py` to `gh-pages`; the pushed commit is the deploy receipt. Live URL follows GitHub Pages/CDN lag.
+- Not superseded: VÆWPORT 002, the front door, and the rest of the estate are unchanged by this entry.
+
+## 2026-12-11 · petdex-ae and the new static pages
+
+- Surfaces: `petdex-ae/` (new complete static site), `aipodcast_me/c2-console.html` (new static C2 shell), `aipodcast_me/tiny-voca-latam-demo.html` (new static demo), `privateclient/mobile/index.html` (new 9:16 secret-boundary page).
+- Sync: `gh-pages` fast-forwarded `87a2b0d..cd7d289` (Victus cookbook, rtx-raster-explainer-916 film, ae-tv/teknium-001, VÆWPORT 003).
+- petdex-ae: build receipt verify `PASS asimov-pet: 165024 bytes · 1963ee54ad83601e39adac105117df8a44165e3c4543a4172295893332433f77`; manifest/pet/spritesheet verified; page links resolve to existing `/pet/live.html`, `/pet/raster.html`, `/ASIMOV-PET-EVOLUTION.md`; build receipt, README, NOTICES, LICENSE, build tooling included. `__pycache__` and the duplicate `aipodcast_me/fleet-performs.mp4` were not published; the remote film is authoritative.
+- c2-console: static shell only; the `/api/c2` ledger/command backend is local and is not served by GitHub Pages. Local browser review: page loads, verdict ledger shows `NO LEDGER`; no live C2 action is claimed.
+- tiny-voca: static demo; external Institute/lutheraninstitute iframes and audio are the existing public dependencies, not new hosted assets. Local browser review: page loads.
+- privateclient/mobile: static 9:16 page; broker is `127.0.0.1:7890` and must be local; no secret values are embedded. Local browser review: page loads with broker not probed and no local entries; the public shell does not provide the broker.
+- Checks before commit: `resolver.py verify asimov-pet` PASS; all page links resolve; local browser review of the four pages (pet receipt verified; c2/mobile local-only states; tiny-voca loads); favicon 404s are cosmetic and not part of the page.
+- Deploy: via `kanban_push.py` to `gh-pages`; the pushed content commit and `deploy.json` stamp are recorded; the task records the content SHA. Live URL verification follows GitHub Pages/CDN lag.
+- Not superseded: the rest of the estate is unchanged by this entry.
+
+## 2026-12-11 · Live check — petdex-ae and the new static pages
+
+- Pages build: `built` at commit `27abdfbee` (content `c456d4e9b704`); `/pages` status built.
+- Live HTTP 200 with the new bytes:
+  - `/petdex-ae/` — 14,411 bytes; receipt hash `1963ee54…` and `165,024` present.
+  - `/aipodcast_me/c2-console.html` — 18,637 bytes; `NO LEDGER` present (local-only shell; `/api/c2` unavailable on Pages).
+  - `/aipodcast_me/tiny-voca-latam-demo.html` — 22,549 bytes; `tiny-voca-latam` title marker present.
+  - `/privateclient/mobile/index.html` — 382,260 bytes; `broker not probed` present (local-only vault shell; broker is `127.0.0.1:7890`).
+- Earlier 404s were the Pages build window; the build API now reports `built` for `27abdfbee`; no re-push.
+- Deploy: `kanban_push.py` task `t_af1f7c9a`; content `c456d4e9b704`, stamp `27abdfbeeeb2`.
+
+## 2026-12-12 · VÆWPORT 004 — PÆGER / 916
+
+- Surface: `ae-tv/vaewport-004/` (new), with `index.html`, `film.mp4`, `poster.jpg`, `scene.html`, and `film.receipt.json`.
+- Film: 1080×1920, 24 fps, 240 frames, 10.0s, H.264 Main / yuv420p, no audio; 896,957 bytes; SHA-256 `79813f0f303c7d11600811fc9c7c9fd46d19ab39ec02559c4fffafdbbbbf261a`.
+- Source: deterministic Canvas scene `scene.html` with `__renderFrame(i, total)`; rendered by `æRTXrender / render.mjs` at 240 frames.
+- Gate: PASS — luminance 33.6, contrast 49.73, motion 4.778, 0/12 black frames; supervisor receipt `56cd0e379eafcc15e7120b1c475a7c7aafdcb0ba918d75b987b2a67927523d61`.
+- Playback: Chrome 159 verified `readyState 4`, duration 10, 1080×1920, `currentTime` reached 1.9508, then paused; no error. Range-capable local server on 8812.
+- Human: VLC pane opened; verdict still pending. Not published.
+
+## 2026-12-13 · origin market tape as the main feature
+
+**Intent:** make `/origin/` lead with the sovereign market tape, keep the origin terminal as the console beneath it, and stop the tape from reporting a red fetch failure when the public proxy is unavailable.
+
+**Source**
+- `origin/index.html` — new `.tape-stage`/`.tape-feature` card before `.core`; 980 px cap at ≥900 px, 948 px frame at 1440×1000, receipt + QR links, Open full / Topology / Fullscreen controls, 01-02-03 loop. The origin glyph, coordinate console, atlas mesh and onboarding are retained below.
+- `aipodcast_me/markets.html` — `offlineTape` state; when all 20 fetches fail the HUD reads `OFFLINE TAPE · fallback prices · 0/20 live` instead of `ERROR: All fetches failed`. Partial success still reads `Xs ago · N/20 live`.
+- Re-sealed `markets.html` with tinyqr: sha256 `7670b9fc89eda2771d67d0ae761c83723635b175f799f867b47c5285fe96a6f9`, fingerprint `1cc18a8917380464`, receipt/QR regenerated.
+
+**Measured**
+- Local Chrome 1440×1000: stage 980, frame 948×580 at (241,343), meta row 924–948, viewport 1000; no horizontal overflow (`scrollWidth 1430 < 1440`).
+- Local Chrome 390×844: stage 354, frame 322×489.5 at (34,376); no horizontal overflow (`scrollWidth 390 = 390`).
+- Local iframe: `GPU://WEBGPU LIVE · ORIGIN`, 11/20 live / 58 fps in one run, `OFFLINE TAPE · fallback prices · 0/20 live` in a network-blocked run. The feed is partial by design; the page never claims a full 20/20 it did not fetch.
+- Live after push: `/origin/index.html` and `/origin/?v=4` carry the new marker; `/aipodcast_me/markets.html` carries `OFFLINE TAPE`; live receipt sha256 is `7670b9fc89ed…`.
+
+**Deploy**
+- Content commit `efb90dc53d4aba4bf6d719ecc087c41d8a2c5a0c`; deploy stamp `da7819078d7faca43f425784af4bc7b0a1707417`; task `t_f81703ee` via `kanban_push.py`.
+- Pages build `49155895939`: build job success; deployment 8518390999 reached live. Live no-cache checks passed.
+
+**Not claimed**
+- 20/20 live is not claimed. The public proxy is intermittent; the page renders all 20 tickers with fallback prices and reports the actual live count.
+- Unrelated dirty files in the working tree (`origin/flight/index.html`, other surfaces/untracked assets) were not staged, committed or pushed by this deploy.
+
+**proved** — the integrated tape is live at `/origin/`, the embedded tape is populated, the offline fallback is honest, and the receipt hash matches the sealed artifact.
+
+**broke** — the public market proxy is intermittent; a full 20/20 fetch is not guaranteed, and the sandbox sometimes sees 0/20.
+
+**change** — the origin page now carries the tape as its first main feature; the origin terminal remains the console beneath it.
+
+## 2026-12-13 · root index.html chassis integration
+
+**Intent:** duplicate the origin tape chassis into `myaelmendez.github.io/index.html` without replacing the estate homepage. The tape becomes the first main feature; the existing hero, terminal, atlas and registry stay below it.
+
+**Source**
+- `index.html` — added `.tape-stage`/`.tape-feature` after the Plæyr banner and before `.core`; 980 px cap at ≥900 px, 948 px frame at 1440×1000, receipt/QR links, Open full / Topology / Fullscreen controls, 01-02-03 story. Added a small fullscreen handler for `#root-tape-frame` and theme-aware light/paeger/yellow styling so the card stays legible on the LCD themes.
+- Root design preserved: the `ih-first` rails, bar, tickers, Plæyr banner, hero, rule, console, video, support block, atlas, registry, voices, laboratory, media chain, pet and receipts remain in place.
+
+**Measured**
+- Desktop Chrome 1440×1000: tape 980×863.39 at (222.5, 360.375), frame 948×580 at (238.5, 522.77), iframe `GPU://WEBGPU LIVE · ORIGIN` / `0s ago · 11/20 live`, `scrollWidth 1425 < 1440`; `.core` starts at y=1223.77, i.e. the hero sits below the tape fold.
+- Mobile Chrome 390×844: tape 354×954.70 at (18, 410.56), frame 322×489.52 at (34, 574.75), iframe 11/20 live, `scrollWidth 390 = 390`; no horizontal overflow.
+- Day theme: `.tape-feature` background resolves to `linear-gradient(140deg, rgba(212,175,55,.16), rgb(232,230,223))`; `.tape-story>div` to `rgba(255,255,255,.62)`; story text `rgb(111,106,92)`. Reset to paeger confirmed `data-theme="paeger"`.
+- Visual review desktop/mobile: no clipping, overlap or horizontal scroll; iframe HUD readable; the bottom 01 · TAPE card is cut only by the fold, which is normal scroll.
+
+**Not claimed**
+- 20/20 live is not claimed; this run sees 11/20 and the page still renders the offline fallback at 0/20.
+- The hero begins below the tape at y=1223.77 on a 1000 px viewport; that is the consequence of making the tape the first main feature. If the hero must be above the fold, the tape should move after `.core` instead.
+
+**proved** — the origin tape chassis is integrated into the root homepage, fills the viewport without overflow at desktop and mobile widths, and remains populated with the live tape.
+
+**broke** — the public market proxy is intermittent; 20/20 live is not guaranteed.
+
+**change** — the homepage now leads with the market tape and keeps the estate hero as the console beneath it.
+

@@ -646,6 +646,178 @@
       "capabilities": ["protocol", "receipt"],
       "agent_access": "read",
       "layer": 0
+    },
+    {
+      "id": "fanin",
+      "name": "TINYFANIN",
+      "url": "/tinyfanin.html",
+      "description": "N receipts -> ONE truth · the number one skill, executable",
+      "category": "tiny",
+      "agent_access": "read",
+      "layer": 0
+    },
+    {
+      "id": "hf-commandprompt",
+      "name": "HUGGING FACE · COMMANDPROMPT",
+      "url": "https://huggingface.co/CommandPrompt",
+      "description": "Public account · models, Spaces, collections",
+      "category": "huggingface",
+      "external": true,
+      "layer": 0,
+      "agent_access": "read",
+      "capabilities": [
+        "hub-profile",
+        "public-discovery"
+      ]
+    },
+    {
+      "id": "hf-teologia",
+      "name": "HUGGING FACE · TEOLOGIA",
+      "url": "https://huggingface.co/Teologia",
+      "description": "Institute organization · public Spaces and datasets",
+      "category": "huggingface",
+      "external": true,
+      "layer": 0,
+      "agent_access": "read",
+      "capabilities": [
+        "hub-profile",
+        "public-discovery"
+      ]
+    },
+    {
+      "id": "hf-ae-atlas",
+      "name": "Æ ATLAS · HUGGING FACE",
+      "url": "https://huggingface.co/spaces/CommandPrompt/ae-atlas",
+      "description": "Open the existing global codebase atlas",
+      "category": "huggingface",
+      "external": true,
+      "layer": 0,
+      "agent_access": "read",
+      "capabilities": [
+        "space",
+        "public-discovery"
+      ]
+    },
+    {
+      "id": "hf-ae",
+      "name": "Æ TV · HUGGING FACE",
+      "url": "https://huggingface.co/spaces/CommandPrompt/ae",
+      "description": "Public PÆGR chassis and channel guide",
+      "category": "huggingface",
+      "external": true,
+      "layer": 0,
+      "agent_access": "read",
+      "capabilities": [
+        "space",
+        "public-discovery"
+      ]
+    },
+    {
+      "id": "hf-plaeyr",
+      "name": "PLÆYR · HUGGING FACE",
+      "url": "https://huggingface.co/spaces/CommandPrompt/plaeyr",
+      "description": "Media viewport and channels",
+      "category": "huggingface",
+      "external": true,
+      "layer": 0,
+      "agent_access": "read",
+      "capabilities": [
+        "space",
+        "public-discovery"
+      ]
+    },
+    {
+      "id": "hf-enquiridion",
+      "name": "ENQUIRIDIÓN · DATASET",
+      "url": "https://huggingface.co/datasets/Teologia/enquiridion",
+      "description": "Public Enquiridión dataset",
+      "category": "huggingface",
+      "external": true,
+      "layer": 0,
+      "agent_access": "read",
+      "capabilities": [
+        "dataset",
+        "public-discovery"
+      ]
+    },
+    {
+      "id": "hf-aespace-mujoco",
+      "name": "ÆSPACE · MUJOCO MODEL",
+      "url": "https://huggingface.co/CommandPrompt/aespace-mujoco",
+      "description": "Public simulation assets",
+      "category": "huggingface",
+      "external": true,
+      "layer": 0,
+      "agent_access": "read",
+      "capabilities": [
+        "model",
+        "public-discovery"
+      ]
+    },
+    {
+      "id": "openclaw",
+      "name": "OPENCLAW",
+      "url": "https://github.com/openclaw/openclaw",
+      "category": "mixtureofharness",
+      "description": "Study channel routing and a common conversation gateway.",
+      "agent_access": "read",
+      "layer": 0,
+      "external": true,
+      "capabilities": [
+        "research-reference"
+      ]
+    },
+    {
+      "id": "hermes-agent",
+      "name": "HERMES AGENT · NOUS RESEARCH",
+      "url": "https://github.com/NousResearch/hermes-agent",
+      "category": "mixtureofharness",
+      "description": "Study how durable memory and reusable skills are kept separate.",
+      "agent_access": "read",
+      "layer": 0,
+      "external": true,
+      "capabilities": [
+        "research-reference"
+      ]
+    },
+    {
+      "id": "omarchy",
+      "name": "OMARCHY",
+      "url": "https://github.com/omacom/omarchy",
+      "category": "mixtureofharness",
+      "description": "Study how a cohesive Linux workspace makes strong defaults discoverable.",
+      "agent_access": "read",
+      "layer": 0,
+      "external": true,
+      "capabilities": [
+        "research-reference"
+      ]
+    },
+    {
+      "id": "opencode",
+      "name": "OPENCODE",
+      "url": "https://github.com/anomalyco/opencode",
+      "category": "mixtureofharness",
+      "description": "Study terminal-first coding UX and interchangeable model providers.",
+      "agent_access": "read",
+      "layer": 0,
+      "external": true,
+      "capabilities": [
+        "research-reference"
+      ]
+    },
+    {
+      "id": "freehand",
+      "name": "FREEHAND · MICROSOFT",
+      "url": "https://github.com/microsoft/FreeHand",
+      "category": "mixtureofharness",
+      "description": "Study context, cost, and time meters in a deliberately small harness.",
+      "agent_access": "read",
+      "layer": 0,
+      "external": true,
+      "capabilities": [
+        "research-reference"
+      ]
     }
   ],
   "categories": [
@@ -712,6 +884,15 @@
     {
       "id": "tiny",
       "description": "tiny* sovereign instrument family"
+    },
+    {
+      "id": "huggingface",
+      "description": "Public Hugging Face accounts, Spaces, datasets and models"
+    },
+    {
+      "id": "mixtureofharness",
+      "description": "#mixtureofharness 🧒🏻>_ · Public repositories for comparative study; no execution or access grants",
+      "atlas_x": 27
     }
   ],
   "agent_protocol": {
