@@ -4,7 +4,8 @@
  * from huggingface.co (n4ze3m/tiny-voca @ 5fe0664), checks each one against its published SHA-256, caches it
  * (Cache API) and runs it in a Web Worker: onnx/model.onnx on onnxruntime-web (WASM; WebGPU only when asked),
  * or "lite": the authors' plain-JS engine on tiny-voca-js.gguf. The phonemizer is the authors' JS port of dizione.
- * English only. For es/pt the page falls back, labelled, to the browser's Web Speech voice or to text only;
+ * English with tiny-voca. Spanish (es) with tiny-voca-latam (tiny-voca-es + LATAM front end, phase 1: Madrid-trained voices
+ * with a LATAM pronunciation map), loaded from ae-voice-es.js on the same tap. pt falls back, labelled, to Web Speech or text.
  * tiny-voca is never said to speak Spanish or Portuguese.
  * Every spoken line writes an ae.receipt/0.1 of kind "tts.speak" (voice, text sha256, model sha256, duration,
  * runtime) through ae-receipts.js. Text is kept as a hash.
@@ -16,6 +17,13 @@
 if (window.AE_VOICE) return;
 const SRC = (document.currentScript && document.currentScript.src) || location.href;
 const WORKER_URL = new URL("ae-voice-worker.js", SRC).href;
+const ES_URL = new URL("ae-voice-es.js", SRC).href;
+const ES_BYTES = 21383998 + 950000;                // tiny-voca-es.onnx + eSpeak NG wasm (approx.), ONNX Runtime from jsDelivr not counted
+const ES_CREDIT = "Voz es-419: tiny-voca-es (marcosmaceo, Apache-2.0) · front end LATAM tiny-voca-latam (GPL-3.0) · eSpeak NG 1.52.0";
+function mkWorker(url){   // cross-origin (e.g. a Hugging Face mirror): start the module worker from a blob that imports it
+  if (new URL(url).origin === location.origin) return new Worker(url, {type: "module"});
+  return new Worker(URL.createObjectURL(new Blob([`import ${JSON.stringify(url)};`], {type: "text/javascript"})), {type: "module"});
+}
 const FILES = {
   "onnx/model.onnx": {bytes: 21386372, sha256: "fe6d918791a15b82e37465981d7f27a070e46b46635e5a3482fc8dff87a1ae46"},
   "gguf/tiny-voca-js.gguf": {bytes: 7988384, sha256: "8436ad1c9b57c3533c925588a1b3563f906079a89c081ac0bec9f31ad6e28653"}
@@ -39,7 +47,7 @@ const L = {
        ok: "✓ SHA-256 verified", err: "voice failed", retry: "retry", speaking: "speaking",
        fb_web: "Not English: tiny-voca reads English only, so this page uses your browser's voice (Web Speech), not tiny-voca.",
        fb_text: "Not English: tiny-voca reads English only, so this page shows text only.", fbw: "browser voice", fbt: "text only", wsonly: "🔊 browser voice only · 0 MB"},
-  es: {enable: "🔊 activar voz", sub: "tiny-voca · solo inglés · en tu dispositivo", cached: "en caché", rt: "motor",
+  es: {enable: "🔊 activar voz", sub: "tiny-voca-latam · español (es-419) · en tu dispositivo", es_ok: "✓ SHA-256 verificado · tiny-voca-latam es-419", es_note: "Fase 1: voces entrenadas en Madrid con pronunciación LATAM (seseo, yeísmo). Aún no es una voz mexicana ni guatemalteca.", cached: "en caché", rt: "motor",
        onnx: "ONNX · onnxruntime-web", js: "ligero · JS puro", on: "🔊 voz activa", off: "🔇 voz apagada", read: "leer respuestas en voz alta",
        dl: "descargando", verify: "verificando SHA-256", start: "leyendo el fonemizador", runtime: "iniciando", warm: "calentando",
        ok: "✓ SHA-256 verificado", err: "falló la voz", retry: "reintentar", speaking: "hablando",
@@ -92,9 +100,10 @@ function enable(opt = {}){
   audio();                                                    // unlock audio inside the user's gesture
   if (S.state === "ready") { S.on = true; emit({type: "state"}); return Promise.resolve(S.info); }
   if (loading) return loading;
+  if (S.lang === "es") return enableEs();
   S.state = "loading"; S.error = null; S.progress = null; emit({type: "state"});
   loading = new Promise((res, rej) => {
-    try { worker = new Worker(WORKER_URL, {type: "module"}); } catch(e){ fail(e); return; }
+    try { worker = mkWorker(WORKER_URL); } catch(e){ fail(e); return; }
     worker.onerror = e => fail(new Error(e.message || "worker failed to start"));
     worker.onmessage = ev => {
       const m = ev.data || {};
@@ -109,13 +118,60 @@ function enable(opt = {}){
   });
   return loading;
 }
+/* ---------- Spanish: tiny-voca-latam (ae-voice-es.js), same tap, same receipts ---------- */
+function loadEsScript(){
+  if (window.AE_VOICE_ES) return Promise.resolve();
+  return new Promise((res, rej) => { const sc = document.createElement("script"); sc.src = ES_URL; sc.onload = () => res(); sc.onerror = () => rej(new Error("ae-voice-es.js failed to load")); document.head.append(sc); });
+}
+function enableEs(){
+  S.state = "loading"; S.error = null; S.progress = null; emit({type: "state"});
+  const onSt = e => { const d = e.detail || {}; S.progress = {phase: "es", text: d.text, frac: d.progress}; render(); };
+  addEventListener("ae-voice-es", onSt);
+  loading = loadEsScript().then(() => window.AE_VOICE_ES.enable()).then(m => {
+    removeEventListener("ae-voice-es", onSt);
+    S.info = {es: true, engine: "tiny-voca-latam", espeak: m && m.espeak, sampleRate: m && m.sampleRate, model: {sha256: "b4a9ca3becb9c7e6138c96ca8f7dceae760ccccf9305fbea9a6990667ff23a6c", file: "tiny-voca-es.onnx", verified: true},
+              runtimeLabel: "tiny-voca-latam · onnxruntime-web · eSpeak NG " + ((m && m.espeak) || "1.52.0")};
+    S.state = "ready"; S.on = true; loading = null; emit({type: "ready", info: S.info}); return S.info;
+  }).catch(e => { removeEventListener("ae-voice-es", onSt); S.state = "error"; S.error = String(e && e.message || e); loading = null; emit({type: "error", where: "load", message: S.error}); throw e; });
+  return loading;
+}
+function speakEs(text, opt){
+  return new Promise(async resolve => {
+    const ac = audio(), line = cur = {es: true, sources: [], opt, text};
+    line.finish = r => { if (line.closed) return; line.closed = true; if (cur === line) cur = null; S.speaking = false; resolve(r); };
+    let r;
+    try { r = await window.AE_VOICE_ES.speak(text, {voice: S.voice, accent: opt.accent || "es-419", speed: opt.speed, play: false}); }
+    catch(e){ r = {ok: false, reason: String(e && e.message || e)}; }
+    if (line.closed) return;
+    if (!r || !r.ok || !ac) { cur = null; line.closed = true; return resolve(await fallbackSpeak(text, "es", opt)); }
+    const rate = r.sample_rate, pcm = r.pcm, buf = ac.createBuffer(1, pcm.length, rate); buf.copyToChannel(pcm, 0);
+    const src = ac.createBufferSource(); src.buffer = buf; src.connect(ac.destination); line.sources.push(src);
+    const win = Math.round(rate * 0.02), env = new Float32Array(Math.ceil(pcm.length / win));
+    for (let k = 0; k < env.length; k++) { let s = 0, n = 0; for (let i = k * win; i < Math.min(pcm.length, k * win + win); i++, n++) s += pcm[i] * pcm[i]; env[k] = Math.sqrt(s / (n || 1)); }
+    const at = ac.currentTime + 0.04; src.start(at);
+    S.speaking = true; emit({type: "start", engine: "tiny-voca-latam", voice: r.voice, source: opt.source});
+    const tk = () => { if (cur !== line) return; const k = Math.floor((ac.currentTime - at) / 0.02);
+      emit({type: "level", level: Math.min(1, (env[k] || 0) * 4.2), viseme: "E", round: 0, source: opt.source}); requestAnimationFrame(tk); };
+    tk();
+    src.onended = async () => {
+      lastWav = {wav: r.wav, duration_s: r.duration_s, voice: r.voice, samples: pcm.length, sample_rate: rate};
+      const rc = await receipt({engine: "tiny-voca-latam", voice: r.voice, voice_identity: r.voice_identity, lang: "es", accent: r.accent,
+        text_sha256: r.text_sha256, chars: text.length, duration_s: r.duration_s, samples: pcm.length, sample_rate: rate, synth_ms: r.synth_ms,
+        wav_sha256: r.wav_sha256, model: r.model, model_sha256: S.info && S.info.model.sha256, phonemizer: r.phonemizer, action: "TTS://SPEAK", source: opt.source || "page"});
+      S.speaking = false;
+      emit({type: "end", engine: "tiny-voca-latam", duration_s: r.duration_s, receipt: rc, source: opt.source});
+      line.finish({ok: true, engine: "tiny-voca-latam", voice: r.voice, duration_s: r.duration_s, receipt: rc});
+    };
+  });
+}
 function turnOn(){ return S.state === "ready" ? (S.on = true, audio(), emit({type: "state"}), Promise.resolve(S.info)) : enable(); }
 function turnOff(){ stop(); S.on = false; emit({type: "state"}); }
 
 /* ---------- speaking ---------- */
 function stop(){
   if (cur) { const c = cur; cur = null; c.sources.forEach(s => { try { s.stop(); } catch(e){} }); if (c.ws) try { speechSynthesis.cancel(); } catch(e){}
-    if (worker && !c.ws) worker.postMessage({type: "cancel"}); c.finish && c.finish({ok: false, reason: "stopped"}); }
+    if (c.es && window.AE_VOICE_ES) window.AE_VOICE_ES.stop();
+    if (worker && !c.ws && !c.es) worker.postMessage({type: "cancel"}); c.finish && c.finish({ok: false, reason: "stopped"}); }
   if (S.speaking) { S.speaking = false; emit({type: "end", stopped: true}); }
 }
 function speak(text, opt = {}){
@@ -124,7 +180,9 @@ function speak(text, opt = {}){
   if (!S.on) return Promise.resolve({ok: false, reason: "off"});
   const lang = String(opt.lang || S.lang || document.documentElement.lang || "en").slice(0, 2).toLowerCase();
   stop();
+  if (lang === "es" && window.AE_VOICE_ES && window.AE_VOICE_ES.isReady()) return speakEs(text, opt);
   if (lang !== "en") return fallbackSpeak(text, lang, opt);
+  if (S.info && S.info.es) return fallbackSpeak(text, lang, opt);   // Spanish engine loaded on this page; English goes to the labelled browser voice
   if (S.state !== "ready") return Promise.resolve({ok: false, reason: "not loaded · tap enable voice"});
   return new Promise(resolve => {
     const id = ++seq, ac = audio();
@@ -257,7 +315,7 @@ function mount(el, opt = {}){
 <button type="button" class="aev-ws" hidden><span></span></button><button type="button" class="aev-on"><span></span></button><i class="aev-m" aria-hidden="true"></i>
 <label class="aev-rd" hidden><input type="checkbox"><span></span></label>
 <div class="aev-pg" hidden><i></i></div><span class="aev-st" aria-live="polite"></span><span class="aev-fb"></span>
-${opt.credit === false ? "" : `<small class="aev-cr">Voice: <a href="https://huggingface.co/n4ze3m/tiny-voca" target="_blank" rel="noopener">tiny-voca</a> by n4ze3m (Apache-2.0) · <a href="https://github.com/n4ze3m/dizione" target="_blank" rel="noopener">dizione</a> · packaged by <a href="https://github.com/MYaelMendez/tiny-voca" target="_blank" rel="noopener">MYaelMendez/tiny-voca</a></small>`}`;
+${opt.credit === false ? "" : `<small class="aev-cr">Voice: <a href="https://huggingface.co/n4ze3m/tiny-voca" target="_blank" rel="noopener">tiny-voca</a> by n4ze3m (Apache-2.0) · <a href="https://github.com/n4ze3m/dizione" target="_blank" rel="noopener">dizione</a> · packaged by <a href="https://github.com/MYaelMendez/tiny-voca" target="_blank" rel="noopener">MYaelMendez/tiny-voca</a>${(opt.lang || S.lang) === "es" ? ` · Voz es-419: <a href="https://huggingface.co/marcosmaceo/tiny-voca-es" target="_blank" rel="noopener">tiny-voca-es</a> (marcosmaceo, Apache-2.0) · <a href="https://github.com/LutheranInstitute/tiny-voca-latam" target="_blank" rel="noopener">tiny-voca-latam</a> (GPL-3.0) · eSpeak NG` : ""}</small>`}`;
   const m = {el, opt}; mounts.add(m);
   el.querySelector(".aev-en").onclick = () => enable().catch(() => {});
   el.querySelector(".aev-rt").onchange = e => setRuntime(e.target.value);
@@ -274,9 +332,9 @@ function render(){
     const T = L[S.lang] || L.en, q = s => el.querySelector(s), ready = S.state === "ready", loadingNow = S.state === "loading";
     el.dataset.state = S.state; el.toggleAttribute("data-speaking", S.speaking);
     q(".aev-en").hidden = ready; q(".aev-en .a").textContent = S.state === "error" ? "↻ " + T.retry : T.enable;
-    q(".aev-en .b").textContent = `${T.sub} · ${MB(SIZE[S.runtime])} MB${S.cached ? " · " + T.cached : ""}`;
+    const esP = S.lang === "es"; q(".aev-en .b").textContent = esP ? `${T.sub} · ${MB(ES_BYTES)} MB` : `${T.sub} · ${MB(SIZE[S.runtime])} MB${S.cached ? " · " + T.cached : ""}`;
     q(".aev-en").disabled = loadingNow;
-    const rt = q(".aev-rt"); rt.hidden = ready; rt.disabled = loadingNow; rt.value = S.runtime; rt.setAttribute("aria-label", T.rt);
+    const rt = q(".aev-rt"); rt.hidden = ready || esP; rt.disabled = loadingNow; rt.value = S.runtime; rt.setAttribute("aria-label", T.rt);
     rt.options[0].textContent = `${T.onnx} · ${MB(SIZE.onnx)} MB`; rt.options[1].textContent = `${T.js} · ${MB(SIZE.js)} MB`;
     q(".aev-v").hidden = !ready; el.querySelectorAll("[data-v]").forEach(b => { b.setAttribute("aria-pressed", String(b.dataset.v === S.voice)); b.title = `${b.dataset.v} · ${IDENT[b.dataset.v].name}`; });
     const ws = q(".aev-ws"); ws.hidden = !(S.lang !== "en" && !ready && !S.on && S.fallback === "web" && window.speechSynthesis); ws.firstChild.textContent = T.wsonly;
@@ -285,15 +343,17 @@ function render(){
     const rd = q(".aev-rd"); rd.hidden = !(ready && opt.readToggle); rd.lastChild.textContent = T.read; rd.firstChild.checked = S.read;
     const pg = q(".aev-pg"), p = S.progress; pg.hidden = !loadingNow;
     let st = "";
-    if (loadingNow && p) { const frac = p.total ? p.received / p.total : 0;
+    if (loadingNow && p && p.phase === "es") { pg.firstChild.style.width = Math.round((p.frac || 0) * 100) + "%"; st = p.text || T.dl + "…"; }
+    else if (loadingNow && p) { const frac = p.total ? p.received / p.total : 0;
       pg.firstChild.style.width = (p.phase === "download" ? Math.round(frac * 100) : 100) + "%";
       st = p.phase === "download" ? `${T.dl} ${p.file} · ${MB(p.received)} / ${MB(p.total)} MB` : p.phase === "cache" ? `${p.file} · ${T.cached}`
          : p.phase === "verify" ? `${T.verify} · ${p.file}` : p.phase === "runtime" ? `${T.runtime} ${p.file}` : p.phase === "warm" ? T.warm : T.start; }
     else if (loadingNow) st = T.dl + "…";
+    else if (ready && S.info && S.info.es) st = `${S.speaking ? T.speaking + " · " : ""}${T.es_ok || T.ok} · ${S.info.model.sha256.slice(0, 8)}…`;
     else if (ready && S.info) st = `${S.speaking ? T.speaking + " · " : ""}${T.ok} ${S.info.model.sha256.slice(0, 8)}…${S.info.model.sha256.slice(-4)} · ${S.info.runtimeLabel}`;
     else if (S.state === "error") st = `${T.err}: ${S.error}`;
     q(".aev-st").textContent = st;
-    q(".aev-fb").textContent = S.lang !== "en" ? (S.fallback === "text" || !window.speechSynthesis ? T.fb_text : T.fb_web) : "";
+    q(".aev-fb").textContent = esP && (ready || loadingNow || S.state === "idle") && S.state !== "error" ? (T.es_note || "") : S.lang !== "en" ? (S.fallback === "text" || !window.speechSynthesis ? T.fb_text : T.fb_web) : "";
   }
 }
 subscribe(e => { if (e.type !== "level") return; for (const {el} of mounts) { const mo = el.querySelector(".aev-m"); if (!mo) continue;
@@ -302,5 +362,5 @@ subscribe(e => { if (e.type === "end" || e.type === "text-only") for (const {el}
 
 window.AE_VOICE = Object.freeze({enable, turnOn, turnOff, isOn: () => S.on, isReady: () => S.state === "ready", speak, stop, setVoice, setRuntime, setFallback, setLang,
   mount, bindWalker, useChain, subscribe, status, readReplies: () => S.read, setRead: v => { S.read = !!v; render(); return S.read; },
-  lastWav: () => lastWav, CREDIT, FILES, IDENT, version: "0.1.0"});
+  lastWav: () => lastWav, CREDIT, ES_CREDIT, FILES, IDENT, version: "0.2.0"});
 })();
