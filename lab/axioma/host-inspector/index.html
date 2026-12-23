@@ -3,71 +3,81 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>æ Studio · Sovereign Host Inspector (read-only)</title>
-<meta name="description" content="Read-only inspector for the Axioma 0.3.0 Sovereign Host: checkpoint, active host, remaining fuel and verified evidence. Verified in your browser. No execution controls.">
+<title>æ+0300 · Sovereign Host Inspector v0.3.2 (read-only)</title>
+<meta name="description" content="Read-only museum of Axioma v0.3.2: a bounded offline lease and every-step freshness, side by side, from the tagged CI run. Verified in your browser. No execution controls.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
 <style>
 :root{--void:#050505;--gold:#D4AF37;--neon:#00ff9d;--cyan:#70dcff;--mag:#ff2d78;--pur:#b98cff;--dim:#8a8a8a;--line:#1d1d1d;--card:#0b0b0b}
 *{box-sizing:border-box}html,body{margin:0;background:var(--void);color:#e8e8e8;font:14px/1.45 'JetBrains Mono',ui-monospace,Menlo,monospace}
-main{max-width:460px;margin:0 auto;padding:18px 14px calc(28px + env(safe-area-inset-bottom))}
-h1{font-size:20px;margin:6px 0 2px;letter-spacing:.02em}h1 b{color:var(--gold)}
+main{max-width:520px;margin:0 auto;padding:18px 12px calc(28px + env(safe-area-inset-bottom))}
+h1{font-size:19px;margin:6px 0 2px;letter-spacing:.02em}h1 b{color:var(--gold)}
 .sub{color:var(--dim);font-size:12px}
 .tag{display:inline-block;border:1px solid var(--line);padding:1px 6px;border-radius:3px;font-size:11px;margin:2px 4px 2px 0;color:var(--dim)}
 .tag.ro{color:var(--neon);border-color:#0f3}
 .card{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:12px;margin:12px 0}
 .card h2{margin:0 0 8px;font-size:12px;color:var(--gold);letter-spacing:.08em;font-weight:700}
-.big{font-size:26px;font-weight:700}.ok{color:var(--neon)}.bad{color:var(--mag)}.warn{color:var(--gold)}.c{color:var(--cyan)}.p{color:var(--pur)}
-.row{display:flex;justify-content:space-between;gap:10px;padding:3px 0;border-bottom:1px dashed #161616}.row:last-child{border:0}
-.row span:first-child{color:var(--dim)}.row span:last-child{text-align:right;overflow-wrap:break-word;min-width:0}
-.bar{height:10px;background:#151515;border-radius:5px;overflow:hidden;margin:8px 0 4px}.bar i{display:block;height:100%;background:var(--neon)}
-.lin{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-top:6px}.node{border:1px solid var(--line);padding:3px 7px;border-radius:4px;font-size:12px}
-.node.on{border-color:var(--neon);color:var(--neon)}
-ol{margin:6px 0 0;padding-left:0;list-style:none;max-height:240px;overflow:auto}
-ol li{display:flex;gap:8px;font-size:12px;padding:2px 0}ol li em{font-style:normal;color:var(--dim);min-width:22px}
+.ok{color:var(--neon)}.bad{color:var(--mag)}.warn{color:var(--gold)}.c{color:var(--cyan)}.p{color:var(--pur)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.col{border:1px solid var(--line);border-radius:6px;padding:8px;min-width:0}
+.col h3{margin:0;font-size:12px}.col .mode{font-size:10px;color:var(--dim);margin-bottom:6px}
+.big{font-size:22px;font-weight:700;line-height:1.1}
+.ev{list-style:none;margin:6px 0 0;padding:0}
+.ev li{font-size:11px;padding:3px 0 3px 8px;border-left:2px solid #222;margin:0 0 2px;overflow-wrap:anywhere}
+.ev li.step{border-color:var(--neon)}.ev li.refused{border-color:var(--mag)}.ev li.drop{border-color:var(--mag);background:#1a0710}
+.ev li.flight{border-color:var(--gold);background:#1a1505}
+.ev li.hand{border:0;border-top:1px dashed var(--cyan);color:var(--cyan);padding:4px 0;margin:4px 0}
+.ev li em{font-style:normal;color:var(--dim)}
+.badge{display:inline-block;font-size:9px;font-weight:700;padding:0 4px;border-radius:3px;margin-left:4px;vertical-align:1px}
+.badge.f{background:var(--gold);color:#000}.badge.d{background:var(--mag);color:#000}
+.row{display:flex;justify-content:space-between;gap:8px;padding:3px 0;border-bottom:1px dashed #161616;font-size:11px}.row:last-child{border:0}
+.row span:first-child{color:var(--dim)}.row span:last-child{text-align:right;min-width:0;overflow-wrap:anywhere}
+.bar{height:8px;background:#151515;border-radius:4px;overflow:hidden;margin:6px 0 2px}.bar i{display:block;height:100%;background:var(--gold)}
 .note{color:var(--dim);font-size:11px;margin-top:6px}
-label.load{display:block;text-align:center;border:1px dashed #333;border-radius:8px;padding:10px;color:var(--dim);font-size:12px;cursor:pointer}
-label.load input{display:none}
+ol.ci{margin:0;padding:0;list-style:none}ol.ci li{font-size:11px;padding:2px 0}
+details{margin-top:6px}summary{cursor:pointer;color:var(--cyan);font-size:12px}
+.old{border-color:#3a1020}.old h2{color:var(--mag)}
 footer{text-align:center;font-size:11px;color:var(--gold);margin-top:18px}footer div{color:var(--dim)}
 a{color:var(--cyan)}
+@media (max-width:370px){.big{font-size:19px}.ev li{font-size:10.5px}}
 </style>
 </head>
 <body>
 <main>
-  <div class="sub">&gt;_ æ Studio</div>
-  <h1><b>Sovereign Host</b> Inspector</h1>
-  <div><span class="tag ro">READ-ONLY</span><span class="tag">no execution controls</span><span class="tag" id="srcTag">SNAPSHOT</span><span class="tag">TEST fixture</span></div>
-  <div class="note" id="src"></div>
+  <div class="sub">&gt;_ æ Studio · æ+0300 AXIOMA</div>
+  <h1><b>Sovereign Host</b> Inspector <span class="sub">v0.3.2</span></h1>
+  <div><span class="tag ro">READ-ONLY</span><span class="tag">no execution controls</span><span class="tag">TEST keys</span><span class="tag">research prerelease</span></div>
+  <div class="note" id="src">loading the tagged CI artifact…</div>
 
-  <section class="card"><h2>HUMAN://ROOT · CHECKPOINT</h2>
-    <div class="big" id="cpBig">…</div>
-    <div id="cpRows"></div>
+  <section class="card"><h2>THE HANDOFF · TWO GUARANTEES</h2>
+    <div class="note" style="margin:0 0 8px">Host A is running. The human moves authority to host B. What A can still do depends on the guarantee chosen in A's checkpoint. Below: A's own signed log after the handoff.</div>
+    <div class="two">
+      <div class="col" id="colL"><h3 class="warn">LEASE</h3><div class="mode">on_accept · bounded, offline</div><div id="L">…</div></div>
+      <div class="col" id="colE"><h3 class="c">EVERY STEP</h3><div class="mode">every_step · freshness per step</div><div id="E">…</div></div>
+    </div>
+    <div class="note"><span class="badge f">IN FLIGHT</span> A fetched its freshness <i>before</i> the handoff and used it once after. That is the one previously authorized step v0.3.2 allows: bounded and tested, not eliminated. The same attestation cannot run a second step.</div>
+    <div class="note"><span class="badge d">AUTHORITY DROPPED</span> At its next step, A's fresh attestation names B's checkpoint, so A records <code>authority_dropped</code> and refuses everything after.</div>
   </section>
 
-  <section class="card"><h2>ACTIVE HOST</h2>
-    <div class="big c" id="hostBig">…</div>
-    <div id="hostRows"></div>
-    <div class="lin" id="lineage"></div>
+  <section class="card"><h2>VERIFIED IN THIS BROWSER</h2>
+    <div class="two"><div id="vL"></div><div id="vE"></div></div>
+    <div class="note" id="edNote">Ed25519 signatures and SHA-256 hash links, checked with WebCrypto. The handoff point is found by hashing A's log until it matches the head B recorded when it took over.</div>
   </section>
 
-  <section class="card"><h2>æ⛽️:// FUEL</h2>
-    <div class="big" id="fuelBig">…</div>
-    <div class="bar"><i id="fuelBar" style="width:0"></i></div>
-    <div id="fuelRows"></div>
-    <div class="note">Reported by the host's signed snapshot. The lease is set by your checkpoint.</div>
+  <section class="card"><h2>REPORTED BY CI (NOT RE-RUN HERE)</h2>
+    <ol class="ci" id="ci"></ol>
+    <div class="note">From the demo receipt in the same artifact. The checkpoints themselves were sealed by the TEST device in memory and weren't exported, so their human signatures are reported by CI, not verified here.</div>
   </section>
 
-  <section class="card"><h2>æ🔏:// EVIDENCE</h2>
-    <div class="big" id="evBig">…</div>
-    <div id="evRows"></div>
-    <ol id="evList"></ol>
+  <section class="card"><h2>WHAT THIS DOES NOT SHOW</h2>
+    <div class="note" style="margin:0">TEST keys only, no real HUMAN://ROOT device · no production revocation, transparency log or second witness · MCP and tools not wired · WASM bit reproducibility open.</div>
   </section>
 
-  <section class="card"><h2>STATE</h2><div id="stRows"></div></section>
+  <section class="card old"><h2>ARCHIVE · 0.3.0 FIXTURE</h2>
+    <div class="note" style="margin:0">The earlier inspector and its bundle, kept as they were. 0.3.0 failed the brand-new-host test and was never tagged. <a href="v0.3.0/">Open the 0.3.0 fixture →</a></div>
+  </section>
 
-  <label class="load">Inspect another bundle (ae.host.inspect.bundle/0.1) · read locally, never uploaded<input type="file" id="file" accept="application/json,.json"></label>
-
-  <footer>HUMAN://ROOT · authority not transferable<div>receipts on every action · intelligence can migrate; authority cannot be inherited</div></footer>
+  <footer>HUMAN://ROOT · authority not transferable<div>The museum first. The control room second.</div></footer>
 </main>
 <script>
 const $=id=>document.getElementById(id);
@@ -78,64 +88,64 @@ const hex=b=>[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join(
 const unhex=h=>new Uint8Array(h.match(/../g).map(x=>parseInt(x,16)));
 const sha=async s=>hex(await crypto.subtle.digest('SHA-256',enc.encode(s)));
 let EDOK=null;
-async function ed(pub,msg,sig){ // returns true/false, or null when the browser lacks Ed25519
-  try{const k=await crypto.subtle.importKey('raw',unhex(pub),{name:'Ed25519'},false,['verify']);EDOK=true;
-      return await crypto.subtle.verify({name:'Ed25519'},k,unhex(sig),enc.encode(msg));}
-  catch(e){if(EDOK===null)EDOK=false;return EDOK?false:null;}
-}
-const mark=v=>v===true?'<b class="ok">✓ verified</b>':v===false?'<b class="bad">✗ fails</b>':'<span class="warn">○ not checkable here</span>';
-const rows=(el,list)=>{$(el).innerHTML=list.map(([a,b])=>`<div class="row"><span>${a}</span><span>${b}</span></div>`).join('')};
+async function ed(pub,msg,sig){try{const k=await crypto.subtle.importKey('raw',unhex(pub),{name:'Ed25519'},false,['verify']);EDOK=true;return await crypto.subtle.verify({name:'Ed25519'},k,unhex(sig),enc.encode(msg));}catch(e){if(EDOK===null)EDOK=false;return EDOK?false:null;}}
+const esc=s=>String(s).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+const rows=list=>list.map(([a,b])=>`<div class="row"><span>${a}</span><span>${b}</span></div>`).join('');
 
-async function render(B,label){
-  $('srcTag').textContent=label; $('src').innerHTML=(B.source||'')+(B.generated?' · '+B.generated:'')+(B.ci_run?` · <a href="${B.ci_run}">CI run</a>`:'');
-  // checkpoints: signatures and prev links
-  const cps=B.checkpoints||[]; let chainOk=true, sigs=[];
-  for(let i=0;i<cps.length;i++){
-    const c=cps[i].checkpoint; sigs.push(await ed(c.root,canon(c),cps[i].signature));
-    const exp=i===0?null:await sha(canon(cps[i-1]));
-    if((c.prev??null)!==exp||c.epoch!==i) chainOk=false;
-  }
-  const L=cps[cps.length-1], lc=L.checkpoint, lsig=sigs[sigs.length-1];
-  $('cpBig').innerHTML=`epoch ${lc.epoch} · seq ${lc.seq}`;
-  rows('cpRows',[['signed by root',mark(lsig)],['root',short(lc.root)],['checkpoint chain',chainOk?`<b class="ok">✓ ${cps.length} linked</b>`:'<b class="bad">✗ broken</b>'],
-    ['state hash',short(lc.state_hash)],['witness head',short(lc.chain_head)],['issued',lc.issued_at],['all signatures',sigs.every(x=>x===true)?`<b class="ok">✓ ${sigs.length}/${sigs.length}</b>`:sigs.map(mark).join(' ')]]);
-  // snapshot and host
-  const S=B.snapshot, s=S.snapshot, ssig=await ed(s.host,canon(s),S.signature);
-  const named=lc.host===s.host;
-  $('hostBig').textContent=short(lc.host);
-  rows('hostRows',[['named by latest checkpoint',named?'<b class="ok">✓ wrote the snapshot</b>':'<b class="bad">✗ another host wrote it</b>'],
-    ['snapshot signature',mark(ssig)],['æ:/// uri',(B.manifest&&B.manifest.uri)||'—']]);
-  const lin=(s.lineage||[]).map(x=>x.host); lin.push(s.host);
-  $('lineage').innerHTML=lin.map((h,i)=>`<span class="node ${i===lin.length-1?'on':''}">${String.fromCharCode(65+i)} · ${short(h)}</span>`).join('<span class="sub">→</span>');
-  // fuel
-  const m=s.meter, left=m.lease_fuel-m.spent_in_lease, pct=m.lease_fuel?Math.max(0,Math.min(100,100*left/m.lease_fuel)):0;
-  $('fuelBig').innerHTML=`${left.toLocaleString('en-US')} <span class="sub">of ${m.lease_fuel.toLocaleString('en-US')} left</span>`;
-  $('fuelBar').style.width=pct+'%';
-  rows('fuelRows',[['spent in this lease',m.spent_in_lease],['spent since grant',m.spent_total],['lease in checkpoint',lc.lease_fuel===m.lease_fuel?`<b class="ok">✓ ${lc.lease_fuel}</b>`:`<b class="bad">✗ ${lc.lease_fuel}</b>`]]);
-  // evidence (every host log in the bundle)
-  let tot=0,okN=0,links=true,ref=0,items=[];
-  for(const [name,log] of Object.entries(B.evidence||{})){
-    for(let i=0;i<log.length;i++){
-      const r=log[i].receipt; tot++;
-      const v=await ed(r.host,canon(r),log[i].signature); if(v===true)okN++;
-      const exp=i===0?null:await sha(canon(log[i-1])); if((r.prev??null)!==exp||r.n!==i) links=false;
-      if(r.kind==='refused')ref++;
-      items.push(`<li><em>${name.slice(-1).toUpperCase()}${r.n}</em><span class="${r.kind==='refused'?'bad':r.kind==='step'?'ok':'c'}">${r.kind}</span><span class="sub">${r.data.reason||r.data.action||(r.data.seq!==undefined?'seq '+r.data.seq:'')||''}</span></li>`);
-    }
-  }
-  // witness chain signatures (runtime signs the witness hash)
-  let wOk=0; for(const w of s.chain){ if(await ed(w.witness.runtime,await sha(canon(w.witness)),w.signature)===true) wOk++; }
-  $('evBig').innerHTML=EDOK===false?`<span class="warn">${tot} entries</span>`:`<span class="${okN===tot&&links?'ok':'bad'}">${okN}/${tot} verified</span>`;
-  rows('evRows',[['hash links',links?'<b class="ok">✓ unbroken</b>':'<b class="bad">✗ broken</b>'],['refusals recorded',ref],['witnesses on active host',EDOK===false?mark(null):`${wOk}/${s.chain.length} signed`]]);
-  $('evList').innerHTML=items.join('');
-  // state vs checkpoint
-  const ahead=s.seq-lc.seq;
-  rows('stRows',[['snapshot seq',s.seq],['checkpoint seq',lc.seq],['status',ahead===0?'<b class="ok">sealed: matches your checkpoint</b>':ahead>0?`<b class="warn">${ahead} transition${ahead>1?'s':''} since your seal: witnessed, not authorized</b><div class="note">A valid witness is evidence of computation, not a new human authorization. It needs your next checkpoint.</div>`:'<b class="bad">behind the checkpoint: rollback, refused</b>'],
-    ['cell',(B.manifest&&B.manifest.cell)||'—'],['tools','proposed by the core, never executed by the host'],['MCP','not wired']]);
-  if(EDOK===false) $('src').innerHTML+=' · <span class="warn">this browser has no Ed25519 in WebCrypto; signatures shown as not checkable, hashes still verified</span>';
+async function check(log){ // signatures + hash links; returns hashes too
+  let ok=0,links=true,hs=[];
+  for(let i=0;i<log.length;i++){const r=log[i].receipt;
+    if(await ed(r.host,canon(r),log[i].signature)===true)ok++;
+    const exp=i===0?null:hs[i-1]; if((r.prev??null)!==exp||r.n!==i)links=false;
+    hs.push(await sha(canon(log[i])));}
+  return {ok,n:log.length,links,hs};
 }
-fetch('bundle.json').then(r=>r.json()).then(b=>render(b,'SNAPSHOT · TEST keys')).catch(e=>{$('src').textContent='bundle not loaded: '+e});
-$('file').onchange=e=>{const f=e.target.files[0]; if(!f)return; f.text().then(t=>render(JSON.parse(t),'LOCAL FILE')).catch(err=>alert('not a bundle: '+err));};
+
+async function scenario(S,mode){
+  const A=S.a,Bl=S.b, ca=await check(A), cb=await check(Bl);
+  const mig=Bl[0].receipt, cut=ca.hs.indexOf(mig.data.from_evidence_head); // A receipt index at handoff
+  const handOk=cut>=0 && mig.kind==='migrate_in' && mig.data.from===A[0].receipt.host;
+  const cpA=A.find(x=>x.receipt.kind==='checkpoint').receipt.data, lease=cpA.lease_fuel;
+  let spentBefore=0; for(let i=0;i<=cut;i++){const r=A[i].receipt; if(r.kind==='step')spentBefore+=r.data.fuel_used;}
+  const after=A.slice(cut+1).map(x=>x.receipt), steps=after.filter(r=>r.kind==='step');
+  const spentAfter=steps.reduce((s,r)=>s+r.data.fuel_used,0), left=lease-spentBefore;
+  const lastChallengeBefore=(()=>{let k=-1;for(let i=0;i<=cut;i++)if(A[i].receipt.kind==='challenge')k=i;return k;})();
+  let li=[`<li class="hand">⇢ handoff · B takes over at A#${cut}</li>`], usedPre=false;
+  for(const r of after){
+    let cls=r.kind==='step'?'step':r.kind==='refused'?'refused':r.kind==='authority_dropped'?'drop':'', extra='';
+    if(mode==='every_step'&&r.kind==='step'&&!usedPre){
+      // the challenge this step answered: the last one in A's log before it
+      let k=-1;for(let i=0;i<r.n;i++)if(A[i].receipt.kind==='challenge')k=i;
+      if(k<=cut){cls='flight';extra='<span class="badge f">IN FLIGHT</span><br><em>answers challenge A#'+k+', issued before the handoff</em>';usedPre=true;}
+    }
+    if(r.kind==='authority_dropped')extra='<span class="badge d">AUTHORITY DROPPED</span><br><em>'+esc(r.data.reason)+'</em>';
+    const what=r.kind==='step'?`step · seq ${r.data.seq} · ⛽ ${r.data.fuel_used}`:r.kind==='refused'?`refused ${esc(r.data.action)}<br><em>${esc(r.data.reason)}</em>`:r.kind==='authority_dropped'?'authority_dropped':r.kind;
+    li.push(`<li class="${cls}"><em>A#${r.n}</em> ${what}${extra}</li>`);
+  }
+  let head;
+  if(mode==='on_accept'){
+    head=`<div class="big warn">${steps.length} steps</div><div class="sub">offline after the handoff</div>
+      <div class="bar"><i style="width:${(100*spentAfter/left).toFixed(1)}%"></i></div>
+      <div class="sub">⛽ ${spentAfter} of ${left} left at handoff · lease ${lease}</div>
+      <div class="note">Stops at the lease. The fork can never be sealed: the latest checkpoint names B.</div>`;
+  }else{
+    head=`<div class="big c">${steps.length} step</div><div class="sub">in flight, then stopped</div>
+      <div class="bar"><i style="width:${(100*spentAfter/left).toFixed(1)}%;background:var(--cyan)"></i></div>
+      <div class="sub">⛽ ${spentAfter} of ${left} left at handoff</div>
+      <div class="note">Next fresh attestation names B: authority dropped.</div>`;
+  }
+  const sig=(c)=>EDOK===false?`<span class="warn">${c.n} · not checkable</span>`:`<b class="${c.ok===c.n?'ok':'bad'}">${c.ok}/${c.n}</b>`;
+  const ver=rows([['A signed',sig(ca)],['A links',ca.links?'<b class="ok">✓</b>':'<b class="bad">✗</b>'],['B signed',sig(cb)],['B links',cb.links?'<b class="ok">✓</b>':'<b class="bad">✗</b>'],['handoff head',handOk?'<b class="ok">✓ A#'+cut+'</b>':'<b class="bad">✗ not found</b>'],['B host',short(mig.host)]]);
+  return {html:head+`<ul class="ev">${li.join('')}</ul>`,ver:`<div class="sub ${mode==='on_accept'?'warn':'c'}" style="margin-bottom:4px">${mode==='on_accept'?'LEASE':'EVERY STEP'}</div>`+ver};
+}
+
+fetch('bundle.json').then(r=>r.json()).then(async B=>{
+  $('src').innerHTML=`${esc(B.source)} · <a href="${B.release}">${esc(B.tag)}</a> @ ${B.commit.slice(0,7)} · <a href="${B.ci_run}">CI run</a> · <a href="${B.registry}">æ+0300</a>`;
+  const l=await scenario(B.scenarios.on_accept,'on_accept'), e=await scenario(B.scenarios.every_step,'every_step');
+  $('L').innerHTML=l.html; $('E').innerHTML=e.html; $('vL').innerHTML=l.ver; $('vE').innerHTML=e.ver;
+  $('ci').innerHTML=B.ci_checks.map(c=>`<li><span class="${c.ok?'ok':'bad'}">${c.ok?'✓':'✗'}</span> ${esc(c.check)}</li>`).join('')+`<li class="sub">demo total: ${B.ci_totals.passed} passed, ${B.ci_totals.failed} failed</li>`;
+  if(EDOK===false)$('edNote').innerHTML+=' <span class="warn">This browser has no Ed25519 in WebCrypto; signatures show as not checkable, hash links are still verified.</span>';
+}).catch(err=>{$('src').textContent='bundle not loaded: '+err});
 </script>
 </body>
 </html>
