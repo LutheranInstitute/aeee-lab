@@ -36,7 +36,7 @@ a{color:var(--cyan)}
 <main>
   <div class="sub">&gt;_ æ Studio</div>
   <h1><b>Sovereign Host</b> Inspector</h1>
-  <div><span class="tag ro">READ-ONLY</span><span class="tag">no execution controls</span><span class="tag" id="srcTag">SNAPSHOT</span></div>
+  <div><span class="tag ro">READ-ONLY</span><span class="tag">no execution controls</span><span class="tag" id="srcTag">SNAPSHOT</span><span class="tag">TEST fixture</span></div>
   <div class="note" id="src"></div>
 
   <section class="card"><h2>HUMAN://ROOT · CHECKPOINT</h2>
@@ -130,7 +130,7 @@ async function render(B,label){
   $('evList').innerHTML=items.join('');
   // state vs checkpoint
   const ahead=s.seq-lc.seq;
-  rows('stRows',[['snapshot seq',s.seq],['checkpoint seq',lc.seq],['status',ahead===0?'<b class="ok">sealed: matches your checkpoint</b>':ahead>0?`<b class="warn">${ahead} transition${ahead>1?'s':''} since your seal: needs your next checkpoint</b>`:'<b class="bad">behind the checkpoint: rollback, refused</b>'],
+  rows('stRows',[['snapshot seq',s.seq],['checkpoint seq',lc.seq],['status',ahead===0?'<b class="ok">sealed: matches your checkpoint</b>':ahead>0?`<b class="warn">${ahead} transition${ahead>1?'s':''} since your seal: witnessed, not authorized</b><div class="note">A valid witness is evidence of computation, not a new human authorization. It needs your next checkpoint.</div>`:'<b class="bad">behind the checkpoint: rollback, refused</b>'],
     ['cell',(B.manifest&&B.manifest.cell)||'—'],['tools','proposed by the core, never executed by the host'],['MCP','not wired']]);
   if(EDOK===false) $('src').innerHTML+=' · <span class="warn">this browser has no Ed25519 in WebCrypto; signatures shown as not checkable, hashes still verified</span>';
 }
